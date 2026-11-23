@@ -378,6 +378,99 @@ export const TRACKS: Track[] = [
     ],
   },
   {
+    id: "ai-agents",
+    slug: "ai-agents",
+    title: "Become an AI Agents Builder",
+    programmeTitle: "AI Agents",
+    programmeName: "Professional AI Agents",
+    outcome: "Build AI agents that do real work for a business, safely",
+    summary:
+      "From total beginner to building AI agents a business can trust. Start without code (what agents are, no-code assistants and automations), then build agents in Python with tools, memory, retrieval and MCP, put them on WhatsApp and the phone with safe payments and hand-overs, and finish by evaluating, red-teaming, gating and launching a real sales and support agent.",
+    badge: "CloudTech AI Agents Builder",
+    badgeCode: "AIAGENTS",
+    access: "paid",
+    allowInstalments: true,
+    firstPercent: 50,
+    secondDueDays: 30,
+    courseType: "professional",
+    price: 350000,
+    currency: "NGN",
+    deliveryType: "hybrid",
+    enrollmentStatus: "open",
+    durationLabel: "5 months",
+    communityAccess: true,
+    instructorSupport: true,
+    overview:
+      "Professional AI Agents takes you from never having built an agent to launching one. You begin with AI Agents Foundations (no code): chatbots versus automations versus agents, instructions that work, a no-code assistant and automations with n8n or Zapier, and how to choose what to automate safely. You then learn Python and build a real agent: tool calling, the agent loop, memory, retrieval with citations, MCP servers and multi-agent frameworks. WhatsApp and Voice Agents puts it on WhatsApp and the phone, with Paystack payments, hand-overs and measurement in English, Pidgin, Yoruba, Igbo and Hausa. The production stage covers agent safety and evaluation, and the capstone takes a Lagos gadget shop's WhatsApp sales agent from brief to launch. Every practical runs free in your browser; live API keys are optional.",
+    audience: [
+      "Complete beginners who want to build with AI, not just chat with it",
+      "Business owners and operations staff who want to automate customer service and sales",
+      "Developers and analysts moving into AI agents",
+      "Freelancers who want to build agents and automations for clients",
+    ],
+    included: [
+      "Live classes, online or in person, in small batches of 15 to 25",
+      "Recorded sessions for revision",
+      "Practicals that run free in your browser, with optional live API, WhatsApp and Paystack sandboxes",
+      "1-on-1 mentorship and project reviews",
+      "Job and freelance assistance",
+    ],
+    projectPreviews: [
+      { title: "Ọja's first AI assistant", summary: "A no-code assistant and automation for a Computer Village gadget shop, with the business case from its real inbox." },
+      { title: "A sales and support agent in Python", summary: "Scoped tools, a guarded loop, memory, retrieval and an MCP server, tested with zero unsafe actions." },
+      { title: "AI Agents Capstone", summary: "Evaluate, red-team, gate and launch a WhatsApp sales agent in five languages, and present it for the owner's decision." },
+    ],
+    skills: [
+      "What agents are and when to use one",
+      "No-code assistants and automations (GPTs, Claude Projects, n8n, Zapier)",
+      "Python agents: tools, loops, memory and retrieval",
+      "MCP servers and agent frameworks",
+      "WhatsApp Business Platform, payments and voice agents",
+      "Evaluation, red-teaming, release gates and monitoring",
+    ],
+    stages: [
+      {
+        title: "Foundation",
+        summary: "What agents are, without code, and the Python you'll build them with.",
+        items: [
+          { kind: "course", courseId: "ai-agents-foundations", why: "Chatbots, automations and agents; instructions; a no-code assistant; automations with an AI step; choosing what to automate safely." },
+          { kind: "course", courseId: "python-for-beginners", why: "Python from the first line, ready for building agents.", required: false },
+        ],
+      },
+      {
+        title: "Build",
+        summary: "Build real agents and put them where customers are.",
+        items: [
+          { kind: "course", courseId: "building-ai-agents-python", why: "Model calls, structured outputs, tools, the agent loop, memory, retrieval, MCP and multi-agent frameworks." },
+          { kind: "course", courseId: "whatsapp-voice-agents", why: "WhatsApp Business Platform, webhooks, conversation design in Nigerian languages, Paystack orders, hand-overs and voice agents." },
+        ],
+      },
+      {
+        title: "Production",
+        summary: "Make agents safe to run for real.",
+        items: [
+          { kind: "course", courseId: "ai-agents-tool-use", why: "Scoped tools, rules in code, approvals, evaluation of paths, injection defences and monitoring, on a mobile wallet's recorded agent runs." },
+          { kind: "course", courseId: "llm-evaluation-safety-production", why: "Release gates, red-teaming, fair guardrails, alerts and incident response for a live assistant.", required: false },
+        ],
+      },
+      {
+        title: "Capstone",
+        summary: "One agent from brief to launch, as a portfolio piece.",
+        items: [
+          { kind: "course", courseId: "ai-agents-capstone", why: "Evaluate, red-team, gate and launch Ọja Electronics' WhatsApp sales and support agent." },
+        ],
+      },
+      {
+        title: "Career",
+        summary: "Turn your skills into a job or clients.",
+        items: [
+          { kind: "course", courseId: "career-essentials", why: "An ATS-friendly CV and a LinkedIn profile recruiters can find.", required: false },
+          { kind: "course", courseId: "build-your-student-portfolio", why: "One link that shows your agents, test reports and capstone.", required: false },
+        ],
+      },
+    ],
+  },
+  {
     id: "cloud-devops-engineer",
     slug: "cloud-devops-engineer",
     title: "Become a Cloud & DevOps Engineer",

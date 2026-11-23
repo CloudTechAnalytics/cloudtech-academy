@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-label="A diagram of a good handover. On the left, triggers that hand the conversation to a person: the customer asks for a human, a complaint or refund, a payment problem, the agent is unsure twice, or a high-value order. In the middle, the handover: the agent stops replying, writes a short summary with the order number and what was already tried, and tells the customer a person will reply, with the expected time. On the right, the human team inbox, where a person picks it up within the target time and the agent stays out of the conversation until the person hands it back.">
+<title>Handing over to a person: clear triggers, a summary for the agent, and the customer told what happens next.</title>
+<defs><marker id="arrow-9B2C1F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B2C1F"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker></defs>
+<rect width="760" height="350" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="20.0" width="220.0" height="290.0" rx="12" fill="#FFFFFF" stroke="#9B2C1F" stroke-width="1.6"/>
+<text xml:space="preserve" x="130.0" y="46.0" font-size="14" fill="#9B2C1F" font-weight="700" text-anchor="middle">Triggers</text>
+<rect x="36.0" y="62.0" width="188.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#F5E1DD" stroke-width="1.2"/>
+<text xml:space="preserve" x="130.0" y="82.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">asks for a human</text>
+<rect x="36.0" y="101.0" width="188.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#F5E1DD" stroke-width="1.2"/>
+<text xml:space="preserve" x="130.0" y="121.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">complaint or refund</text>
+<rect x="36.0" y="140.0" width="188.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#F5E1DD" stroke-width="1.2"/>
+<text xml:space="preserve" x="130.0" y="160.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">payment problem</text>
+<rect x="36.0" y="179.0" width="188.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#F5E1DD" stroke-width="1.2"/>
+<text xml:space="preserve" x="130.0" y="199.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">unsure twice in a row</text>
+<rect x="36.0" y="218.0" width="188.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#F5E1DD" stroke-width="1.2"/>
+<text xml:space="preserve" x="130.0" y="238.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">order over ₦500,000</text>
+<rect x="36.0" y="257.0" width="188.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#F5E1DD" stroke-width="1.2"/>
+<text xml:space="preserve" x="130.0" y="277.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">sounds angry or upset</text>
+<rect x="280.0" y="60.0" width="210.0" height="210.0" rx="12" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.6"/>
+<text xml:space="preserve" x="385.0" y="86.0" font-size="14" fill="#B38A3E" font-weight="700" text-anchor="middle">The handover</text>
+<text xml:space="preserve" x="300.0" y="116.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">1. The agent stops replying</text>
+<text xml:space="preserve" x="300.0" y="137.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">2. It writes a summary:</text>
+<text xml:space="preserve" x="300.0" y="158.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">    order, issue, what it tried</text>
+<text xml:space="preserve" x="300.0" y="179.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">3. Tells the customer:</text>
+<text xml:space="preserve" x="300.0" y="200.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">    "A person will reply</text>
+<text xml:space="preserve" x="300.0" y="221.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">    within 30 minutes"</text>
+<line x1="240.0" y1="165.0" x2="278.0" y2="165.0" stroke="#9B2C1F" stroke-width="1.6" marker-end="url(#arrow-9B2C1F)"/>
+<rect x="530.0" y="60.0" width="210.0" height="210.0" rx="12" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.6"/>
+<text xml:space="preserve" x="635.0" y="86.0" font-size="14" fill="#2F6B3F" font-weight="700" text-anchor="middle">Team inbox</text>
+<text xml:space="preserve" x="548.0" y="116.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">A person picks it up</text>
+<text xml:space="preserve" x="548.0" y="137.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">within the target time,</text>
+<text xml:space="preserve" x="548.0" y="158.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">reads the summary,</text>
+<text xml:space="preserve" x="548.0" y="179.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start"></text>
+<text xml:space="preserve" x="548.0" y="200.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">and hands it back to</text>
+<text xml:space="preserve" x="548.0" y="221.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="start">the agent when done</text>
+<line x1="490.0" y1="165.0" x2="528.0" y2="165.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<text xml:space="preserve" x="380.0" y="334.0" font-size="12" fill="#5E5A52" font-weight="600" text-anchor="middle">The customer never repeats themselves, and never waits without being told how long.</text>
+</g>
+</svg>

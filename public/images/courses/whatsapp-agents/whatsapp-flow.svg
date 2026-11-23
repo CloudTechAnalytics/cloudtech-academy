@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="A diagram of the WhatsApp Business Platform message flow. A customer sends a message on WhatsApp. Meta's Cloud API receives it and calls your webhook, a web address on your server, with the message as JSON. Your server replies 200 OK at once, then runs the agent, which may use tools such as the orders database. To answer, your server calls the Cloud API's send message endpoint with your access token, and Meta delivers the reply to the customer's phone, with delivery and read receipts coming back to the webhook. A banner notes the 24-hour rule: free-form replies are allowed within 24 hours of the customer's last message; after that only approved template messages can be sent.">
+<title>How a WhatsApp message reaches your agent and how the reply gets back, through Meta's Cloud API.</title>
+<defs><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker></defs>
+<rect width="760" height="360" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="110.0" width="120.0" height="80.0" rx="8" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="80.0" y="140.0" font-size="13" fill="#2F5D8A" font-weight="700" text-anchor="middle">Customer</text>
+<text xml:space="preserve" x="80.0" y="156.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">WhatsApp on</text>
+<text xml:space="preserve" x="80.0" y="170.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">their phone</text>
+<rect x="200.0" y="110.0" width="140.0" height="80.0" rx="8" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.2"/>
+<text xml:space="preserve" x="270.0" y="140.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">Meta Cloud API</text>
+<text xml:space="preserve" x="270.0" y="156.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">WhatsApp Business</text>
+<text xml:space="preserve" x="270.0" y="170.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">Platform</text>
+<rect x="450.0" y="90.0" width="150.0" height="120.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="525.0" y="126.0" font-size="13" fill="#B38A3E" font-weight="700" text-anchor="middle">Your server</text>
+<text xml:space="preserve" x="525.0" y="142.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">webhook receives JSON</text>
+<text xml:space="preserve" x="525.0" y="156.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">→ 200 OK at once</text>
+<text xml:space="preserve" x="525.0" y="170.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">→ runs the agent</text>
+<text xml:space="preserve" x="525.0" y="184.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">→ calls send API</text>
+<rect x="640.0" y="110.0" width="100.0" height="80.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="690.0" y="140.0" font-size="13" fill="#2F6B3F" font-weight="700" text-anchor="middle">Tools</text>
+<text xml:space="preserve" x="690.0" y="156.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">orders, stock,</text>
+<text xml:space="preserve" x="690.0" y="170.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">payment links</text>
+<line x1="140.0" y1="135.0" x2="198.0" y2="135.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<text xml:space="preserve" x="169.0" y="129.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">message</text>
+<line x1="340.0" y1="125.0" x2="448.0" y2="125.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="394.0" y="119.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">webhook POST</text>
+<line x1="448.0" y1="175.0" x2="342.0" y2="175.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<text xml:space="preserve" x="395.0" y="169.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">send message</text>
+<line x1="198.0" y1="165.0" x2="142.0" y2="165.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="170.0" y="159.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">reply</text>
+<line x1="600.0" y1="150.0" x2="638.0" y2="150.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<text xml:space="preserve" x="380.0" y="248.0" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">Delivery and read receipts also come back to the webhook as status updates.</text>
+<rect x="20.0" y="270.0" width="720.0" height="72.0" rx="10" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="294.0" font-size="13" fill="#9B2C1F" font-weight="700" text-anchor="middle">The 24-hour window</text>
+<text xml:space="preserve" x="380.0" y="313.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Within 24 hours of the customer's last message you can reply freely. After that, you can only send</text>
+<text xml:space="preserve" x="380.0" y="330.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">a template that Meta has approved (an order update, a reminder, a promotion), and templates are charged.</text>
+</g>
+</svg>

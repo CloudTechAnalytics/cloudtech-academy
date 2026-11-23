@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="A sequence diagram with three lanes: the customer, the model and your code. The customer asks whether order OJ205876 has left. Your code sends the message and the tool definitions to the model. The model does not reply with text; it returns a tool use request: find_order with order_id OJ205876. Your code checks the request, runs the real function against the orders data and sends back a tool result: dispatched, arriving 1 November. The model reads the result and writes the final reply, which your code sends to the customer. The model never touches the database; your code does.">
+<title>Tool calling: the model asks for a tool, your code runs it, the result goes back, the model answers.</title>
+<defs><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker></defs>
+<rect width="760" height="400" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="16.0" width="140.0" height="32.0" rx="16" fill="#FFFFFF" stroke="#2F5D8A" stroke-width="1.6"/>
+<text xml:space="preserve" x="90.0" y="37.0" font-size="13" fill="#2F5D8A" font-weight="700" text-anchor="middle">Customer</text>
+<line x1="90" y1="48" x2="90" y2="388" stroke="#CFC6B4" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="310.0" y="16.0" width="140.0" height="32.0" rx="16" fill="#FFFFFF" stroke="#B38A3E" stroke-width="1.6"/>
+<text xml:space="preserve" x="380.0" y="37.0" font-size="13" fill="#B38A3E" font-weight="700" text-anchor="middle">Your code</text>
+<line x1="380" y1="48" x2="380" y2="388" stroke="#CFC6B4" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="600.0" y="16.0" width="140.0" height="32.0" rx="16" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.6"/>
+<text xml:space="preserve" x="670.0" y="37.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">Model</text>
+<line x1="670" y1="48" x2="670" y2="388" stroke="#CFC6B4" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="90.0" y1="76.0" x2="374.0" y2="76.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<text xml:space="preserve" x="235.0" y="69.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="middle">"Has my order OJ205876 left?"</text>
+<line x1="380.0" y1="126.0" x2="664.0" y2="126.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<text xml:space="preserve" x="525.0" y="119.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="middle">messages + tool definitions</text>
+<line x1="670.0" y1="176.0" x2="386.0" y2="176.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="525.0" y="169.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="middle">tool_use: find_order(order_id="OJ205876")</text>
+<rect x="300.0" y="196.0" width="160.0" height="46.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="215.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="middle">your code checks it,</text>
+<text xml:space="preserve" x="380.0" y="231.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="middle">then runs find_order()</text>
+<line x1="380.0" y1="266.0" x2="664.0" y2="266.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<text xml:space="preserve" x="525.0" y="259.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="middle">tool_result: {status: dispatched, eta: 1 Nov}</text>
+<line x1="670.0" y1="316.0" x2="386.0" y2="316.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="525.0" y="309.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="middle">"Yes, it left today and arrives 1 Nov."</text>
+<line x1="380.0" y1="362.0" x2="96.0" y2="362.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<text xml:space="preserve" x="235.0" y="355.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="middle">reply sent on WhatsApp</text>
+</g>
+</svg>

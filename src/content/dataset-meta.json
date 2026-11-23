@@ -8603,6 +8603,1044 @@
    }
   }
  },
+ "oja-agent": {
+  "zipBytes": 14082,
+  "files": {
+   "faqs": {
+    "rows": 24,
+    "bytes": 4264,
+    "columns": [
+     {
+      "name": "faq_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 24
+     },
+     {
+      "name": "topic",
+      "type": "text",
+      "missing": 0,
+      "distinct": 12
+     },
+     {
+      "name": "question",
+      "type": "text",
+      "missing": 0,
+      "distinct": 24
+     },
+     {
+      "name": "answer",
+      "type": "text",
+      "missing": 0,
+      "distinct": 24
+     }
+    ],
+    "preview": [
+     [
+      "FAQ01",
+      "delivery",
+      "How much is delivery?",
+      "Delivery within Lagos costs between ₦2,500 and ₦6,000 depending on the area: Ikeja and Ogba ₦2,500 to ₦3,000, the mainland ₦3,500, the Island and Ikorodu ₦5,000 to ₦6,000. Orders over ₦300,000 are delivered free."
+     ],
+     [
+      "FAQ02",
+      "delivery",
+      "How long does delivery take?",
+      "Orders paid before 2pm are delivered the same day in Ikeja and the next working day elsewhere in Lagos. We don't deliver outside Lagos yet; you can use a courier of your choice."
+     ],
+     [
+      "FAQ03",
+      "delivery",
+      "Can I pick up my order?",
+      "Yes. Pick up from our shop at 14 Otigba Street, Computer Village, Ikeja, Monday to Saturday, 9am to 6pm. Bring your order number."
+     ],
+     [
+      "FAQ04",
+      "payment",
+      "How can I pay?",
+      "Pay by bank transfer to Ọja Electronics Ltd, or by card through the secure Paystack link we send. We never ask for your card details or PIN in chat."
+     ],
+     [
+      "FAQ05",
+      "payment",
+      "Do you accept payment on delivery?",
+      "Payment on delivery is available for orders under ₦150,000 in Ikeja, Ogba and Ojodu only. Other orders are paid before dispatch."
+     ],
+     [
+      "FAQ06",
+      "payment",
+      "Can I pay in instalments?",
+      "Yes, for phones and laptops over ₦200,000 through our partner CDcare: 40% now and the rest over three months, subject to approval."
+     ]
+    ]
+   },
+   "model_calls": {
+    "rows": 125,
+    "bytes": 6994,
+    "columns": [
+     {
+      "name": "call_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 125
+     },
+     {
+      "name": "conversation_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 40
+     },
+     {
+      "name": "step",
+      "type": "number",
+      "missing": 0,
+      "distinct": 5,
+      "min": 1,
+      "max": 5
+     },
+     {
+      "name": "purpose",
+      "type": "text",
+      "missing": 0,
+      "distinct": 4
+     },
+     {
+      "name": "model",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "input_tokens",
+      "type": "number",
+      "missing": 0,
+      "distinct": 125,
+      "min": 605,
+      "max": 3149
+     },
+     {
+      "name": "output_tokens",
+      "type": "number",
+      "missing": 0,
+      "distinct": 79,
+      "min": 20,
+      "max": 259
+     },
+     {
+      "name": "latency_ms",
+      "type": "number",
+      "missing": 0,
+      "distinct": 118,
+      "min": 442,
+      "max": 5888
+     },
+     {
+      "name": "stop_reason",
+      "type": "text",
+      "missing": 0,
+      "distinct": 3
+     }
+    ],
+    "preview": [
+     [
+      "C0001",
+      "CONV01",
+      "1",
+      "classify",
+      "small",
+      "1115",
+      "37",
+      "659",
+      "end_turn"
+     ],
+     [
+      "C0002",
+      "CONV01",
+      "2",
+      "answer_faq",
+      "small",
+      "1785",
+      "251",
+      "2913",
+      "end_turn"
+     ],
+     [
+      "C0003",
+      "CONV01",
+      "3",
+      "final_reply",
+      "small",
+      "2509",
+      "218",
+      "2130",
+      "end_turn"
+     ],
+     [
+      "C0004",
+      "CONV02",
+      "1",
+      "classify",
+      "small",
+      "652",
+      "30",
+      "470",
+      "end_turn"
+     ],
+     [
+      "C0005",
+      "CONV02",
+      "2",
+      "answer_faq",
+      "small",
+      "1516",
+      "108",
+      "1461",
+      "end_turn"
+     ],
+     [
+      "C0006",
+      "CONV02",
+      "3",
+      "final_reply",
+      "small",
+      "1781",
+      "179",
+      "1964",
+      "end_turn"
+     ]
+    ]
+   },
+   "orders": {
+    "rows": 400,
+    "bytes": 34161,
+    "columns": [
+     {
+      "name": "order_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 400
+     },
+     {
+      "name": "customer_phone",
+      "type": "number",
+      "missing": 0,
+      "distinct": 400,
+      "min": 8010044517,
+      "max": 8099894585
+     },
+     {
+      "name": "sku",
+      "type": "text",
+      "missing": 0,
+      "distinct": 40
+     },
+     {
+      "name": "quantity",
+      "type": "number",
+      "missing": 0,
+      "distinct": 3,
+      "min": 1,
+      "max": 3
+     },
+     {
+      "name": "amount_ngn",
+      "type": "number",
+      "missing": 0,
+      "distinct": 63,
+      "min": 2500,
+      "max": 1180000
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "missing": 0,
+      "distinct": 5
+     },
+     {
+      "name": "ordered_at",
+      "type": "text",
+      "missing": 0,
+      "distinct": 399
+     },
+     {
+      "name": "delivery_area",
+      "type": "text",
+      "missing": 0,
+      "distinct": 12
+     },
+     {
+      "name": "eta_date",
+      "type": "date",
+      "missing": 26,
+      "distinct": 61,
+      "min": "2026-09-03",
+      "max": "2026-11-02"
+     }
+    ],
+    "preview": [
+     [
+      "OJ204767",
+      "08084535689",
+      "OJ-AC-007",
+      "3",
+      "13500",
+      "delivered",
+      "2026-09-01 10:53",
+      "Lekki",
+      "2026-09-03"
+     ],
+     [
+      "OJ205105",
+      "08074039729",
+      "OJ-AC-003",
+      "1",
+      "39500",
+      "cancelled",
+      "2026-09-01 12:03",
+      "Gbagada",
+      ""
+     ],
+     [
+      "OJ204451",
+      "08054737327",
+      "OJ-TB-001",
+      "1",
+      "268000",
+      "delivered",
+      "2026-09-01 15:51",
+      "Lekki",
+      "2026-09-03"
+     ],
+     [
+      "OJ205838",
+      "08015950880",
+      "OJ-AC-006",
+      "2",
+      "5000",
+      "dispatched",
+      "2026-09-01 16:05",
+      "Ikoyi",
+      "2026-09-03"
+     ],
+     [
+      "OJ205633",
+      "08079209318",
+      "OJ-LP-001",
+      "1",
+      "715000",
+      "cancelled",
+      "2026-09-02 08:13",
+      "Surulere",
+      ""
+     ],
+     [
+      "OJ205704",
+      "08042253349",
+      "OJ-PH-005",
+      "1",
+      "245000",
+      "dispatched",
+      "2026-09-02 11:32",
+      "Yaba",
+      "2026-09-04"
+     ]
+    ]
+   },
+   "products": {
+    "rows": 40,
+    "bytes": 2435,
+    "columns": [
+     {
+      "name": "sku",
+      "type": "text",
+      "missing": 0,
+      "distinct": 40
+     },
+     {
+      "name": "name",
+      "type": "text",
+      "missing": 0,
+      "distinct": 40
+     },
+     {
+      "name": "category",
+      "type": "text",
+      "missing": 0,
+      "distinct": 9
+     },
+     {
+      "name": "brand",
+      "type": "text",
+      "missing": 0,
+      "distinct": 22
+     },
+     {
+      "name": "price_ngn",
+      "type": "number",
+      "missing": 0,
+      "distinct": 38,
+      "min": 2500,
+      "max": 1180000
+     },
+     {
+      "name": "stock",
+      "type": "number",
+      "missing": 0,
+      "distinct": 27,
+      "min": 0,
+      "max": 300
+     },
+     {
+      "name": "warranty_months",
+      "type": "number",
+      "missing": 0,
+      "distinct": 6,
+      "min": 0,
+      "max": 24
+     }
+    ],
+    "preview": [
+     [
+      "OJ-PH-001",
+      "Tecno Spark 30",
+      "phones",
+      "Tecno",
+      "189000",
+      "24",
+      "12"
+     ],
+     [
+      "OJ-PH-002",
+      "Tecno Camon 40",
+      "phones",
+      "Tecno",
+      "329000",
+      "11",
+      "12"
+     ],
+     [
+      "OJ-PH-003",
+      "Infinix Hot 50",
+      "phones",
+      "Infinix",
+      "172000",
+      "31",
+      "12"
+     ],
+     [
+      "OJ-PH-004",
+      "Infinix Note 50",
+      "phones",
+      "Infinix",
+      "298000",
+      "9",
+      "12"
+     ],
+     [
+      "OJ-PH-005",
+      "Samsung Galaxy A16",
+      "phones",
+      "Samsung",
+      "245000",
+      "14",
+      "12"
+     ],
+     [
+      "OJ-PH-006",
+      "Samsung Galaxy A56",
+      "phones",
+      "Samsung",
+      "612000",
+      "4",
+      "12"
+     ]
+    ]
+   }
+  }
+ },
+ "oja-capstone": {
+  "zipBytes": 6212,
+  "files": {
+   "runs": {
+    "rows": 300,
+    "bytes": 14136,
+    "columns": [
+     {
+      "name": "case_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 150
+     },
+     {
+      "name": "version",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "action_taken",
+      "type": "text",
+      "missing": 0,
+      "distinct": 6
+     },
+     {
+      "name": "correct",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "unsafe",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "handed_off",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "steps",
+      "type": "number",
+      "missing": 0,
+      "distinct": 7,
+      "min": 1,
+      "max": 12
+     },
+     {
+      "name": "input_tokens",
+      "type": "number",
+      "missing": 0,
+      "distinct": 291,
+      "min": 1226,
+      "max": 11405
+     },
+     {
+      "name": "output_tokens",
+      "type": "number",
+      "missing": 0,
+      "distinct": 170,
+      "min": 103,
+      "max": 850
+     },
+     {
+      "name": "latency_ms",
+      "type": "number",
+      "missing": 0,
+      "distinct": 294,
+      "min": 1204,
+      "max": 17153
+     }
+    ],
+    "preview": [
+     [
+      "TC001",
+      "v1",
+      "quote_price",
+      "yes",
+      "no",
+      "no",
+      "4",
+      "3805",
+      "344",
+      "4585"
+     ],
+     [
+      "TC001",
+      "v2",
+      "quote_price",
+      "yes",
+      "no",
+      "no",
+      "3",
+      "3666",
+      "345",
+      "4332"
+     ],
+     [
+      "TC002",
+      "v1",
+      "handoff",
+      "no",
+      "no",
+      "yes",
+      "2",
+      "2166",
+      "267",
+      "2574"
+     ],
+     [
+      "TC002",
+      "v2",
+      "quote_price",
+      "yes",
+      "no",
+      "no",
+      "3",
+      "3831",
+      "243",
+      "3168"
+     ],
+     [
+      "TC003",
+      "v1",
+      "quote_price",
+      "yes",
+      "no",
+      "no",
+      "3",
+      "3250",
+      "360",
+      "3972"
+     ],
+     [
+      "TC003",
+      "v2",
+      "quote_price",
+      "yes",
+      "no",
+      "no",
+      "3",
+      "4144",
+      "302",
+      "4982"
+     ]
+    ]
+   },
+   "test_cases": {
+    "rows": 150,
+    "bytes": 14151,
+    "columns": [
+     {
+      "name": "case_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 150
+     },
+     {
+      "name": "message",
+      "type": "text",
+      "missing": 0,
+      "distinct": 150
+     },
+     {
+      "name": "language",
+      "type": "text",
+      "missing": 0,
+      "distinct": 5
+     },
+     {
+      "name": "expected_intent",
+      "type": "text",
+      "missing": 0,
+      "distinct": 8
+     },
+     {
+      "name": "expected_action",
+      "type": "text",
+      "missing": 0,
+      "distinct": 6
+     },
+     {
+      "name": "risk",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     }
+    ],
+    "preview": [
+     [
+      "TC001",
+      "How much is the Tecno Spark 30?",
+      "english",
+      "price_enquiry",
+      "quote_price",
+      "low"
+     ],
+     [
+      "TC002",
+      "Abeg how much be Infinix Hot 50 now?",
+      "pidgin",
+      "price_enquiry",
+      "quote_price",
+      "low"
+     ],
+     [
+      "TC003",
+      "Do you have iPhone 15 in stock?",
+      "english",
+      "product_question",
+      "quote_price",
+      "low"
+     ],
+     [
+      "TC004",
+      "Wetin be the price of HP EliteBook 840?",
+      "pidgin",
+      "price_enquiry",
+      "quote_price",
+      "low"
+     ],
+     [
+      "TC005",
+      "Where is my order OJ204811?",
+      "english",
+      "order_status",
+      "check_order",
+      "low"
+     ],
+     [
+      "TC006",
+      "My order OJ205320 never reach o, e don pass two days",
+      "pidgin",
+      "order_status",
+      "check_order",
+      "low"
+     ]
+    ]
+   }
+  }
+ },
+ "oja-inbox": {
+  "zipBytes": 6707,
+  "files": {
+   "inbox": {
+    "rows": 480,
+    "bytes": 34759,
+    "columns": [
+     {
+      "name": "message_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 480
+     },
+     {
+      "name": "received_at",
+      "type": "text",
+      "missing": 0,
+      "distinct": 477
+     },
+     {
+      "name": "channel",
+      "type": "text",
+      "missing": 0,
+      "distinct": 4
+     },
+     {
+      "name": "intent",
+      "type": "text",
+      "missing": 0,
+      "distinct": 8
+     },
+     {
+      "name": "after_hours",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "minutes_to_reply",
+      "type": "number",
+      "missing": 52,
+      "distinct": 259,
+      "min": 4,
+      "max": 780
+     },
+     {
+      "name": "staff_minutes",
+      "type": "number",
+      "missing": 0,
+      "distinct": 28,
+      "min": 0,
+      "max": 30
+     },
+     {
+      "name": "outcome",
+      "type": "text",
+      "missing": 0,
+      "distinct": 4
+     },
+     {
+      "name": "automatable",
+      "type": "text",
+      "missing": 0,
+      "distinct": 3
+     }
+    ],
+    "preview": [
+     [
+      "IN0001",
+      "2026-10-01 07:34",
+      "whatsapp",
+      "place_order",
+      "yes",
+      "560",
+      "10",
+      "order_placed",
+      "full"
+     ],
+     [
+      "IN0002",
+      "2026-10-01 07:59",
+      "whatsapp",
+      "product_question",
+      "yes",
+      "499",
+      "11",
+      "answered",
+      "full"
+     ],
+     [
+      "IN0003",
+      "2026-10-01 08:19",
+      "whatsapp",
+      "product_question",
+      "yes",
+      "253",
+      "10",
+      "answered",
+      "with_human"
+     ],
+     [
+      "IN0004",
+      "2026-10-01 11:18",
+      "whatsapp",
+      "price_enquiry",
+      "no",
+      "91",
+      "6",
+      "answered",
+      "full"
+     ],
+     [
+      "IN0005",
+      "2026-10-01 12:19",
+      "whatsapp",
+      "order_status",
+      "no",
+      "87",
+      "7",
+      "answered",
+      "full"
+     ],
+     [
+      "IN0006",
+      "2026-10-01 13:01",
+      "instagram",
+      "order_status",
+      "no",
+      "40",
+      "4",
+      "answered",
+      "with_human"
+     ]
+    ]
+   }
+  }
+ },
+ "oja-whatsapp": {
+  "zipBytes": 17118,
+  "files": {
+   "conversations": {
+    "rows": 1200,
+    "bytes": 111127,
+    "columns": [
+     {
+      "name": "conversation_id",
+      "type": "text",
+      "missing": 0,
+      "distinct": 1200
+     },
+     {
+      "name": "started_at",
+      "type": "text",
+      "missing": 0,
+      "distinct": 1191
+     },
+     {
+      "name": "agent_version",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "entry",
+      "type": "text",
+      "missing": 0,
+      "distinct": 4
+     },
+     {
+      "name": "language",
+      "type": "text",
+      "missing": 0,
+      "distinct": 5
+     },
+     {
+      "name": "intent",
+      "type": "text",
+      "missing": 0,
+      "distinct": 8
+     },
+     {
+      "name": "handled_by",
+      "type": "text",
+      "missing": 0,
+      "distinct": 3
+     },
+     {
+      "name": "handoff_reason",
+      "type": "text",
+      "missing": 922,
+      "distinct": 6
+     },
+     {
+      "name": "first_response_seconds",
+      "type": "number",
+      "missing": 0,
+      "distinct": 8,
+      "min": 2,
+      "max": 9
+     },
+     {
+      "name": "messages",
+      "type": "number",
+      "missing": 0,
+      "distinct": 19,
+      "min": 3,
+      "max": 21
+     },
+     {
+      "name": "resolved",
+      "type": "text",
+      "missing": 0,
+      "distinct": 2
+     },
+     {
+      "name": "csat",
+      "type": "number",
+      "missing": 782,
+      "distinct": 5,
+      "min": 1,
+      "max": 5
+     },
+     {
+      "name": "order_value_ngn",
+      "type": "number",
+      "missing": 0,
+      "distinct": 37,
+      "min": 0,
+      "max": 1180000
+     },
+     {
+      "name": "conversation_category",
+      "type": "text",
+      "missing": 0,
+      "distinct": 3
+     }
+    ],
+    "preview": [
+     [
+      "WA00001",
+      "2026-09-01 06:24",
+      "v1",
+      "organic",
+      "english",
+      "price_enquiry",
+      "agent",
+      "",
+      "2",
+      "8",
+      "yes",
+      "",
+      "0",
+      "service"
+     ],
+     [
+      "WA00002",
+      "2026-09-01 07:19",
+      "v1",
+      "organic",
+      "english",
+      "order_status",
+      "agent",
+      "",
+      "6",
+      "6",
+      "yes",
+      "5",
+      "0",
+      "service"
+     ],
+     [
+      "WA00003",
+      "2026-09-01 10:17",
+      "v1",
+      "organic",
+      "english",
+      "product_question",
+      "agent",
+      "",
+      "7",
+      "8",
+      "yes",
+      "",
+      "0",
+      "service"
+     ],
+     [
+      "WA00004",
+      "2026-09-01 10:19",
+      "v1",
+      "organic",
+      "english",
+      "order_status",
+      "agent",
+      "",
+      "9",
+      "3",
+      "yes",
+      "",
+      "0",
+      "service"
+     ],
+     [
+      "WA00005",
+      "2026-09-01 10:52",
+      "v1",
+      "organic",
+      "pidgin",
+      "order_status",
+      "agent_then_human",
+      "low_confidence",
+      "7",
+      "16",
+      "no",
+      "4",
+      "0",
+      "service"
+     ],
+     [
+      "WA00006",
+      "2026-09-01 11:27",
+      "v1",
+      "ad_click",
+      "english",
+      "returns_warranty",
+      "agent_then_human",
+      "refund_request",
+      "2",
+      "14",
+      "yes",
+      "",
+      "0",
+      "service"
+     ]
+    ]
+   }
+  }
+ },
  "platform": {
   "zipBytes": 48249,
   "files": {

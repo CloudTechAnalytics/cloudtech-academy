@@ -39,6 +39,54 @@
   760,
   440
  ],
+ "/images/courses/agents-build/mcp.svg": [
+  760,
+  350
+ ],
+ "/images/courses/agents-build/memory.svg": [
+  760,
+  300
+ ],
+ "/images/courses/agents-build/messages-tokens.svg": [
+  760,
+  310
+ ],
+ "/images/courses/agents-build/multi-agent.svg": [
+  760,
+  360
+ ],
+ "/images/courses/agents-build/rag.svg": [
+  760,
+  330
+ ],
+ "/images/courses/agents-build/tool-calling.svg": [
+  760,
+  400
+ ],
+ "/images/courses/agents-capstone/architecture.svg": [
+  760,
+  425
+ ],
+ "/images/courses/agents-intro/agent-anatomy.svg": [
+  760,
+  360
+ ],
+ "/images/courses/agents-intro/agent-loop.svg": [
+  760,
+  440
+ ],
+ "/images/courses/agents-intro/automation-matrix.svg": [
+  760,
+  360
+ ],
+ "/images/courses/agents-intro/chatbot-automation-agent.svg": [
+  760,
+  330
+ ],
+ "/images/courses/agents-intro/n8n-workflow.svg": [
+  760,
+  300
+ ],
  "/images/courses/agents/agent-loop.svg": [
   760,
   430
@@ -1550,6 +1598,18 @@
  "/images/courses/webjs/testing.svg": [
   760,
   380
+ ],
+ "/images/courses/whatsapp-agents/handoff.svg": [
+  760,
+  350
+ ],
+ "/images/courses/whatsapp-agents/voice-pipeline.svg": [
+  760,
+  330
+ ],
+ "/images/courses/whatsapp-agents/whatsapp-flow.svg": [
+  760,
+  360
  ],
  "/images/hero-learners.jpg": [
   1100,

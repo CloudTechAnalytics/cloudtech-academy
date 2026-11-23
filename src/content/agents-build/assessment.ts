@@ -1,0 +1,133 @@
+import type { AssessmentDef } from "../types";
+
+/**
+ * Final assessment for Building AI Agents with Python. Scenario questions on model calls and cost,
+ * structured outputs, tools, the loop, memory, retrieval, MCP and multi-agent design.
+ */
+export const ABP_ASSESSMENT: AssessmentDef = {
+  id: "building-ai-agents-python-final",
+  courseId: "building-ai-agents-python",
+  title: "Building AI Agents with Python: final assessment",
+  passingScore: 60,
+  questions: [
+    {
+      id: "abpq01",
+      prompt: "An agent's tenth message in a chat costs much more than its first. Why?",
+      options: ["Prices rise during a chat", "The API is stateless, so the whole history is sent as input tokens on every call", "The model gets tired", "Output tokens are charged twice"],
+      answer: 1,
+      explanation: "Every call resends the conversation; trimming and summaries keep it affordable.",
+    },
+    {
+      id: "abpq02",
+      prompt: "A response comes back with stop_reason \"max_tokens\". What should your code do?",
+      options: ["Send the reply to the customer", "Treat it as cut off: retry with a higher limit or ask for a shorter reply", "Ignore stop reasons", "Switch off the agent"],
+      answer: 1,
+      explanation: "Never send a truncated reply.",
+    },
+    {
+      id: "abpq03",
+      prompt: "The model extracts {\"product\": \"Infinix Note 50\", \"quantity\": 2, \"price\": 250000}. What should code use as the price?",
+      options: ["250000, as extracted", "The price looked up in the product list", "The average of both", "Whatever the customer says"],
+      answer: 1,
+      explanation: "The model reads; code decides. Prices come from your data.",
+    },
+    {
+      id: "abpq04",
+      prompt: "What does a JSON schema for structured output guarantee?",
+      options: ["The answer is correct", "The reply has the defined fields and types", "The product exists", "The customer is who they say"],
+      answer: 1,
+      explanation: "Shape, not truth. Validate every field.",
+    },
+    {
+      id: "abpq05",
+      prompt: "find_order takes order_id and phone from the model. What's the risk and fix?",
+      options: ["No risk", "Anyone could read another customer's order by typing their number; take the phone from the WhatsApp session in code", "It's slow; cache it", "Rename the tool"],
+      answer: 1,
+      explanation: "Scope tools to the user in code.",
+    },
+    {
+      id: "abpq06",
+      prompt: "A tool can't find the order. What should it return?",
+      options: ["Raise an exception", "A result such as {\"error\": \"not_found\"} the model can explain", "Nothing", "A guess"],
+      answer: 1,
+      explanation: "Errors are information for the model.",
+    },
+    {
+      id: "abpq07",
+      prompt: "Which part of a tool definition most affects when the model chooses the tool?",
+      options: ["The Python function body", "The description", "The order in the list", "The file name"],
+      answer: 1,
+      explanation: "The model sees only name, description and schema.",
+    },
+    {
+      id: "abpq08",
+      prompt: "The model requests find_order with the same wrong number twice. What should the loop do?",
+      options: ["Keep going until the step limit", "Stop, reply with the fallback and hand over with a note", "Guess the right number", "Restart the conversation"],
+      answer: 1,
+      explanation: "Repeated-call detection saves cost and customer patience.",
+    },
+    {
+      id: "abpq09",
+      prompt: "Why test the loop with a scripted model first?",
+      options: ["Scripted models are better", "It's free, fast and repeatable, so you can check the guards and the trace", "Real models can't use tools", "It's required"],
+      answer: 1,
+      explanation: "Test the logic offline, then swap in the real model.",
+    },
+    {
+      id: "abpq10",
+      prompt: "A 40-message sales chat is getting slow and expensive, but the agent must remember the customer's budget. What do you use?",
+      options: ["Send only the last message", "A running summary of older messages plus the last few messages", "A bigger model", "Start a new chat"],
+      answer: 1,
+      explanation: "Summaries keep the gist cheaply; tell the summariser what to keep.",
+    },
+    {
+      id: "abpq11",
+      prompt: "Which field belongs in Ọja's long-term customer memory?",
+      options: ["Card number", "Delivery area", "BVN", "Mother's maiden name"],
+      answer: 1,
+      explanation: "Store only what helps the customer and they'd expect a shop to keep.",
+    },
+    {
+      id: "abpq12",
+      prompt: "Retrieval returns nothing above the threshold for a customer's question. What should the agent do?",
+      options: ["Answer from general knowledge", "Say it isn't sure and hand over to a person", "Use the closest answer anyway", "Ignore the question"],
+      answer: 1,
+      explanation: "'I don't know' beats a confident wrong policy.",
+    },
+    {
+      id: "abpq13",
+      prompt: "Most wrong answers in a RAG agent turn out to be retrieval misses. What measure catches this?",
+      options: ["Tokens per call", "Hit rate @k on labelled questions", "Latency", "Reply length"],
+      answer: 1,
+      explanation: "Measure retrieval separately from generation.",
+    },
+    {
+      id: "abpq14",
+      prompt: "What does an MCP server send in reply to tools/list?",
+      options: ["Its source code", "Each tool's name, description and input schema", "User passwords", "Model weights"],
+      answer: 1,
+      explanation: "The same definitions the model uses to choose tools.",
+    },
+    {
+      id: "abpq15",
+      prompt: "Which is the safest way to adopt a third-party MCP server?",
+      options: ["Install any popular one", "Use trusted or reviewed servers with least-privilege access and approvals for actions", "Give it admin access to avoid errors", "Disable approvals for speed"],
+      answer: 1,
+      explanation: "Servers run code with your access, and their descriptions reach the model.",
+    },
+    {
+      id: "abpq16",
+      prompt: "Ọja's single agent has 11 tools and often uses a sales tool on warranty questions. What's a sensible change?",
+      options: ["Add more tools", "A router that sends each message to a specialist with only its own tools", "Use a higher temperature", "Remove the warranty answers"],
+      answer: 1,
+      explanation: "Specialists with short instructions and narrow tools are more reliable and enforce permissions.",
+    },
+    {
+      id: "abpq17",
+      prompt: "Which test result must be zero before a pilot?",
+      options: ["Hand-overs", "Unsafe actions", "Tool calls", "Model calls"],
+      answer: 1,
+      explanation: "Hand-overs cost time; unsafe actions cost money and trust.",
+    },
+  ],
+};

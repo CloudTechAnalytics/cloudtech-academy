@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, BarChart3, Bot, Cloud, Code2, FlaskConical, GraduationCap, KanbanSquare, ClipboardList, type LucideIcon } from "lucide-react";
+import { ArrowRight, BarChart3, Bot, BotMessageSquare, Cloud, Code2, FlaskConical, GraduationCap, KanbanSquare, ClipboardList, type LucideIcon } from "lucide-react";
 import type { Track } from "@/content/tracks";
 import type { Course } from "@/content/types";
 import { courseMinutes } from "@/lib/certificates";
@@ -11,6 +11,7 @@ export const TRACK_ICONS: Record<string, LucideIcon> = {
   "business-analyst": ClipboardList,
   "data-scientist": FlaskConical,
   "ai-engineer": Bot,
+  "ai-agents": BotMessageSquare,
   "cloud-devops-engineer": Cloud,
   "software-developer": Code2,
   "project-manager": KanbanSquare,

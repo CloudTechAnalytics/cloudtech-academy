@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="A pipeline in two stages. Before any customer arrives, the shop's help answers are split into chunks and indexed for search. When a customer asks, can I pay on delivery in Ajah, the agent searches the index and retrieves the top three matching chunks, such as the payment on delivery rule. Those chunks are put into the prompt with an instruction to answer only from them and to say which one it used. The model replies: payment on delivery is only available in Ikeja, Ogba and Ojodu for orders under ₦150,000, citing FAQ05. If nothing relevant is found, the agent says so and offers a person, instead of guessing.">
+<title>Retrieval-augmented generation: find the relevant approved answers first, then let the model answer from them with sources.</title>
+<defs><marker id="arrow-5E5A52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E5A52"/></marker><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker></defs>
+<rect width="760" height="330" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<text xml:space="preserve" x="20.0" y="30.0" font-size="12" fill="#5E5A52" font-weight="700" text-anchor="start">Once, in advance</text>
+<rect x="20.0" y="42.0" width="150.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="95.0" y="64.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">24 help answers</text>
+<text xml:space="preserve" x="95.0" y="80.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">delivery, payment,</text>
+<text xml:space="preserve" x="95.0" y="94.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">warranty, returns…</text>
+<line x1="170.0" y1="74.0" x2="210.0" y2="74.0" stroke="#5E5A52" stroke-width="1.6" marker-end="url(#arrow-5E5A52)"/>
+<rect x="212.0" y="42.0" width="150.0" height="64.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="287.0" y="64.0" font-size="13" fill="#B38A3E" font-weight="700" text-anchor="middle">Index</text>
+<text xml:space="preserve" x="287.0" y="80.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">split into chunks,</text>
+<text xml:space="preserve" x="287.0" y="94.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">made searchable</text>
+<text xml:space="preserve" x="20.0" y="150.0" font-size="12" fill="#5E5A52" font-weight="700" text-anchor="start">Every question</text>
+<rect x="20.0" y="162.0" width="150.0" height="70.0" rx="8" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="95.0" y="187.0" font-size="13" fill="#2F5D8A" font-weight="700" text-anchor="middle">Question</text>
+<text xml:space="preserve" x="95.0" y="203.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">"Can I pay on</text>
+<text xml:space="preserve" x="95.0" y="217.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">delivery in Ajah?"</text>
+<line x1="170.0" y1="197.0" x2="210.0" y2="197.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<text xml:space="preserve" x="190.0" y="191.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">search</text>
+<rect x="212.0" y="162.0" width="150.0" height="70.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="287.0" y="187.0" font-size="13" fill="#B38A3E" font-weight="700" text-anchor="middle">Top 3 chunks</text>
+<text xml:space="preserve" x="287.0" y="203.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">FAQ05 payment on</text>
+<text xml:space="preserve" x="287.0" y="217.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">delivery, FAQ01…</text>
+<line x1="287.0" y1="106.0" x2="287.0" y2="160.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<line x1="362.0" y1="197.0" x2="402.0" y2="197.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<rect x="404.0" y="152.0" width="150.0" height="90.0" rx="8" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.2"/>
+<text xml:space="preserve" x="479.0" y="180.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">Prompt</text>
+<text xml:space="preserve" x="479.0" y="196.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">instructions + chunks</text>
+<text xml:space="preserve" x="479.0" y="210.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">"answer only from</text>
+<text xml:space="preserve" x="479.0" y="224.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">these; cite the ID"</text>
+<line x1="554.0" y1="197.0" x2="594.0" y2="197.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<rect x="596.0" y="140.0" width="144.0" height="114.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="668.0" y="180.0" font-size="13" fill="#2F6B3F" font-weight="700" text-anchor="middle">Answer</text>
+<text xml:space="preserve" x="668.0" y="196.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">"Only in Ikeja, Ogba</text>
+<text xml:space="preserve" x="668.0" y="210.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">and Ojodu, under</text>
+<text xml:space="preserve" x="668.0" y="224.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">₦150,000 [FAQ05]"</text>
+<rect x="20.0" y="272.0" width="720.0" height="40.0" rx="8" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="297.0" font-size="11.5" fill="#9B2C1F" font-weight="600" text-anchor="middle">Nothing relevant found? Say so and offer a person. Never let the model fill the gap with a guess.</text>
+</g>
+</svg>

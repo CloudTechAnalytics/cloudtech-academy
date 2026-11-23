@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="A diagram of the agent loop. A customer's message, where is my order OJ204811, sets the goal and goes to Think, where the agent decides what to do next. Act calls a tool such as find order. Observe reads the result, dispatched and arriving tomorrow. Decide checks whether the goal is met: if not, it loops back to Think; if it is, the agent replies to the customer. Around the loop sit the agent's instructions, its knowledge (the shop's help answers) and its memory (the conversation so far). A guard stops the loop after too many steps and hands over to a person.">
+<title>The agent loop: think, act with a tool, observe the result, decide; repeat until the goal is met.</title>
+<defs><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker></defs>
+<rect width="760" height="440" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="315.0" y="32.0" width="170.0" height="56.0" rx="28" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.6"/>
+<text xml:space="preserve" x="400.0" y="57.0" font-size="14" fill="#2F5D8A" font-weight="700" text-anchor="middle">Think</text>
+<text xml:space="preserve" x="400.0" y="74.0" font-size="10.5" fill="#5E5A52" font-weight="500" text-anchor="middle">what should I do next?</text>
+<rect x="515.0" y="147.0" width="170.0" height="56.0" rx="28" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.6"/>
+<text xml:space="preserve" x="600.0" y="172.0" font-size="14" fill="#B38A3E" font-weight="700" text-anchor="middle">Act</text>
+<text xml:space="preserve" x="600.0" y="189.0" font-size="10.5" fill="#5E5A52" font-weight="500" text-anchor="middle">call a tool: find_order</text>
+<rect x="315.0" y="262.0" width="170.0" height="56.0" rx="28" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.6"/>
+<text xml:space="preserve" x="400.0" y="287.0" font-size="14" fill="#2F6B3F" font-weight="700" text-anchor="middle">Observe</text>
+<text xml:space="preserve" x="400.0" y="304.0" font-size="10.5" fill="#5E5A52" font-weight="500" text-anchor="middle">"dispatched, arriving tomorrow"</text>
+<rect x="115.0" y="147.0" width="170.0" height="56.0" rx="28" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.6"/>
+<text xml:space="preserve" x="200.0" y="172.0" font-size="14" fill="#2A2926" font-weight="700" text-anchor="middle">Decide</text>
+<text xml:space="preserve" x="200.0" y="189.0" font-size="10.5" fill="#5E5A52" font-weight="500" text-anchor="middle">is the goal met?</text>
+<path d="M 485 60 Q 600 60 600 145" fill="none" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<path d="M 600 203 Q 600 290 487 290" fill="none" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<path d="M 315 290 Q 200 290 200 205" fill="none" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<path d="M 200 147 Q 200 75 312 66" fill="none" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<text xml:space="preserve" x="232.0" y="98.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">not yet: loop</text>
+<rect x="20.0" y="20.0" width="150.0" height="66.0" rx="8" fill="#FFFFFF" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="95.0" y="43.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">Goal</text>
+<text xml:space="preserve" x="95.0" y="59.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">"Where is my order</text>
+<text xml:space="preserve" x="95.0" y="73.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">OJ204811?"</text>
+<line x1="170.0" y1="48.0" x2="313.0" y2="52.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<rect x="20.0" y="250.0" width="150.0" height="70.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="95.0" y="275.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">Reply</text>
+<text xml:space="preserve" x="95.0" y="291.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">"It's on its way:</text>
+<text xml:space="preserve" x="95.0" y="305.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">arriving tomorrow"</text>
+<line x1="160.0" y1="200.0" x2="110.0" y2="248.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<text xml:space="preserve" x="144.0" y="236.0" font-size="10.5" fill="#2F6B3F" font-weight="600" text-anchor="start">goal met</text>
+<text xml:space="preserve" x="20.0" y="352.0" font-size="12" fill="#2A2926" font-weight="700" text-anchor="start">Around the loop:</text>
+<rect x="130.0" y="338.0" width="196.6" height="21.0" rx="10" fill="#F1E6CC" stroke="#F1E6CC" stroke-width="1.2"/>
+<text xml:space="preserve" x="228.3" y="351.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="middle">Instructions (role and rules)</text>
+<rect x="334.6" y="338.0" width="165.8" height="21.0" rx="10" fill="#F1E6CC" stroke="#F1E6CC" stroke-width="1.2"/>
+<text xml:space="preserve" x="417.6" y="351.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="middle">Knowledge (help answers)</text>
+<rect x="508.5" y="338.0" width="172.0" height="21.0" rx="10" fill="#F1E6CC" stroke="#F1E6CC" stroke-width="1.2"/>
+<text xml:space="preserve" x="594.5" y="351.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="middle">Memory (the conversation)</text>
+<rect x="20.0" y="384.0" width="720.0" height="36.0" rx="8" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="407.0" font-size="11.5" fill="#9B2C1F" font-weight="600" text-anchor="middle">Guard: stop after a set number of steps and hand over to a person, so a stuck agent never loops forever.</text>
+</g>
+</svg>

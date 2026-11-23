@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 425" width="760" height="425" role="img" aria-label="An architecture diagram for the capstone. Customers message on WhatsApp in English, Pidgin, Yoruba, Igbo or Hausa. The message reaches a webhook and the agent. The agent has instructions, a knowledge base of approved answers searched by retrieval, and four tools: quote price, check order, create order (which needs the customer to confirm and a payment link, never card details) and hand over to a person. Guardrails sit around it: step limits, refusals for card details and other customers' data, and approval rules. Every run is logged; a dashboard tracks correct actions, unsafe actions, handovers, cost per resolved conversation and satisfaction; a weekly review of failures feeds back into the test set.">
+<title>The capstone system: Ọja's WhatsApp sales and support agent, with its tools, guardrails, people and monitoring.</title>
+<defs><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker><marker id="arrow-9B2C1F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B2C1F"/></marker><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker><marker id="arrow-5E5A52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E5A52"/></marker></defs>
+<rect width="760" height="425" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="150.0" width="120.0" height="90.0" rx="8" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="80.0" y="178.0" font-size="12.5" fill="#2F5D8A" font-weight="700" text-anchor="middle">Customers</text>
+<text xml:space="preserve" x="80.0" y="194.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">WhatsApp: English,</text>
+<text xml:space="preserve" x="80.0" y="208.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">Pidgin, Yoruba,</text>
+<text xml:space="preserve" x="80.0" y="222.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">Igbo, Hausa</text>
+<rect x="170.0" y="165.0" width="100.0" height="60.0" rx="8" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.2"/>
+<text xml:space="preserve" x="220.0" y="192.0" font-size="12.5" fill="#2A2926" font-weight="700" text-anchor="middle">Webhook</text>
+<text xml:space="preserve" x="220.0" y="208.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">Cloud API</text>
+<line x1="140.0" y1="195.0" x2="168.0" y2="195.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<line x1="270.0" y1="195.0" x2="298.0" y2="195.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<rect x="300.0" y="40.0" width="260.0" height="300.0" rx="14" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.8"/>
+<text xml:space="preserve" x="430.0" y="66.0" font-size="15" fill="#B38A3E" font-weight="700" text-anchor="middle">The agent</text>
+<rect x="316.0" y="80.0" width="228.0" height="44.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="430.0" y="98.0" font-size="11.5" fill="#2A2926" font-weight="700" text-anchor="middle">Instructions + knowledge (RAG)</text>
+<text xml:space="preserve" x="430.0" y="114.0" font-size="10.5" fill="#5E5A52" font-weight="500" text-anchor="middle">24 approved answers, cited</text>
+<text xml:space="preserve" x="316.0" y="146.0" font-size="12" fill="#2A2926" font-weight="700" text-anchor="start">Tools</text>
+<rect x="316.0" y="156.0" width="228.0" height="28.0" rx="8" fill="#FFFFFF" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="328.0" y="175.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="start">quote_price</text>
+<rect x="316.0" y="190.0" width="228.0" height="28.0" rx="8" fill="#FFFFFF" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="328.0" y="209.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="start">check_order</text>
+<rect x="316.0" y="224.0" width="228.0" height="28.0" rx="8" fill="#FFFFFF" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="328.0" y="243.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="start">create_order: confirm + pay link</text>
+<rect x="316.0" y="258.0" width="228.0" height="28.0" rx="8" fill="#FFFFFF" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="328.0" y="277.0" font-size="11" fill="#2A2926" font-weight="600" text-anchor="start">hand_over to a person</text>
+<rect x="316.0" y="296.0" width="228.0" height="30.0" rx="8" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="430.0" y="316.0" font-size="11" fill="#9B2C1F" font-weight="700" text-anchor="middle">Guardrails: step limit, refusals</text>
+<rect x="600.0" y="40.0" width="140.0" height="90.0" rx="8" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="670.0" y="68.0" font-size="12.5" fill="#9B2C1F" font-weight="700" text-anchor="middle">People</text>
+<text xml:space="preserve" x="670.0" y="84.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">team inbox,</text>
+<text xml:space="preserve" x="670.0" y="98.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">approvals,</text>
+<text xml:space="preserve" x="670.0" y="112.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">complaints</text>
+<line x1="560.0" y1="241.0" x2="600.0" y2="100.0" stroke="#9B2C1F" stroke-width="1.6" marker-end="url(#arrow-9B2C1F)"/>
+<rect x="600.0" y="160.0" width="140.0" height="80.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="670.0" y="190.0" font-size="12.5" fill="#2F6B3F" font-weight="700" text-anchor="middle">Data</text>
+<text xml:space="preserve" x="670.0" y="206.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">orders, stock,</text>
+<text xml:space="preserve" x="670.0" y="220.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">price list</text>
+<line x1="560.0" y1="195.0" x2="598.0" y2="200.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<rect x="600.0" y="270.0" width="140.0" height="100.0" rx="8" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.2"/>
+<text xml:space="preserve" x="670.0" y="303.0" font-size="12.5" fill="#2A2926" font-weight="700" text-anchor="middle">Monitoring</text>
+<text xml:space="preserve" x="670.0" y="319.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">correct &amp; unsafe</text>
+<text xml:space="preserve" x="670.0" y="333.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">actions, handovers,</text>
+<text xml:space="preserve" x="670.0" y="347.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">cost, satisfaction</text>
+<line x1="560.0" y1="320.0" x2="598.0" y2="320.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<path d="M 670 370 L 670 392 L 230 392 L 230 229" fill="none" stroke="#5E5A52" stroke-width="1.6" marker-end="url(#arrow-5E5A52)" stroke-dasharray="5 4"/>
+<text xml:space="preserve" x="450.0" y="412.0" font-size="11" fill="#5E5A52" font-weight="600" text-anchor="middle">weekly review: failures become new test cases</text>
+</g>
+</svg>

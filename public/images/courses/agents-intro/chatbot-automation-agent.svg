@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="Three columns compare a chatbot, an automation and an agent at Ọja Electronics. A chatbot answers a question from what it knows, such as how much is delivery to Lekki: it talks but cannot act. An automation runs the same fixed steps every time, such as when an order is paid, send a receipt and alert dispatch: it acts but cannot think. An agent is given a goal, decides which steps to take, uses tools such as looking up an order or checking stock, checks the results and stops when the goal is met: it thinks and acts.">
+<title>A chatbot answers, an automation follows fixed steps, an agent decides its own steps.</title>
+<defs><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker></defs>
+<rect width="760" height="330" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="20.0" width="230.0" height="290.0" rx="12" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.6"/>
+<text xml:space="preserve" x="135.0" y="54.0" font-size="18" fill="#2F5D8A" font-weight="700" text-anchor="middle">Chatbot</text>
+<text xml:space="preserve" x="135.0" y="74.0" font-size="12" fill="#5E5A52" font-weight="600" text-anchor="middle">talks, but can't act</text>
+<rect x="34.0" y="96.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="135.0" y="121.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Customer asks a question</text>
+<line x1="135.0" y1="136.0" x2="135.0" y2="147.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<rect x="34.0" y="148.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="135.0" y="173.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">It answers from what it knows</text>
+<line x1="135.0" y1="188.0" x2="135.0" y2="199.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<rect x="34.0" y="200.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="135.0" y="225.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">"Delivery to Lekki is ₦5,000"</text>
+<rect x="104.4" y="268.0" width="61.1" height="21.0" rx="10" fill="#2F5D8A" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="135.0" y="281.0" font-size="11" fill="#FFFFFF" font-weight="600" text-anchor="middle">Answers</text>
+<rect x="265.0" y="20.0" width="230.0" height="290.0" rx="12" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.6"/>
+<text xml:space="preserve" x="380.0" y="54.0" font-size="18" fill="#B38A3E" font-weight="700" text-anchor="middle">Automation</text>
+<text xml:space="preserve" x="380.0" y="74.0" font-size="12" fill="#5E5A52" font-weight="600" text-anchor="middle">acts, but can't think</text>
+<rect x="279.0" y="96.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="121.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Same fixed steps every time</text>
+<line x1="380.0" y1="136.0" x2="380.0" y2="147.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<rect x="279.0" y="148.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="173.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Order paid → send receipt</text>
+<line x1="380.0" y1="188.0" x2="380.0" y2="199.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<rect x="279.0" y="200.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="225.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">→ alert dispatch</text>
+<rect x="337.1" y="268.0" width="85.8" height="21.0" rx="10" fill="#B38A3E" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="281.0" font-size="11" fill="#FFFFFF" font-weight="600" text-anchor="middle">Fixed steps</text>
+<rect x="510.0" y="20.0" width="230.0" height="290.0" rx="12" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.6"/>
+<text xml:space="preserve" x="625.0" y="54.0" font-size="18" fill="#2F6B3F" font-weight="700" text-anchor="middle">AI agent</text>
+<text xml:space="preserve" x="625.0" y="74.0" font-size="12" fill="#5E5A52" font-weight="600" text-anchor="middle">thinks and acts</text>
+<rect x="524.0" y="96.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="625.0" y="121.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Given a goal, picks its own steps</text>
+<line x1="625.0" y1="136.0" x2="625.0" y2="147.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<rect x="524.0" y="148.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="625.0" y="173.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Uses tools: find order, check stock</text>
+<line x1="625.0" y1="188.0" x2="625.0" y2="199.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<rect x="524.0" y="200.0" width="202.0" height="40.0" rx="8" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="625.0" y="225.0" font-size="11.5" fill="#2A2926" font-weight="500" text-anchor="middle">Checks results, stops when done</text>
+<rect x="563.6" y="268.0" width="122.7" height="21.0" rx="10" fill="#2F6B3F" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="625.0" y="281.0" font-size="11" fill="#FFFFFF" font-weight="600" text-anchor="middle">Decides the steps</text>
+</g>
+</svg>

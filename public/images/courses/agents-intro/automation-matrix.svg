@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="A two by two grid for deciding what an agent should handle. The horizontal axis is how many messages of that kind arrive, from few to many. The vertical axis is the risk if the agent gets it wrong, from low to high. Many messages with low risk, such as prices, delivery fees and order status, should be automated fully. Many messages with high risk, such as placing orders and payments, should be automated with a person approving. Few messages with low risk, such as the shop's opening hours on a holiday, are nice to have later. Few messages with high risk, such as complaints, refunds and legal threats, should stay with people.">
+<title>What to automate: high-volume, low-risk work first; risky work only with a person approving.</title>
+<defs><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker></defs>
+<rect width="760" height="360" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="120.0" y="30.0" width="300.0" height="140.0" rx="0" fill="#F1E6CC" stroke="#CFC6B4" stroke-width="1.2"/>
+<rect x="420.0" y="30.0" width="300.0" height="140.0" rx="0" fill="#F1E6CC" stroke="#CFC6B4" stroke-width="1.2"/>
+<rect x="120.0" y="170.0" width="300.0" height="140.0" rx="0" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<rect x="420.0" y="170.0" width="300.0" height="140.0" rx="0" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="270.0" y="80.0" font-size="14" fill="#9B2C1F" font-weight="700" text-anchor="middle">Keep with people</text>
+<text xml:space="preserve" x="270.0" y="102.0" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">complaints, refunds,</text>
+<text xml:space="preserve" x="270.0" y="117.5" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">legal threats</text>
+<text xml:space="preserve" x="570.0" y="80.0" font-size="14" fill="#B38A3E" font-weight="700" text-anchor="middle">Agent drafts, person approves</text>
+<text xml:space="preserve" x="570.0" y="102.0" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">placing orders, payments,</text>
+<text xml:space="preserve" x="570.0" y="117.5" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">cancellations</text>
+<text xml:space="preserve" x="270.0" y="220.0" font-size="14" fill="#5E5A52" font-weight="700" text-anchor="middle">Later, if ever</text>
+<text xml:space="preserve" x="270.0" y="242.0" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">rare, simple questions:</text>
+<text xml:space="preserve" x="270.0" y="257.5" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">holiday opening hours</text>
+<text xml:space="preserve" x="570.0" y="220.0" font-size="14" fill="#2F6B3F" font-weight="700" text-anchor="middle">Automate fully</text>
+<text xml:space="preserve" x="570.0" y="242.0" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">prices, delivery fees,</text>
+<text xml:space="preserve" x="570.0" y="257.5" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="middle">order status, warranty</text>
+<line x1="120.0" y1="324.0" x2="720.0" y2="324.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="420.0" y="344.0" font-size="12" fill="#2A2926" font-weight="600" text-anchor="middle">How many messages of this kind arrive  →</text>
+<line x1="106.0" y1="310.0" x2="106.0" y2="30.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="60.0" y="50.0" font-size="12" fill="#2A2926" font-weight="600" text-anchor="middle">Risk if</text>
+<text xml:space="preserve" x="60.0" y="66.0" font-size="12" fill="#2A2926" font-weight="600" text-anchor="middle">it's wrong</text>
+<text xml:space="preserve" x="60.0" y="82.0" font-size="14" fill="#2A2926" font-weight="600" text-anchor="middle">↑</text>
+</g>
+</svg>

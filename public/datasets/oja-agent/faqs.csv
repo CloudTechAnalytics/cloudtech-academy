@@ -1,0 +1,25 @@
+faq_id,topic,question,answer
+FAQ01,delivery,How much is delivery?,"Delivery within Lagos costs between ₦2,500 and ₦6,000 depending on the area: Ikeja and Ogba ₦2,500 to ₦3,000, the mainland ₦3,500, the Island and Ikorodu ₦5,000 to ₦6,000. Orders over ₦300,000 are delivered free."
+FAQ02,delivery,How long does delivery take?,Orders paid before 2pm are delivered the same day in Ikeja and the next working day elsewhere in Lagos. We don't deliver outside Lagos yet; you can use a courier of your choice.
+FAQ03,delivery,Can I pick up my order?,"Yes. Pick up from our shop at 14 Otigba Street, Computer Village, Ikeja, Monday to Saturday, 9am to 6pm. Bring your order number."
+FAQ04,payment,How can I pay?,"Pay by bank transfer to Ọja Electronics Ltd, or by card through the secure Paystack link we send. We never ask for your card details or PIN in chat."
+FAQ05,payment,Do you accept payment on delivery?,"Payment on delivery is available for orders under ₦150,000 in Ikeja, Ogba and Ojodu only. Other orders are paid before dispatch."
+FAQ06,payment,Can I pay in instalments?,"Yes, for phones and laptops over ₦200,000 through our partner CDcare: 40% now and the rest over three months, subject to approval."
+FAQ07,warranty,What warranty do I get?,"New devices carry the manufacturer's warranty, usually 12 months. UK-used devices carry Ọja's own 3 or 6 month warranty. Accessories carry 3 to 18 months depending on the brand."
+FAQ08,warranty,What does the warranty cover?,"The warranty covers faults from manufacture. It doesn't cover screen damage, liquid damage or devices opened by another repairer."
+FAQ09,returns,Can I return a product?,You can return an unused product in its original packaging within 7 days for an exchange or store credit. Faulty products are repaired or replaced under warranty.
+FAQ10,returns,Do you give refunds?,"Refunds are only for orders we cannot deliver, or devices we cannot repair or replace under warranty. A manager approves every refund."
+FAQ11,products,Are your phones original?,"Yes. New phones come sealed with the manufacturer's warranty. UK-used phones are graded A, tested on 20 points and come with Ọja's warranty."
+FAQ12,products,What does UK used mean?,"A UK-used device was used in the United Kingdom, then imported, tested and graded. It works fully and may show light signs of use."
+FAQ13,products,Do you swap phones?,Yes. Bring your old phone to the shop for a free valuation; its value comes off the price of a new one. We don't value phones over chat.
+FAQ14,shop,Where is your shop?,"14 Otigba Street, Computer Village, Ikeja, Lagos. Open Monday to Saturday, 9am to 6pm. Closed on Sundays and public holidays."
+FAQ15,shop,Do you have a website?,"Order on WhatsApp, Instagram or at the shop. Our WhatsApp number is +234 801 234 5678."
+FAQ16,repairs,Do you repair phones?,Yes. Screen replacement takes about 2 hours for most phones. Bring the phone to the shop for a free check and a quote.
+FAQ17,orders,How do I check my order?,"Send your order number (it starts with OJ and has 6 digits, such as OJ204811) and we'll tell you its status."
+FAQ18,orders,Can I change my order?,"You can change or cancel an order before it's dispatched. Once it's dispatched, it can only be returned under the returns policy."
+FAQ19,orders,Why is my order delayed?,"Most delays are payment confirmation or traffic. If an order is more than a day late, we escalate it to our dispatch lead."
+FAQ20,business,Do you sell to businesses?,Yes. Orders of 5 or more devices get a business quote from our sales team within one working day.
+FAQ21,business,Can I get an invoice?,"Yes, every paid order comes with an invoice by email or WhatsApp. Businesses can ask for one with their company name and TIN."
+FAQ22,power,Which inverter should I buy?,"It depends on what you want to power. For a fridge, TV and fans, a 2.5kVA inverter suits most homes. Our team will size it with you."
+FAQ23,account,Do you keep my details?,"We keep your name, phone number and order history to serve you. We don't share them, and you can ask us to delete them at any time."
+FAQ24,prices,Do your prices change?,Prices follow the market and can change with the exchange rate. A price we quote is held for 24 hours.

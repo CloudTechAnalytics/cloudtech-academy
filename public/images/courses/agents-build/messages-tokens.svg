@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-label="A diagram of one call to a language model. The request holds a system message with the agent's instructions, then the conversation: a user message and earlier assistant replies. Everything sent is counted as input tokens; a token is roughly three quarters of an English word. The model returns an assistant message, counted as output tokens, and a stop reason. Cost is input tokens times the input price plus output tokens times the output price, and the whole history is sent again on every call, so long conversations get more expensive.">
+<title>A model call: a list of messages goes in, counted in tokens; text comes out, also counted and paid for.</title>
+<defs><marker id="arrow-2A2926" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A2926"/></marker><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker></defs>
+<rect width="760" height="310" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="20.0" width="330.0" height="230.0" rx="12" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/>
+<text xml:space="preserve" x="36.0" y="44.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="start">Request: a list of messages</text>
+<rect x="36.0" y="58.0" width="298.0" height="38.0" rx="8" fill="#E1EAF3" stroke="#E1EAF3" stroke-width="1.2"/>
+<text xml:space="preserve" x="46.0" y="73.0" font-size="10.5" fill="#2F5D8A" font-weight="700" text-anchor="start">system</text>
+<text xml:space="preserve" x="46.0" y="88.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="start">You are Ọja's sales assistant. Be brief…</text>
+<rect x="36.0" y="104.0" width="298.0" height="38.0" rx="8" fill="#F1E6CC" stroke="#F1E6CC" stroke-width="1.2"/>
+<text xml:space="preserve" x="46.0" y="119.0" font-size="10.5" fill="#2A2926" font-weight="700" text-anchor="start">user</text>
+<text xml:space="preserve" x="46.0" y="134.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="start">How much is the Tecno Spark 30?</text>
+<rect x="36.0" y="150.0" width="298.0" height="38.0" rx="8" fill="#E3EFE4" stroke="#E3EFE4" stroke-width="1.2"/>
+<text xml:space="preserve" x="46.0" y="165.0" font-size="10.5" fill="#2F6B3F" font-weight="700" text-anchor="start">assistant</text>
+<text xml:space="preserve" x="46.0" y="180.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="start">It's ₦189,000 and in stock.</text>
+<rect x="36.0" y="196.0" width="298.0" height="38.0" rx="8" fill="#F1E6CC" stroke="#F1E6CC" stroke-width="1.2"/>
+<text xml:space="preserve" x="46.0" y="211.0" font-size="10.5" fill="#2A2926" font-weight="700" text-anchor="start">user</text>
+<text xml:space="preserve" x="46.0" y="226.0" font-size="11" fill="#2A2926" font-weight="500" text-anchor="start">Can you deliver to Yaba?</text>
+<line x1="350.0" y1="135.0" x2="420.0" y2="135.0" stroke="#2A2926" stroke-width="1.6" marker-end="url(#arrow-2A2926)"/>
+<text xml:space="preserve" x="385.0" y="127.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">input tokens</text>
+<rect x="424.0" y="95.0" width="130.0" height="80.0" rx="8" fill="#2A2926" stroke="#2A2926" stroke-width="1.2"/>
+<text xml:space="preserve" x="489.0" y="128.0" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">Model</text>
+<text xml:space="preserve" x="489.0" y="146.0" font-size="11" fill="#E9E2D2" font-weight="400" text-anchor="middle">predicts the reply</text>
+<text xml:space="preserve" x="489.0" y="160.0" font-size="11" fill="#E9E2D2" font-weight="400" text-anchor="middle">token by token</text>
+<line x1="554.0" y1="135.0" x2="610.0" y2="135.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<text xml:space="preserve" x="582.0" y="127.0" font-size="10.5" fill="#5E5A52" font-weight="600" text-anchor="middle">output</text>
+<rect x="612.0" y="85.0" width="128.0" height="100.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="676.0" y="118.0" font-size="13" fill="#2F6B3F" font-weight="700" text-anchor="middle">Response</text>
+<text xml:space="preserve" x="676.0" y="134.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">assistant message</text>
+<text xml:space="preserve" x="676.0" y="148.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">+ stop_reason</text>
+<text xml:space="preserve" x="676.0" y="162.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">+ token counts</text>
+<rect x="20.0" y="262.0" width="720.0" height="38.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="286.0" font-size="11.5" fill="#2A2926" font-weight="600" text-anchor="middle">Cost = input tokens × input price + output tokens × output price. The whole history is sent again on every call.</text>
+</g>
+</svg>

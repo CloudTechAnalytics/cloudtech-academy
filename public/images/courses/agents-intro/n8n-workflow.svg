@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-label="A no-code workflow in n8n. A trigger fires when a WhatsApp message arrives. An AI step reads the message and labels it as a price question, an order status question or a complaint, with a confidence score. A switch routes each label: price questions get an automatic reply with the price from a Google Sheet; order status questions look up the order and reply; complaints and anything with low confidence go to a person in the team's inbox and are logged in a Google Sheet.">
+<title>An n8n workflow that sorts new WhatsApp messages with AI and routes each one.</title>
+<defs><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker><marker id="arrow-9B2C1F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B2C1F"/></marker><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker></defs>
+<rect width="760" height="300" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="110.0" width="120.0" height="70.0" rx="8" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="80.0" y="135.0" font-size="13" fill="#2F5D8A" font-weight="700" text-anchor="middle">Trigger</text>
+<text xml:space="preserve" x="80.0" y="151.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">new WhatsApp</text>
+<text xml:space="preserve" x="80.0" y="165.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">message</text>
+<rect x="170.0" y="110.0" width="130.0" height="70.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="235.0" y="135.0" font-size="13" fill="#B38A3E" font-weight="700" text-anchor="middle">AI step</text>
+<text xml:space="preserve" x="235.0" y="151.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">label the message</text>
+<text xml:space="preserve" x="235.0" y="165.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">+ confidence</text>
+<rect x="330.0" y="110.0" width="110.0" height="70.0" rx="8" fill="#FFFFFF" stroke="#2A2926" stroke-width="1.2"/>
+<text xml:space="preserve" x="385.0" y="135.0" font-size="13" fill="#2A2926" font-weight="700" text-anchor="middle">Switch</text>
+<text xml:space="preserve" x="385.0" y="151.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">route by</text>
+<text xml:space="preserve" x="385.0" y="165.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">label</text>
+<rect x="520.0" y="20.0" width="220.0" height="74.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="630.0" y="54.0" font-size="13" fill="#2F6B3F" font-weight="700" text-anchor="middle">reply with price</text>
+<text xml:space="preserve" x="630.0" y="70.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">from Google Sheet</text>
+<path d="M 440 145 C 480 145 480 57 518 57" fill="none" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<text xml:space="preserve" x="478.0" y="50.0" font-size="10" fill="#5E5A52" font-weight="600" text-anchor="middle">price question</text>
+<rect x="520.0" y="112.0" width="220.0" height="74.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="630.0" y="146.0" font-size="13" fill="#2F6B3F" font-weight="700" text-anchor="middle">look up order</text>
+<text xml:space="preserve" x="630.0" y="162.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">and reply</text>
+<path d="M 440 145 C 480 145 480 149 518 149" fill="none" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<text xml:space="preserve" x="478.0" y="164.0" font-size="10" fill="#5E5A52" font-weight="600" text-anchor="middle">order status</text>
+<rect x="520.0" y="204.0" width="220.0" height="74.0" rx="8" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="630.0" y="238.0" font-size="13" fill="#9B2C1F" font-weight="700" text-anchor="middle">send to a person</text>
+<text xml:space="preserve" x="630.0" y="254.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">+ log in sheet</text>
+<path d="M 440 145 C 480 145 480 241 518 241" fill="none" stroke="#9B2C1F" stroke-width="1.6" marker-end="url(#arrow-9B2C1F)"/>
+<text xml:space="preserve" x="478.0" y="256.0" font-size="10" fill="#5E5A52" font-weight="600" text-anchor="middle">complaint / unsure</text>
+<line x1="140.0" y1="145.0" x2="168.0" y2="145.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<line x1="300.0" y1="145.0" x2="328.0" y2="145.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<text xml:space="preserve" x="20.0" y="286.0" font-size="11.5" fill="#5E5A52" font-weight="500" text-anchor="start">Each box is a node you drag in. The AI step is the only part that thinks; everything else is fixed.</text>
+</g>
+</svg>

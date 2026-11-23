@@ -2,6 +2,8 @@
   "folders": [
     "advanced-sql",
     "agents",
+    "agents-build",
+    "agents-capstone",
     "agile-ba",
     "ai-capstone",
     "ba-capstone",
@@ -37,6 +39,7 @@
     "swe",
     "swe-capstone",
     "terraform",
-    "webjs"
+    "webjs",
+    "whatsapp-agents"
   ]
 }

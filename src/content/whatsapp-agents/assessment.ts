@@ -1,0 +1,126 @@
+import type { AssessmentDef } from "../types";
+
+/**
+ * Final assessment for WhatsApp and Voice Agents. Scenario questions on the Business Platform,
+ * webhooks and templates, conversation design, orders and payments, hand-overs, measurement and voice.
+ */
+export const WVA_ASSESSMENT: AssessmentDef = {
+  id: "whatsapp-voice-agents-final",
+  courseId: "whatsapp-voice-agents",
+  title: "WhatsApp and Voice Agents: final assessment",
+  passingScore: 60,
+  questions: [
+    {
+      id: "wvaq01",
+      prompt: "A developer offers to automate Ọja's WhatsApp Business app on a phone with a script. What's the main risk?",
+      options: ["It's too fast", "It breaks WhatsApp's rules and can get the number banned; use the Business Platform instead", "It costs more than the API", "Customers can't see the replies"],
+      answer: 1,
+      explanation: "Software belongs on the WhatsApp Business Platform (Cloud API).",
+    },
+    {
+      id: "wvaq02",
+      prompt: "\"Your order OJ206401 has been dispatched\", sent by Ọja first, is which template category?",
+      options: ["Marketing", "Utility", "Authentication", "Service"],
+      answer: 1,
+      explanation: "Updates about a customer's own transaction are utility.",
+    },
+    {
+      id: "wvaq03",
+      prompt: "The customer's last message was 30 hours ago. What can the agent send?",
+      options: ["Any reply", "Only an approved template", "Only an image", "Nothing, ever"],
+      answer: 1,
+      explanation: "Free-form replies only within 24 hours of the customer's last message.",
+    },
+    {
+      id: "wvaq04",
+      prompt: "Someone posts a fake message to Ọja's webhook. What stops the agent acting on it?",
+      options: ["A longer prompt", "Checking the X-Hub-Signature-256 header with the app secret and rejecting mismatches", "Replying slowly", "Using templates"],
+      answer: 1,
+      explanation: "Only Meta can produce a valid signature for the body.",
+    },
+    {
+      id: "wvaq05",
+      prompt: "Customers occasionally get two identical replies. Which fix is right?",
+      options: ["Use a bigger model", "Return 200 quickly and skip message IDs already handled", "Send replies twice to be safe", "Turn off status updates"],
+      answer: 1,
+      explanation: "Webhooks can be retried and delivered more than once.",
+    },
+    {
+      id: "wvaq06",
+      prompt: "Which reply is best designed for WhatsApp?",
+      options: ["A 150-word reply with a table and three questions", "A short reply with one question and buttons for the choices", "A PDF", "A voice note for every reply"],
+      answer: 1,
+      explanation: "Short, one question, tap rather than type.",
+    },
+    {
+      id: "wvaq07",
+      prompt: "A customer writes in Pidgin. How should the agent reply?",
+      options: ["In formal English", "In Pidgin, keeping prices and order numbers in digits", "In Yoruba", "With a link to the website"],
+      answer: 1,
+      explanation: "Reply in the customer's language.",
+    },
+    {
+      id: "wvaq08",
+      prompt: "What moves an order from pending_payment to paid?",
+      options: ["The customer's screenshot", "The customer typing 'I've paid'", "A verified charge.success event from Paystack with the right amount and order", "The model's judgement"],
+      answer: 2,
+      explanation: "Only the payment provider's verified event counts.",
+    },
+    {
+      id: "wvaq09",
+      prompt: "An order totals ₦39,500. What amount goes to Paystack?",
+      options: ["39500", "3950000 (kobo)", "395", "39.5"],
+      answer: 1,
+      explanation: "Paystack amounts are in kobo.",
+    },
+    {
+      id: "wvaq10",
+      prompt: "The model calls create_payment before the customer tapped 'Yes, order'. What should happen?",
+      options: ["Create the link anyway", "Code refuses the move because the order isn't confirmed", "Ask the model again", "Charge a deposit"],
+      answer: 1,
+      explanation: "A state machine in code controls every move.",
+    },
+    {
+      id: "wvaq11",
+      prompt: "What should staff receive at a hand-over?",
+      options: ["The raw chat only", "A summary: customer, request, order number, what was tried, why it was handed over", "The agent's instructions", "Nothing"],
+      answer: 1,
+      explanation: "So the customer never repeats themselves.",
+    },
+    {
+      id: "wvaq12",
+      prompt: "v2's containment rose to 77.8% but it closed 12 complaints alone, against 1 for v1. What should Ọja do?",
+      options: ["Celebrate and move on", "Read every one of those complaints in the weekly review and tighten the complaint hand-over if needed", "Remove complaints from the data", "Lower containment on purpose"],
+      answer: 1,
+      explanation: "High containment can hide missed hand-overs.",
+    },
+    {
+      id: "wvaq13",
+      prompt: "Why break the scorecard down by language?",
+      options: ["It looks thorough", "An overall average can hide a language whose customers are badly served", "Meta requires it", "It reduces cost"],
+      answer: 1,
+      explanation: "Hausa's satisfaction was far below the average.",
+    },
+    {
+      id: "wvaq14",
+      prompt: "A voice agent takes 5 seconds to answer after the caller stops speaking. Which change helps most?",
+      options: ["A larger model", "Streaming every stage, a small model and a short filler during tool calls", "Longer replies", "Turning off barge-in"],
+      answer: 1,
+      explanation: "Callers expect about a second.",
+    },
+    {
+      id: "wvaq15",
+      prompt: "How should Ọja's voice agent take payment?",
+      options: ["Card number by voice", "A secure payment link by SMS or WhatsApp", "The caller's OTP", "Their bank password"],
+      answer: 1,
+      explanation: "Never collect card details by voice.",
+    },
+    {
+      id: "wvaq16",
+      prompt: "What should happen if a launch gate fails after go-live?",
+      options: ["Wait for next month's report", "Use the kill switch to return to staff-assist mode while it's fixed", "Delete the number", "Hide the measure"],
+      answer: 1,
+      explanation: "Decide the gates and the kill switch before launch.",
+    },
+  ],
+};

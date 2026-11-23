@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-label="Three boxes show the kinds of memory an agent can have. Short-term memory is the conversation itself, sent to the model on every call; it is exact but grows expensive, so it is trimmed to the last messages. A running summary replaces old messages with a few sentences, such as customer wants a laptop under ₦700,000 for school, which keeps the gist cheaply. Long-term memory is facts saved in a database between conversations, such as the customer's name, area and last order, which the agent looks up with a tool. Only facts the customer would expect you to keep are saved, and they can ask for them to be deleted.">
+<title>Three kinds of memory: the conversation, a running summary, and long-term facts stored in a database.</title>
+<defs></defs>
+<rect width="760" height="300" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="20.0" y="20.0" width="230.0" height="230.0" rx="12" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.6"/>
+<text xml:space="preserve" x="135.0" y="52.0" font-size="16" fill="#2F5D8A" font-weight="700" text-anchor="middle">Short-term</text>
+<text xml:space="preserve" x="135.0" y="72.0" font-size="11.5" fill="#5E5A52" font-weight="600" text-anchor="middle">the conversation</text>
+<text xml:space="preserve" x="135.0" y="110.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">Every message so far,</text>
+<text xml:space="preserve" x="135.0" y="130.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">sent on every call</text>
+<text xml:space="preserve" x="135.0" y="150.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle"></text>
+<text xml:space="preserve" x="135.0" y="170.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">exact, but grows: trim</text>
+<text xml:space="preserve" x="135.0" y="190.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">to the last 10 or so</text>
+<rect x="265.0" y="20.0" width="230.0" height="230.0" rx="12" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.6"/>
+<text xml:space="preserve" x="380.0" y="52.0" font-size="16" fill="#B38A3E" font-weight="700" text-anchor="middle">Summary</text>
+<text xml:space="preserve" x="380.0" y="72.0" font-size="11.5" fill="#5E5A52" font-weight="600" text-anchor="middle">the gist, in a few lines</text>
+<text xml:space="preserve" x="380.0" y="110.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">"Wants a laptop under</text>
+<text xml:space="preserve" x="380.0" y="130.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">₦700k for school; prefers</text>
+<text xml:space="preserve" x="380.0" y="150.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">new; lives in Yaba"</text>
+<text xml:space="preserve" x="380.0" y="170.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle"></text>
+<text xml:space="preserve" x="380.0" y="190.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">cheap, but loses detail</text>
+<rect x="510.0" y="20.0" width="230.0" height="230.0" rx="12" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.6"/>
+<text xml:space="preserve" x="625.0" y="52.0" font-size="16" fill="#2F6B3F" font-weight="700" text-anchor="middle">Long-term</text>
+<text xml:space="preserve" x="625.0" y="72.0" font-size="11.5" fill="#5E5A52" font-weight="600" text-anchor="middle">facts in a database</text>
+<text xml:space="preserve" x="625.0" y="110.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">name, area, last order,</text>
+<text xml:space="preserve" x="625.0" y="130.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">language preference</text>
+<text xml:space="preserve" x="625.0" y="150.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle"></text>
+<text xml:space="preserve" x="625.0" y="170.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">looked up with a tool;</text>
+<text xml:space="preserve" x="625.0" y="190.0" font-size="12" fill="#2A2926" font-weight="500" text-anchor="middle">customer can ask to delete</text>
+<text xml:space="preserve" x="380.0" y="282.0" font-size="12" fill="#5E5A52" font-weight="600" text-anchor="middle">Within one chat  →  across a long chat  →  across chats, weeks apart</text>
+</g>
+</svg>

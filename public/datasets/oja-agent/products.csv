@@ -1,0 +1,41 @@
+sku,name,category,brand,price_ngn,stock,warranty_months
+OJ-PH-001,Tecno Spark 30,phones,Tecno,189000,24,12
+OJ-PH-002,Tecno Camon 40,phones,Tecno,329000,11,12
+OJ-PH-003,Infinix Hot 50,phones,Infinix,172000,31,12
+OJ-PH-004,Infinix Note 50,phones,Infinix,298000,9,12
+OJ-PH-005,Samsung Galaxy A16,phones,Samsung,245000,14,12
+OJ-PH-006,Samsung Galaxy A56,phones,Samsung,612000,4,12
+OJ-PH-007,iPhone 13 (UK used),phones,Apple,585000,6,6
+OJ-PH-008,iPhone 15 (UK used),phones,Apple,1090000,3,6
+OJ-PH-009,Redmi 14C,phones,Xiaomi,158000,0,12
+OJ-PH-010,Itel A80,phones,Itel,98000,40,12
+OJ-LP-001,"HP 15 (Core i5, 8GB, 512GB)",laptops,HP,715000,5,12
+OJ-LP-002,Lenovo IdeaPad Slim 3 (Ryzen 5),laptops,Lenovo,668000,7,12
+OJ-LP-003,Dell Latitude 5420 (UK used),laptops,Dell,455000,8,3
+OJ-LP-004,MacBook Air M2 (UK used),laptops,Apple,1180000,2,3
+OJ-LP-005,HP EliteBook 840 G6 (UK used),laptops,HP,398000,0,3
+OJ-AC-001,Oraimo FreePods 4,accessories,Oraimo,28500,60,12
+OJ-AC-002,"Oraimo 20,000mAh power bank",accessories,Oraimo,24000,75,12
+OJ-AC-003,Anker 65W charger,accessories,Anker,39500,22,18
+OJ-AC-004,Samsung 25W charger,accessories,Samsung,18500,35,6
+OJ-AC-005,Type-C cable (1m),accessories,Oraimo,3500,200,3
+OJ-AC-006,Tempered glass screen guard,accessories,Generic,2500,300,0
+OJ-AC-007,Phone case (assorted),accessories,Generic,4500,180,0
+OJ-AC-008,JBL Go 4 speaker,accessories,JBL,56000,12,12
+OJ-AC-009,Logitech M185 mouse,accessories,Logitech,14500,40,12
+OJ-AC-010,SanDisk 128GB memory card,accessories,SanDisk,16500,55,12
+OJ-PW-001,"Itel 1,200W inverter + battery",power,Itel,545000,6,12
+OJ-PW-002,Felicity 2.5kVA inverter,power,Felicity,690000,3,24
+OJ-PW-003,Mini UPS for router,power,Generic,21000,48,6
+OJ-PW-004,Oraimo solar power bank,power,Oraimo,36500,18,12
+OJ-TV-001,"Hisense 43"" smart TV",tv_audio,Hisense,365000,7,24
+OJ-TV-002,"Samsung 55"" Crystal UHD",tv_audio,Samsung,890000,3,24
+OJ-TV-003,LG soundbar SN4,tv_audio,LG,245000,4,12
+OJ-WR-001,Oraimo Watch 5,wearables,Oraimo,42000,26,12
+OJ-WR-002,Apple Watch SE (UK used),wearables,Apple,238000,5,3
+OJ-TB-001,Samsung Galaxy Tab A9,tablets,Samsung,268000,6,12
+OJ-TB-002,iPad 10th gen (UK used),tablets,Apple,520000,2,3
+OJ-RT-001,MTN 4G MiFi,networking,MTN,32000,30,6
+OJ-RT-002,Airtel 5G router,networking,Airtel,98000,9,12
+OJ-RT-003,TP-Link Archer C6 router,networking,TP-Link,41000,14,24
+OJ-GM-001,PS5 Slim (disc),gaming,Sony,985000,2,12

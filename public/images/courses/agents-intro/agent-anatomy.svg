@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="A diagram of an agent's parts, with the model in the centre. Instructions say who the agent is, what it may do and when to hand over. Tools let it act, such as find order, check stock or create a payment link. Knowledge is the approved information it can look up, such as delivery fees and warranty terms. Memory is the conversation so far and facts about the customer. Guardrails are the limits around it: approval for risky actions, step limits, and topics it must refuse. The model is the reasoning engine that reads everything and decides the next step.">
+<title>An agent's six parts: a model, instructions, tools, knowledge, memory and guardrails.</title>
+<defs><marker id="arrow-2F5D8A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D8A"/></marker><marker id="arrow-B38A3E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B38A3E"/></marker><marker id="arrow-2F6B3F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3F"/></marker><marker id="arrow-9B2C1F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B2C1F"/></marker></defs>
+<rect width="760" height="360" fill="#FBF8F2"/>
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<circle cx="380.0" cy="180.0" r="70" fill="#2A2926"/>
+<text xml:space="preserve" x="380.0" y="175.0" font-size="18" fill="#FFFFFF" font-weight="700" text-anchor="middle">Model</text>
+<text xml:space="preserve" x="380.0" y="195.0" font-size="10.5" fill="#E9E2D2" font-weight="500" text-anchor="middle">reads, reasons, decides</text>
+<rect x="60.0" y="30.0" width="180.0" height="74.0" rx="8" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="150.0" y="57.0" font-size="13" fill="#2F5D8A" font-weight="700" text-anchor="middle">Instructions</text>
+<text xml:space="preserve" x="150.0" y="73.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">who it is, what it may do,</text>
+<text xml:space="preserve" x="150.0" y="87.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">when to hand over</text>
+<line x1="150.0" y1="104.0" x2="310.0" y2="140.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<rect x="520.0" y="30.0" width="180.0" height="74.0" rx="8" fill="#F1E6CC" stroke="#B38A3E" stroke-width="1.2"/>
+<text xml:space="preserve" x="610.0" y="57.0" font-size="13" fill="#B38A3E" font-weight="700" text-anchor="middle">Tools</text>
+<text xml:space="preserve" x="610.0" y="73.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">find_order, check_stock,</text>
+<text xml:space="preserve" x="610.0" y="87.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">create_payment_link</text>
+<line x1="610.0" y1="104.0" x2="450.0" y2="140.0" stroke="#B38A3E" stroke-width="1.6" marker-end="url(#arrow-B38A3E)"/>
+<rect x="20.0" y="250.0" width="180.0" height="74.0" rx="8" fill="#E3EFE4" stroke="#2F6B3F" stroke-width="1.2"/>
+<text xml:space="preserve" x="110.0" y="277.0" font-size="13" fill="#2F6B3F" font-weight="700" text-anchor="middle">Knowledge</text>
+<text xml:space="preserve" x="110.0" y="293.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">approved answers: delivery</text>
+<text xml:space="preserve" x="110.0" y="307.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">fees, warranty, returns</text>
+<line x1="110.0" y1="250.0" x2="310.0" y2="220.0" stroke="#2F6B3F" stroke-width="1.6" marker-end="url(#arrow-2F6B3F)"/>
+<rect x="560.0" y="250.0" width="180.0" height="74.0" rx="8" fill="#E1EAF3" stroke="#2F5D8A" stroke-width="1.2"/>
+<text xml:space="preserve" x="650.0" y="277.0" font-size="13" fill="#2F5D8A" font-weight="700" text-anchor="middle">Memory</text>
+<text xml:space="preserve" x="650.0" y="293.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">the conversation so far,</text>
+<text xml:space="preserve" x="650.0" y="307.0" font-size="11" fill="#5E5A52" font-weight="400" text-anchor="middle">the customer's last order</text>
+<line x1="650.0" y1="250.0" x2="450.0" y2="220.0" stroke="#2F5D8A" stroke-width="1.6" marker-end="url(#arrow-2F5D8A)"/>
+<rect x="230.0" y="290.0" width="300.0" height="54.0" rx="10" fill="#F5E1DD" stroke="#9B2C1F" stroke-width="1.2"/>
+<text xml:space="preserve" x="380.0" y="312.0" font-size="13" fill="#9B2C1F" font-weight="700" text-anchor="middle">Guardrails</text>
+<text xml:space="preserve" x="380.0" y="330.0" font-size="11" fill="#5E5A52" font-weight="500" text-anchor="middle">approval for risky actions, step limits, refusals</text>
+<line x1="380.0" y1="290.0" x2="380.0" y2="252.0" stroke="#9B2C1F" stroke-width="1.6" marker-end="url(#arrow-9B2C1F)"/>
+</g>
+</svg>

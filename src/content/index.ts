@@ -96,6 +96,14 @@ import { GAI_ASSESSMENT } from "./genai/assessment";
 import { GAI_PROJECT } from "./genai/project";
 import { AGT_ASSESSMENT } from "./agents/assessment";
 import { AGT_PROJECT } from "./agents/project";
+import { AGF_ASSESSMENT } from "./agents-intro/assessment";
+import { AGF_PROJECT } from "./agents-intro/project";
+import { ABP_ASSESSMENT } from "./agents-build/assessment";
+import { ABP_PROJECT } from "./agents-build/project";
+import { WVA_ASSESSMENT } from "./whatsapp-agents/assessment";
+import { WVA_PROJECT } from "./whatsapp-agents/project";
+import { AAC_ASSESSMENT } from "./agents-capstone/assessment";
+import { AAC_PROJECT } from "./agents-capstone/project";
 import { OPS_ASSESSMENT } from "./llmops/assessment";
 import { OPS_PROJECT } from "./llmops/project";
 import { CLD_ASSESSMENT } from "./cloud/assessment";
@@ -147,6 +155,10 @@ const COURSE_DIRS: Record<string, string> = {
   forecasting: "time-series-forecasting",
   genai: "generative-ai-engineering",
   agents: "ai-agents-tool-use",
+  "agents-intro": "ai-agents-foundations",
+  "agents-build": "building-ai-agents-python",
+  "whatsapp-agents": "whatsapp-voice-agents",
+  "agents-capstone": "ai-agents-capstone",
   llmops: "llm-evaluation-safety-production",
   cloud: "cloud-fundamentals-cost-reliability",
   linux: "linux-networking-basics",
@@ -260,6 +272,10 @@ export const BUNDLED_ASSESSMENTS: AssessmentDef[] = [
   TSF_ASSESSMENT,
   GAI_ASSESSMENT,
   AGT_ASSESSMENT,
+  AGF_ASSESSMENT,
+  ABP_ASSESSMENT,
+  WVA_ASSESSMENT,
+  AAC_ASSESSMENT,
   OPS_ASSESSMENT,
   CLD_ASSESSMENT,
   LNX_ASSESSMENT,
@@ -298,6 +314,6 @@ export const BUNDLED_ASSESSMENTS: AssessmentDef[] = [
   ...POA_ASSESSMENTS,
   ...BKP_ASSESSMENTS,
 ].map((a) => ({ ...a, kind: a.kind ?? "final" }));
-export const BUNDLED_PROJECTS: ProjectDef[] = [SQL_PROJECT, DAF_PROJECT, XLS_PROJECT, PBI_PROJECT, DMO_PROJECT, PYAN_PROJECT, STAT_PROJECT, ASQL_PROJECT, DAX_PROJECT, CAP_PROJECT, BA_PROJECT, ABA_PROJECT, PIL_PROJECT, ML_PROJECT, FEM_PROJECT, ABT_PROJECT, TSF_PROJECT, GAI_PROJECT, AGT_PROJECT, OPS_PROJECT, CLD_PROJECT, LNX_PROJECT, IAC_PROJECT, CICD_PROJECT, SRE_PROJECT, SWE_PROJECT, DBA_PROJECT, WJS_PROJECT, PMF_PROJECT, PDM_PROJECT, BAC_PROJECT, PMC_PROJECT, DSC_PROJECT, AIC_PROJECT, CDC_PROJECT, SDC_PROJECT, IEMI_PROJECT, PROC_PROJECT, LFF_PROJECT, SCM_PROJECT, ENT_PROJECT, BDS_PROJECT, DMS_PROJECT, ECOM_PROJECT, PMGT_PROJECT, HRPM_PROJECT, CSCM_PROJECT, POA_PROJECT, BKP_PROJECT, WEB_PROJECT, GIT_PROJECT];
+export const BUNDLED_PROJECTS: ProjectDef[] = [SQL_PROJECT, DAF_PROJECT, XLS_PROJECT, PBI_PROJECT, DMO_PROJECT, PYAN_PROJECT, STAT_PROJECT, ASQL_PROJECT, DAX_PROJECT, CAP_PROJECT, BA_PROJECT, ABA_PROJECT, PIL_PROJECT, ML_PROJECT, FEM_PROJECT, ABT_PROJECT, TSF_PROJECT, GAI_PROJECT, AGT_PROJECT, AGF_PROJECT, ABP_PROJECT, WVA_PROJECT, AAC_PROJECT, OPS_PROJECT, CLD_PROJECT, LNX_PROJECT, IAC_PROJECT, CICD_PROJECT, SRE_PROJECT, SWE_PROJECT, DBA_PROJECT, WJS_PROJECT, PMF_PROJECT, PDM_PROJECT, BAC_PROJECT, PMC_PROJECT, DSC_PROJECT, AIC_PROJECT, CDC_PROJECT, SDC_PROJECT, IEMI_PROJECT, PROC_PROJECT, LFF_PROJECT, SCM_PROJECT, ENT_PROJECT, BDS_PROJECT, DMS_PROJECT, ECOM_PROJECT, PMGT_PROJECT, HRPM_PROJECT, CSCM_PROJECT, POA_PROJECT, BKP_PROJECT, WEB_PROJECT, GIT_PROJECT];
 
 export { CATEGORIES, categoryName } from "./catalog";
