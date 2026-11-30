@@ -22,6 +22,8 @@ const LmsLayout = lazy(() => import("@/pages/Classroom"));
 const MyClassroom = lazy(() => import("@/pages/MyClassroom"));
 const MyHome = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyHome })));
 const MyCourses = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyCourses })));
+const MyDiscussions = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyDiscussions })));
+const MyDiscussion = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyDiscussion })));
 const MyBadges = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyBadges })));
 const MyProjects = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyProjects })));
 const DashboardRedirect = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.DashboardRedirect })));
@@ -174,6 +176,8 @@ export function AppRoutes() {
         >
           <Route index element={<MyHome />} />
           <Route path="my-courses" element={<MyCourses />} />
+          <Route path="discussions" element={<MyDiscussions />} />
+          <Route path="discussions/:postId" element={<MyDiscussion />} />
           <Route path="badges" element={<MyBadges />} />
           <Route path="projects" element={<MyProjects />} />
         </Route>

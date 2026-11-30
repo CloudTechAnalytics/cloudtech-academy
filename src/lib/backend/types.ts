@@ -697,10 +697,12 @@ export type ForumAttendance = { sessionId: string; sessionTitle: string | null; 
 
 export type ForumPost = {
   id: string;
-  /** A community category, or null for a class discussion. */
+  /** A community category, or null for a class or course discussion. */
   categoryId: string | null;
   trackId: string | null;
   batchId: string | null;
+  /** A course's own discussion, for the learners taking it. */
+  courseId: string | null;
   author: ForumAuthor;
   mine: boolean;
   title: string;
@@ -734,10 +736,11 @@ export type ForumComment = {
 export type ForumThread = ForumPost & { thread: ForumComment[] };
 
 export type ForumPostInput = {
-  /** A category for the community, or a programme (and optionally a batch) for its class discussions. */
+  /** A category for the community, a programme (and optionally a batch) for its class discussions, or a course. */
   categoryId?: string | null;
   trackId?: string | null;
   batchId?: string | null;
+  courseId?: string | null;
   title: string;
   body: string;
   /** Admins: count the discussion as attendance for this class, once a student comments minComments times. */
@@ -753,6 +756,7 @@ export type ForumReport = {
   postId: string | null;
   postTitle: string | null;
   trackId: string | null;
+  courseId?: string | null;
   body: string;
   author: ForumAuthor;
   alreadyDeleted: boolean;
@@ -1114,7 +1118,9 @@ export interface Backend {
   /** Whether the forum is on, the guidelines, where the learner stands, and the categories. Counts as a visit. */
   getForum(): Promise<ForumOverview>;
   /** Posts in one category, every category (no category), or one programme's class discussions. Pinned first. */
-  listForumPosts(query: { categoryId?: string | null; trackId?: string | null; search?: string; before?: string | null }): Promise<ForumPost[]>;
+  listForumPosts(query: { categoryId?: string | null; trackId?: string | null; courseId?: string | null; search?: string; before?: string | null }): Promise<ForumPost[]>;
+  /** Learners enrolled in a course and active on it in the last 30 days. Null unless you take the course. */
+  courseLearnerCount(courseId: string): Promise<number | null>;
   getForumPost(id: string): Promise<ForumThread>;
   acceptForumGuidelines(): Promise<void>;
   /** Returns the new post's id. */

@@ -133,6 +133,7 @@ type DemoPost = {
   categoryId: string | null;
   trackId: string | null;
   batchId: string | null;
+  courseId?: string | null;
   authorId: string | null;
   title: string;
   body: string;
@@ -776,13 +777,15 @@ export function createDemoBackend(): Backend {
     const u = s.users.find((x) => x.id === id);
     return u ? { id, name: u.fullName.trim() || "Learner", team: u.role === "admin" } : { id, name: "Former learner", team: false };
   };
-  const forumCanSee = (s: Store, userId: string | null, p: { categoryId: string | null; trackId: string | null; batchId: string | null }) => {
+  type Place = { categoryId: string | null; trackId: string | null; batchId: string | null; courseId?: string | null };
+  const forumCanSee = (s: Store, userId: string | null, p: Place) => {
     if (!userId) return false;
+    if (p.courseId) return s.users.find((u) => u.id === userId)?.role === "admin" || (s.enrollments[userId] ?? []).some((e) => e.courseId === p.courseId);
     if (p.trackId) return inClassroom(s, userId, p.trackId, p.batchId);
     return forumOf(s).enabled || s.users.find((u) => u.id === userId)?.role === "admin";
   };
-  const forumWriter = (s: Store, u: { id: string; role: string }, p: { categoryId: string | null; trackId: string | null; batchId: string | null }) => {
-    if (!forumCanSee(s, u.id, p)) throw new BackendError("You can't post here.");
+  const forumWriter = (s: Store, u: { id: string; role: string }, p: Place) => {
+    if (!forumCanSee(s, u.id, p)) throw new BackendError(p.courseId ? "Enrol in the course to join its discussion." : "You can't post here.");
     if (u.role === "admin") return;
     const m = forumOf(s).members[u.id];
     if (!m?.accepted) throw new BackendError("Please accept the community guidelines first.");
@@ -798,6 +801,7 @@ export function createDemoBackend(): Backend {
       categoryId: p.categoryId,
       trackId: p.trackId,
       batchId: p.batchId,
+      courseId: p.courseId ?? null,
       author: forumAuthor(s, p.authorId),
       mine: !!p.authorId && p.authorId === userId,
       title: p.deletedAt ? "This post was deleted" : p.title,
@@ -1874,7 +1878,7 @@ export function createDemoBackend(): Backend {
       const f = forumOf(s);
       const term = q.search?.trim().toLowerCase();
       return f.posts
-        .filter((p) => (q.trackId ? p.trackId === q.trackId : !!p.categoryId && (!q.categoryId || p.categoryId === q.categoryId)))
+        .filter((p) => (q.courseId ? p.courseId === q.courseId : q.trackId ? p.trackId === q.trackId : !!p.categoryId && (!q.categoryId || p.categoryId === q.categoryId)))
         .filter((p) => forumCanSee(s, u.id, p))
         .filter((p) => !p.deletedAt || liveComments(f, p.id).length > 0)
         .filter((p) => !q.before || p.lastActivityAt < q.before)
@@ -1909,6 +1913,13 @@ export function createDemoBackend(): Backend {
           ),
       };
     },
+    async courseLearnerCount(courseId) {
+      const u = requireUser();
+      const s = load();
+      if (!forumCanSee(s, u.id, { categoryId: null, trackId: null, batchId: null, courseId })) return null;
+      const since = Date.now() - 30 * 86_400_000;
+      return Object.values(s.enrollments).filter((list) => list.some((e) => e.courseId === courseId && Date.parse(e.lastActiveAt) > since)).length;
+    },
     async acceptForumGuidelines() {
       const u = requireUser();
       const s = load();
@@ -1920,8 +1931,8 @@ export function createDemoBackend(): Backend {
       const u = requireUser();
       const s = load();
       const f = forumOf(s);
-      const place = { categoryId: i.categoryId ?? null, trackId: i.trackId ?? null, batchId: i.batchId ?? null };
-      if (!place.categoryId === !place.trackId) throw new BackendError("Choose where to post.");
+      const place = { categoryId: i.categoryId ?? null, trackId: i.trackId ?? null, batchId: i.batchId ?? null, courseId: i.courseId ?? null };
+      if ([place.categoryId, place.trackId, place.courseId].filter(Boolean).length !== 1) throw new BackendError("Choose where to post.");
       if (place.categoryId) {
         const c = f.categories.find((x) => x.id === place.categoryId && x.active);
         if (!c) throw new BackendError("That category doesn't exist.");
@@ -2588,6 +2599,7 @@ export function createDemoBackend(): Backend {
             postId: p?.id ?? null,
             postTitle: p?.title ?? null,
             trackId: p?.trackId ?? null,
+            courseId: p?.courseId ?? null,
             body: (r.type === "post" ? p?.body : c?.body) ?? "",
             author: forumAuthor(s, (r.type === "post" ? p?.authorId : c?.authorId) ?? null),
             alreadyDeleted: !!(r.type === "post" ? p?.deletedAt : c?.deletedAt),

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   AlertTriangle,
   Award,
@@ -17,6 +17,7 @@ import {
   PlayCircle,
   ShieldCheck,
   Trophy,
+  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -46,6 +47,8 @@ import { PaymentReminders } from "@/components/PaymentReminders";
 import { Mark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
+import { Button } from "@/components/Button";
+import { Composer, Guidelines, PostFeed, PostView, useForum } from "@/components/Forum";
 
 /**
  * Every learner's classroom (/classroom/…): the same app layout as a programme classroom, for the free courses they
@@ -87,13 +90,14 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 const NAV: NavItem[] = [
   { to: "/classroom", label: "Home", icon: Home, end: true },
   { to: "/classroom/my-courses", label: "My courses", icon: BookOpen },
+  { to: "/classroom/discussions", label: "Discussions", icon: MessagesSquare },
   { to: "/classroom/badges", label: "Badges & certificates", icon: Award },
   { to: "/classroom/projects", label: "Projects", icon: FolderKanban },
 ];
 const ELSEWHERE: NavItem[] = [
   { to: "/courses", label: "Explore courses", icon: Compass },
   { to: "/events", label: "Live classes & events", icon: CalendarDays },
-  { to: "/community", label: "Community", icon: MessagesSquare },
+  { to: "/community", label: "Community forum", icon: Users },
 ];
 
 function SideNav({ programmes, onNavigate }: { programmes: Track[]; onNavigate?: () => void }) {
@@ -238,7 +242,7 @@ function Shell() {
 
       <nav aria-label="Classroom shortcuts" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper lg:hidden">
         <ul className="grid grid-cols-5">
-          {NAV.map((n) => (
+          {NAV.filter((n) => n.to !== "/classroom/projects").map((n) => (
             <li key={n.to}>
               <NavLink to={n.to} end={n.end} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[0.6875rem] font-medium ${isActive ? "text-brass-dark" : "text-muted"}`}>
                 <n.icon aria-hidden className="h-5 w-5" />
@@ -345,7 +349,7 @@ function CourseRow({ l, onDeleted, valid }: { l: Learning; onDeleted: () => Prom
           {l.resetsIn === 0 ? "Starts over today" : `Starts over in ${l.resetsIn} ${l.resetsIn === 1 ? "day" : "days"}`} unless you continue. Open a lesson to keep your progress.
         </p>
       )}
-      <div className="mt-auto flex flex-wrap gap-3 pt-5">
+      <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
         {l.completion ? (
           <ButtonLink to={`/credentials/${l.completion.credentialId}`} variant="secondary">
             View credential
@@ -359,6 +363,9 @@ function CourseRow({ l, onDeleted, valid }: { l: Learning; onDeleted: () => Prom
             </ButtonLink>
           )
         )}
+        <Link to={`/classroom/discussions?course=${l.course.slug}`} className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-brass-dark hover:text-ink">
+          <MessagesSquare aria-hidden className="h-4 w-4" /> Discussion
+        </Link>
       </div>
     </li>
   );
@@ -772,5 +779,109 @@ export function MyProjects() {
         Browse practice projects
       </ButtonLink>
     </Page>
+  );
+}
+
+/* ================================================================ Discussions */
+
+/** Each course's own discussion: ask, answer and share with the other people taking it. */
+export function MyDiscussions() {
+  const { learning } = useClassroom();
+  const { overview, reload } = useForum();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [composing, setComposing] = useState(false);
+  const [count, setCount] = useState<number | null>(null);
+  // The course asked for, or the one worked on most recently.
+  const courses = [...learning].sort((a, b) => b.lastActiveAt.localeCompare(a.lastActiveAt)).map((l) => l.course);
+  const current = courses.find((c) => c.slug === params.get("course")) ?? courses[0];
+  const currentId = current?.id;
+
+  useEffect(() => {
+    setComposing(false);
+    setCount(null);
+    if (!currentId) return;
+    let alive = true;
+    void getBackend()
+      .then((b) => b.courseLearnerCount(currentId))
+      .then((n) => alive && setCount(n))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [currentId]);
+
+  if (!current)
+    return (
+      <Page title="Discussions" intro="Every course has its own discussion, for the people taking it.">
+        <div className="rounded-2xl border border-dashed border-line-strong p-8 text-center">
+          <p>Enrol in a course to join its discussion.</p>
+          <ButtonLink to="/courses" variant="secondary" className="mt-4">
+            Browse courses
+          </ButtonLink>
+        </div>
+      </Page>
+    );
+  if (!overview) return <PageLoading />;
+  const canPost = overview.isAdmin || (overview.acceptedGuidelines && !overview.muted);
+  const href = (id: string) => `/classroom/discussions/${id}?course=${current.slug}`;
+
+  return (
+    <Page title="Discussions" intro="Ask a question, answer one, or share what you've made with the other people taking the same course.">
+      {courses.length > 1 && (
+        <div role="tablist" aria-label="Course" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
+          {courses.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={c.id === current.id}
+              onClick={() => setParams({ course: c.slug }, { replace: true })}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[0.875rem] font-semibold ${c.id === current.id ? "border-ink bg-ink text-ivory" : "border-line-strong bg-paper text-ink hover:border-ink"}`}
+            >
+              {c.title}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="max-w-3xl space-y-5">
+        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-serif text-[1.3rem] leading-snug">{current.title}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[0.875rem] text-muted">
+              <Users aria-hidden className="h-4 w-4 text-brass-dark" />
+              {count !== null && count >= 3 ? `${count} people are learning this course this month` : "A place for the people taking this course"}
+            </p>
+          </div>
+          {canPost && !composing && (
+            <Button onClick={() => setComposing(true)} className="shrink-0">
+              <MessagesSquare aria-hidden className="h-4 w-4" /> Ask or share
+            </Button>
+          )}
+        </div>
+        {overview.muted && <p className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-danger">Your account can't post right now. Contact the Academy team.</p>}
+        {!canPost && !overview.muted && <Guidelines text={overview.guidelines} onAccepted={() => void reload()} />}
+        {canPost && composing && (
+          <Composer place={{ kind: "course", courseId: current.id, courseTitle: current.title }} isAdmin={overview.isAdmin} onCancel={() => setComposing(false)} onPosted={(id) => navigate(href(id))} />
+        )}
+        <PostFeed query={{ courseId: current.id }} hrefFor={href} empty="No questions yet. Stuck on a lesson, or found a neat trick? Start the conversation." />
+      </div>
+    </Page>
+  );
+}
+
+export function MyDiscussion() {
+  const { postId = "" } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { overview, reload } = useForum();
+  const course = params.get("course");
+  const back = course ? `/classroom/discussions?course=${course}` : "/classroom/discussions";
+  if (!overview) return <PageLoading />;
+  return (
+    <div className="w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10 2xl:px-14">
+      <PostView postId={postId} overview={overview} backHref={back} backLabel="All discussions" onGuidelinesAccepted={() => void reload()} onGone={() => navigate(back)} />
+    </div>
   );
 }

@@ -1169,6 +1169,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return res.data as ForumOverview;
     },
     async listForumPosts(q) {
+      if (q.courseId)
+        return check(await sb.rpc("forum_course_feed", { p_course: q.courseId, p_search: q.search?.trim() || null, p_before: q.before ?? null, p_limit: 20 })) as ForumPost[];
       return check(
         await sb.rpc("forum_feed", { p_category: q.categoryId ?? null, p_track: q.trackId ?? null, p_search: q.search?.trim() || null, p_before: q.before ?? null, p_limit: 20 }),
       ) as ForumPost[];
@@ -1179,7 +1181,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async acceptForumGuidelines() {
       check(await sb.rpc("forum_accept_guidelines"));
     },
+    async courseLearnerCount(courseId) {
+      const res = await sb.rpc("course_learner_count", { p_course: courseId });
+      // Before the course discussions migration runs, there's no count.
+      return res.error ? null : ((res.data as number | null) ?? null);
+    },
     async createForumPost(i) {
+      if (i.courseId) return check(await sb.rpc("forum_create_course_post", { p_course: i.courseId, p_title: i.title, p_body: i.body })) as string;
       return check(
         await sb.rpc("forum_create_post", {
           p_category: i.categoryId ?? null,

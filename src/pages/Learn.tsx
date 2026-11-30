@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router";
-import { ArrowLeft, ArrowRight, Award, CheckCircle2, ChevronRight, Clock, ExternalLink, ListTree, Lock, Maximize2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, CheckCircle2, ChevronRight, Clock, ExternalLink, ListTree, Lock, Maximize2, MessagesSquare, X } from "lucide-react";
 import { useSeo } from "@/lib/seo";
 import { lessonPath, useCourse, useCourses, useHeldProgrammeFor, useLearner, useMyProgrammes, useProgrammes } from "@/lib/data";
 import { moduleTaskIds, publishedLessons } from "@/lib/certificates";
@@ -312,6 +312,11 @@ export default function Learn() {
               <span className="flex items-center gap-1.5 font-semibold text-success">
                 <CheckCircle2 aria-hidden className="h-3.5 w-3.5" /> Completed
               </span>
+            )}
+            {!inClassroom && learner.enrollment && (
+              <Link to={`/classroom/discussions?course=${course.slug}`} className="flex items-center gap-1.5 font-semibold text-brass-dark hover:text-ink">
+                <MessagesSquare aria-hidden className="h-3.5 w-3.5" /> Ask the class
+              </Link>
             )}
           </p>
           {hasNotebook(lesson.body) && (

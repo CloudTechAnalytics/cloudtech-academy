@@ -228,7 +228,10 @@ function Reports({ reports, onDone }: { reports: ForumReport[]; onDone: () => vo
               <p className="text-[0.8125rem] text-muted">
                 A {r.targetType} by <span className="font-semibold text-ink">{r.author.name}</span> in{" "}
                 {r.postId ? (
-                  <Link to={r.trackId ? `/admin/classroom` : `/community/post/${r.postId}`} className="font-semibold text-brass-dark">
+                  <Link
+                    to={r.trackId ? `/admin/classroom` : r.courseId ? `/classroom/discussions/${r.postId}` : `/community/post/${r.postId}`}
+                    className="font-semibold text-brass-dark"
+                  >
                     {r.postTitle}
                   </Link>
                 ) : (

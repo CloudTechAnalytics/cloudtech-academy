@@ -188,7 +188,10 @@ export function Guidelines({ text, onAccepted, compact }: { text: string; onAcce
 
 /* ================================================================ the composer */
 
-type Place = { kind: "community"; categories: ForumCategory[]; defaultCategory?: string | null } | { kind: "class"; trackId: string; batchId?: string | null; sessions: ClassSession[] };
+type Place =
+  | { kind: "community"; categories: ForumCategory[]; defaultCategory?: string | null }
+  | { kind: "class"; trackId: string; batchId?: string | null; sessions: ClassSession[] }
+  | { kind: "course"; courseId: string; courseTitle: string };
 
 export function Composer({ place, isAdmin, onPosted, onCancel }: { place: Place; isAdmin: boolean; onPosted: (id: string) => void; onCancel?: () => void }) {
   const writable = place.kind === "community" ? place.categories.filter((c) => isAdmin || !c.adminOnly) : [];
@@ -215,7 +218,9 @@ export function Composer({ place, isAdmin, onPosted, onCancel }: { place: Place;
       const input: ForumPostInput =
         place.kind === "community"
           ? { categoryId, title, body }
-          : { trackId: place.trackId, batchId: place.batchId ?? null, title, body, sessionId: sessionId || null, minComments: sessionId ? minComments : null };
+          : place.kind === "course"
+            ? { courseId: place.courseId, title, body }
+            : { trackId: place.trackId, batchId: place.batchId ?? null, title, body, sessionId: sessionId || null, minComments: sessionId ? minComments : null };
       onPosted(await (await getBackend()).createForumPost(input));
     } catch (err) {
       setError(errorText(err));
@@ -226,7 +231,7 @@ export function Composer({ place, isAdmin, onPosted, onCancel }: { place: Place;
   return (
     <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4 rounded-2xl border border-line bg-paper p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-serif text-[1.3rem]">{place.kind === "community" ? "Start a post" : "Start a discussion"}</h2>
+        <h2 className="font-serif text-[1.3rem]">{place.kind === "community" ? "Start a post" : place.kind === "course" ? `Ask or share in ${place.courseTitle}` : "Start a discussion"}</h2>
         {onCancel && (
           <button type="button" onClick={onCancel} className="rounded-lg p-1.5 text-muted hover:bg-sand hover:text-ink" aria-label="Close">
             <X aria-hidden className="h-5 w-5" />
@@ -242,7 +247,7 @@ export function Composer({ place, isAdmin, onPosted, onCancel }: { place: Place;
           ))}
         </SelectField>
       )}
-      <TextField label="Title" value={title} maxLength={140} onChange={(e) => setTitle(e.target.value)} placeholder={place.kind === "community" ? "e.g. How do I remove duplicates in Excel?" : "e.g. Week 3: what was your biggest takeaway?"} />
+      <TextField label="Title" value={title} maxLength={140} onChange={(e) => setTitle(e.target.value)} placeholder={place.kind === "class" ? "e.g. Week 3: what was your biggest takeaway?" : place.kind === "course" ? "e.g. Lesson 4: my loop only runs once. What am I missing?" : "e.g. How do I remove duplicates in Excel?"} />
       <TextArea label="Your post" rows={6} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
       <p className="-mt-2 text-[0.8125rem] text-muted">Links work. Wrap words in **double asterisks** to make them bold.</p>
       {place.kind === "class" && isAdmin && (
@@ -349,7 +354,7 @@ export function PostFeed({
   empty,
   refreshKey,
 }: {
-  query: { categoryId?: string | null; trackId?: string | null };
+  query: { categoryId?: string | null; trackId?: string | null; courseId?: string | null };
   hrefFor: (id: string) => string;
   categories?: ForumCategory[];
   empty: ReactNode;
@@ -360,14 +365,14 @@ export function PostFeed({
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { categoryId = null, trackId = null } = query;
+  const { categoryId = null, trackId = null, courseId = null } = query;
 
   useEffect(() => {
     let alive = true;
     setPosts(null);
     setError(null);
     void getBackend()
-      .then((b) => b.listForumPosts({ categoryId, trackId, search: term }))
+      .then((b) => b.listForumPosts({ categoryId, trackId, courseId, search: term }))
       .then((p) => {
         if (!alive) return;
         setPosts(p);
@@ -377,12 +382,12 @@ export function PostFeed({
     return () => {
       alive = false;
     };
-  }, [categoryId, trackId, term, refreshKey]);
+  }, [categoryId, trackId, courseId, term, refreshKey]);
 
   const loadMore = async () => {
     const last = posts?.filter((p) => !p.isPinned).at(-1) ?? posts?.at(-1);
     if (!last) return;
-    const next = await (await getBackend()).listForumPosts({ categoryId, trackId, search: term, before: last.lastActivityAt });
+    const next = await (await getBackend()).listForumPosts({ categoryId, trackId, courseId, search: term, before: last.lastActivityAt });
     setPosts((p) => [...(p ?? []), ...next.filter((n) => !p?.some((x) => x.id === n.id))]);
     setMore(next.length >= 20);
   };
