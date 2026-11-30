@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
   Award,
   BadgeCheck,
   BookOpen,
   CalendarDays,
+  ChevronDown,
   ClipboardList,
   Gift,
   CreditCard,
@@ -36,7 +37,9 @@ import { useLearnerHome } from "@/lib/data";
  * width of the screen for the work. No marketing header or footer.
  */
 
-const GROUPS: { title: string; links: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
+type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
+
+const GROUPS: { title: string; links: NavItem[] }[] = [
   {
     title: "Overview",
     links: [
@@ -70,18 +73,71 @@ const GROUPS: { title: string; links: { to: string; label: string; icon: LucideI
       { to: "/admin/payments", label: "Payments", icon: CreditCard },
     ],
   },
-  {
-    title: "Community",
-    links: [
-      { to: "/admin/emails", label: "Emails", icon: Mail },
-      { to: "/admin/events", label: "Events", icon: CalendarDays },
-      { to: "/admin/forum", label: "Forum", icon: MessagesSquare },
-      { to: "/admin/community", label: "WhatsApp community", icon: MessageCircle },
-      { to: "/admin/settings", label: "Settings", icon: Settings },
-    ],
-  },
 ];
-const ALL = GROUPS.flatMap((g) => g.links);
+/** Community tools live in the Community menu at the top left, not the side menu. */
+const COMMUNITY: NavItem[] = [
+  { to: "/admin/emails", label: "Emails", icon: Mail },
+  { to: "/admin/events", label: "Events", icon: CalendarDays },
+  { to: "/admin/forum", label: "Forum", icon: MessagesSquare },
+  { to: "/admin/community", label: "WhatsApp community", icon: MessageCircle },
+  { to: "/admin/settings", label: "Settings", icon: Settings },
+];
+const ALL = [...GROUPS.flatMap((g) => g.links), ...COMMUNITY];
+
+function CommunityMenu() {
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const active = COMMUNITY.some((l) => location.pathname.startsWith(l.to));
+  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        ref.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[0.9375rem] font-semibold transition-colors ${active ? "border-brass/40 bg-brass-pale/60 text-ink" : "border-line-strong text-ink/80 hover:bg-sand hover:text-ink"}`}
+      >
+        <Users aria-hidden className="h-4 w-4 text-brass-dark" />
+        Community
+        <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul className="absolute left-0 top-full z-30 mt-2 w-60 rounded-xl border border-line bg-paper p-1.5 shadow-lg">
+          {COMMUNITY.map(({ to, label, icon: Icon }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.9375rem] ${isActive ? "bg-brass-pale/60 font-semibold text-ink" : "text-ink/80 hover:bg-sand hover:text-ink"}`}
+              >
+                <Icon aria-hidden className="h-4 w-4 shrink-0 text-brass-dark" /> {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const item = ({ isActive }: { isActive: boolean }) =>
@@ -139,6 +195,7 @@ function Shell() {
             <Link to="/" className="lg:hidden" aria-label="Go to the website">
               <Mark className="h-7 w-7" />
             </Link>
+            <CommunityMenu />
             <p className="min-w-0 flex-1 truncate text-[0.9375rem]">
               <span className="text-muted">Admin</span>
               {current && current.to !== "/admin" && <span className="font-semibold"> / {current.label}</span>}
