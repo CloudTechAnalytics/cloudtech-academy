@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
   Award,
   BadgeCheck,
-  BarChart3,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -22,6 +21,7 @@ import {
   UserPlus,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { useSeo } from "@/lib/seo";
 import { PageLoading, RequireAuth } from "@/lib/auth";
@@ -36,12 +36,11 @@ import { useLearnerHome } from "@/lib/data";
  * width of the screen for the work. No marketing header or footer.
  */
 
-const GROUPS = [
+const GROUPS: { title: string; links: { to: string; label: string; icon: LucideIcon; end?: boolean }[] }[] = [
   {
     title: "Overview",
     links: [
-      { to: "/admin", label: "Overview", icon: LayoutGrid, end: true },
-      { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+      { to: "/admin", label: "Dashboard", icon: LayoutGrid, end: true },
     ],
   },
   {

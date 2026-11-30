@@ -47,6 +47,10 @@
   --color-code-bg: #1d1b18;
   --color-code-ink: #ece7dd;
 
+  /* Chart series, in fixed order (validated for colour-blind separation and contrast on paper). */
+  --color-viz-1: #b38a3e;
+  --color-viz-2: #2f6fa3;
+
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
@@ -64,6 +68,8 @@
   html.dark {
     color-scheme: dark;
     --color-paper: #1a1d23;
+    --color-viz-1: #b88d3f;
+    --color-viz-2: #4a8ad0;
     --color-ivory: #14161b;
     --color-sand: #1f232a;
     --color-line: #2a2f37;

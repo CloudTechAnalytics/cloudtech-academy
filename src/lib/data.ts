@@ -83,7 +83,7 @@ export function useLearnerHome() {
   const { held, loading } = useMyProgrammes();
   if (loading) return null;
   const first = programmes.find((t) => held?.includes(t.id) && isPaid(t));
-  return first ? { to: `/classroom/${first.slug}`, label: "My classroom" } : { to: "/dashboard", label: "Dashboard" };
+  return { to: first ? `/classroom/${first.slug}` : "/classroom", label: "My classroom" };
 }
 
 /** Where a lesson opens: inside the programme classroom for programme students, otherwise the ordinary lesson page. */

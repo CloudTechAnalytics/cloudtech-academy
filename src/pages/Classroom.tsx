@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import {
   Award,
   BarChart3,
@@ -401,15 +401,6 @@ export default function LmsLayout() {
       <Shell />
     </RequireAuth>
   );
-}
-
-/** /classroom with no programme: the first programme the learner holds, or their dashboard. */
-export function ClassroomIndex() {
-  const programmes = useProgrammes();
-  const { held, loading } = useMyProgrammes();
-  if (loading) return <PageLoading />;
-  const first = programmes.find((t) => held?.includes(t.id) && isPaid(t));
-  return <Navigate to={first ? `/classroom/${first.slug}` : "/dashboard"} replace />;
 }
 
 /* ================================================================ page frame */
@@ -1327,6 +1318,11 @@ export function LmsFreeCourses() {
       )}
       <p className="mt-6 flex items-center gap-2 text-[0.875rem] text-muted">
         <Clock aria-hidden className="h-4 w-4" /> Free courses start over after 14 days without activity. Your programme courses never do.
+      </p>
+      <p className="mt-2 text-[0.875rem]">
+        <Link to="/classroom" className="font-semibold text-brass-dark hover:text-ink">
+          Open My learning, your classroom for free courses, badges and projects →
+        </Link>
       </p>
     </Page>
   );

@@ -92,8 +92,8 @@ function AccountMenu({ name, admin, home }: { name: string; admin: boolean; home
 
 export function Navbar() {
   const auth = useAuth();
-  // Programme students' home is their classroom; everyone else's is the dashboard.
-  const home = useLearnerHome() ?? { to: "/dashboard", label: "Dashboard" };
+  // Programme students' home is their programme's classroom; everyone else's is their own classroom.
+  const home = useLearnerHome() ?? { to: "/classroom", label: "My classroom" };
   const links = navLinks(!!useCommunity().community);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

@@ -19,7 +19,12 @@ const Live = lazy(() => import("@/pages/Live"));
 const Refer = lazy(() => import("@/pages/Refer"));
 const AdminReferrals = lazy(() => import("@/pages/admin/AdminReferrals"));
 const LmsLayout = lazy(() => import("@/pages/Classroom"));
-const ClassroomIndex = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.ClassroomIndex })));
+const MyClassroom = lazy(() => import("@/pages/MyClassroom"));
+const MyHome = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyHome })));
+const MyCourses = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyCourses })));
+const MyBadges = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyBadges })));
+const MyProjects = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyProjects })));
+const DashboardRedirect = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.DashboardRedirect })));
 const LmsHome = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsHome })));
 const LmsCourses = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsCourses })));
 const LmsSchedule = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsSchedule })));
@@ -58,7 +63,6 @@ const SignIn = lazy(() => import("@/pages/auth/SignIn"));
 const SignUp = lazy(() => import("@/pages/auth/SignUp"));
 const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
 const UpdatePassword = lazy(() => import("@/pages/auth/UpdatePassword"));
-const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const CertificateView = lazy(() => import("@/pages/CertificateView"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -85,7 +89,6 @@ const AdminCertificateDetail = lazy(() => import("@/pages/admin/AdminCertificate
 const AdminCredentials = lazy(() => import("@/pages/admin/AdminCredentials"));
 const AdminEnrollments = lazy(() => import("@/pages/admin/AdminProgrammes").then((m) => ({ default: m.AdminEnrollments })));
 const AdminPayments = lazy(() => import("@/pages/admin/AdminPayments"));
-const AdminAnalytics = lazy(() => import("@/pages/admin/AdminProgrammes").then((m) => ({ default: m.AdminAnalytics })));
 const AdminProgrammes = lazy(() => import("@/pages/admin/AdminProgrammeEditor").then((m) => ({ default: m.AdminProgrammes })));
 const AdminApplications = lazy(() => import("@/pages/admin/AdminApplications"));
 const AdminClassroom = lazy(() => import("@/pages/admin/AdminClassroom"));
@@ -131,7 +134,7 @@ export function AppRoutes() {
           <Route path="referrals" element={<AdminReferrals />} />
           <Route path="classroom" element={<AdminClassroom />} />
           <Route path="payments" element={<AdminPayments />} />
-          <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="analytics" element={<Navigate to="/admin" replace />} />
           <Route index element={<AdminOverview />} />
           <Route path="courses" element={<AdminCourses />} />
           <Route path="courses/:slug" element={<AdminCourseEditor />} />
@@ -160,14 +163,20 @@ export function AppRoutes() {
           <Route path="certificates/:certificateId/reissue" element={<AdminCertificateIssue mode="reissue" />} />
         </Route>
         {/* The programme LMS is an app of its own, with no marketing header or footer. */}
+        {/* Every learner's own classroom: their free courses, badges and projects. */}
         <Route
           path="classroom"
           element={
             <Suspense fallback={<PageLoading />}>
-              <ClassroomIndex />
+              <MyClassroom />
             </Suspense>
           }
-        />
+        >
+          <Route index element={<MyHome />} />
+          <Route path="my-courses" element={<MyCourses />} />
+          <Route path="badges" element={<MyBadges />} />
+          <Route path="projects" element={<MyProjects />} />
+        </Route>
         <Route
           path="classroom/:slug"
           element={
@@ -242,7 +251,7 @@ export function AppRoutes() {
           <Route path="sign-up" element={<SignUp />} />
           <Route path="reset-password" element={<ResetPassword />} />
           <Route path="update-password" element={<UpdatePassword />} />
-          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="dashboard" element={<DashboardRedirect />} />
           <Route path="dashboard/certificates/:certificateId" element={<CertificateView />} />
           <Route path="profile" element={<Profile />} />
           <Route path="refer" element={<Refer />} />
