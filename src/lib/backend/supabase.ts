@@ -43,6 +43,7 @@ import {
   type AttendanceReportRow,
   type ClassAttendance,
   type ForumCategoryInput,
+  type CourseDiscussionStats,
   type ForumOverview,
   type ForumPost,
   type ForumReport,
@@ -1165,8 +1166,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async getForum() {
       const res = await sb.rpc("forum_overview");
       // Before the forum migration runs, the forum is simply off.
-      if (res.error) return { enabled: false, guidelines: "", acceptedGuidelines: false, muted: false, isAdmin: false, categories: [] };
-      return res.data as ForumOverview;
+      if (res.error) return { enabled: false, guidelines: "", acceptedGuidelines: false, muted: false, emailReplies: true, isAdmin: false, categories: [] };
+      return { ...(res.data as ForumOverview), emailReplies: (res.data as Partial<ForumOverview>).emailReplies ?? true };
     },
     async listForumPosts(q) {
       if (q.courseId)
@@ -1181,10 +1182,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async acceptForumGuidelines() {
       check(await sb.rpc("forum_accept_guidelines"));
     },
-    async courseLearnerCount(courseId) {
-      const res = await sb.rpc("course_learner_count", { p_course: courseId });
-      // Before the course discussions migration runs, there's no count.
-      return res.error ? null : ((res.data as number | null) ?? null);
+    async courseStats(courseId) {
+      const res = await sb.rpc("course_discussion_stats", { p_course: courseId });
+      // Before migration 0031 runs, there are no numbers.
+      return res.error ? null : ((res.data as CourseDiscussionStats | null) ?? null);
+    },
+    async setForumEmailReplies(on) {
+      check(await sb.rpc("forum_set_email_replies", { p_on: on }));
     },
     async createForumPost(i) {
       if (i.courseId) return check(await sb.rpc("forum_create_course_post", { p_course: i.courseId, p_title: i.title, p_body: i.body })) as string;

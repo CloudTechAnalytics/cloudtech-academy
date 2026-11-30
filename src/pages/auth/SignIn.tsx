@@ -55,7 +55,18 @@ export default function SignIn() {
       >
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        <div aria-live="polite">{error && <Alert tone="error">{error}</Alert>}</div>
+        <div aria-live="polite">
+          {error && (
+            <Alert tone="error">
+              {error}{" "}
+              {/match/i.test(error) && (
+                <Link to="/reset-password" className="font-semibold underline underline-offset-2">
+                  Reset your password
+                </Link>
+              )}
+            </Alert>
+          )}
+        </div>
         <Button type="submit" loading={busy} className="w-full">
           Sign in
         </Button>

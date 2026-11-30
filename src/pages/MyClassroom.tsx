@@ -24,7 +24,7 @@ import {
 import { useSeo } from "@/lib/seo";
 import { PageLoading, RequireAuth, useAuth } from "@/lib/auth";
 import { useCourses, useLearnerHome, useMyProgrammes, useProgrammes } from "@/lib/data";
-import { getBackend, type AttemptResult, type Certificate, type Credential, type Enrollment, type PracticeSubmission, type Progress } from "@/lib/backend";
+import { getBackend, type AttemptResult, type Certificate, type CourseDiscussionStats, type Credential, type Enrollment, type PracticeSubmission, type Progress } from "@/lib/backend";
 import { findProject } from "@/content/projects";
 import type { Course } from "@/content/types";
 import type { Track } from "@/content/tracks";
@@ -48,7 +48,7 @@ import { Mark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { Button } from "@/components/Button";
-import { Composer, Guidelines, PostFeed, PostView, useForum } from "@/components/Forum";
+import { Composer, Guidelines, PostFeed, PostView, ReplyEmails, useForum } from "@/components/Forum";
 
 /**
  * Every learner's classroom (/classroom/…): the same app layout as a programme classroom, for the free courses they
@@ -791,7 +791,7 @@ export function MyDiscussions() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [composing, setComposing] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
+  const [stats, setStats] = useState<CourseDiscussionStats | null>(null);
   // The course asked for, or the one worked on most recently.
   const courses = [...learning].sort((a, b) => b.lastActiveAt.localeCompare(a.lastActiveAt)).map((l) => l.course);
   const current = courses.find((c) => c.slug === params.get("course")) ?? courses[0];
@@ -799,12 +799,12 @@ export function MyDiscussions() {
 
   useEffect(() => {
     setComposing(false);
-    setCount(null);
+    setStats(null);
     if (!currentId) return;
     let alive = true;
     void getBackend()
-      .then((b) => b.courseLearnerCount(currentId))
-      .then((n) => alive && setCount(n))
+      .then((b) => b.courseStats(currentId))
+      .then((n) => alive && setStats(n))
       .catch(() => undefined);
     return () => {
       alive = false;
@@ -851,7 +851,7 @@ export function MyDiscussions() {
             <p className="font-serif text-[1.3rem] leading-snug">{current.title}</p>
             <p className="mt-0.5 flex items-center gap-1.5 text-[0.875rem] text-muted">
               <Users aria-hidden className="h-4 w-4 text-brass-dark" />
-              {count !== null && count >= 3 ? `${count} people are learning this course this month` : "A place for the people taking this course"}
+              {statsLine(stats)}
             </p>
           </div>
           {canPost && !composing && (
@@ -862,6 +862,7 @@ export function MyDiscussions() {
         </div>
         {overview.muted && <p className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-danger">Your account can't post right now. Contact the Academy team.</p>}
         {!canPost && !overview.muted && <Guidelines text={overview.guidelines} onAccepted={() => void reload()} />}
+        {canPost && <ReplyEmails on={overview.emailReplies} onChanged={() => void reload()} />}
         {canPost && composing && (
           <Composer place={{ kind: "course", courseId: current.id, courseTitle: current.title }} isAdmin={overview.isAdmin} onCancel={() => setComposing(false)} onPosted={(id) => navigate(href(id))} />
         )}
@@ -869,6 +870,12 @@ export function MyDiscussions() {
       </div>
     </Page>
   );
+}
+
+/** "42 learning now · 118 completed", leaving out numbers too small to mean much. */
+function statsLine(s: CourseDiscussionStats | null) {
+  const parts = [s && s.learning >= 3 ? `${s.learning} learning now` : null, s && s.completed >= 3 ? `${s.completed} completed` : null].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "A place for the people taking this course";
 }
 
 export function MyDiscussion() {

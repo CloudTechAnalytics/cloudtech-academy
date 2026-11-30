@@ -82,7 +82,7 @@ export type OrderPayment = {
 };
 
 /** The two emails the Academy sends by itself. Admins edit the wording; {{name}}, {{course}} and {{link}} are filled in. */
-export type EmailTemplate = { key: "welcome" | "enrolment" | "application" | "application_paid"; label: string; subject: string; body: string; enabled: boolean };
+export type EmailTemplate = { key: "welcome" | "enrolment" | "application" | "application_paid" | "forum_reply"; label: string; subject: string; body: string; enabled: boolean };
 
 export type EmailLogEntry = {
   id: string;
@@ -666,7 +666,17 @@ export type ClassroomData = {
 
 /* ---------- the community forum and class discussions ---------- */
 
-export type ForumAuthor = { id: string | null; name: string; /** The Academy team. */ team: boolean };
+export type ForumAuthor = {
+  id: string | null;
+  name: string;
+  /** The Academy team. */
+  team: boolean;
+  /** In a course discussion: they have finished the course. */
+  completed?: boolean;
+};
+
+/** A course discussion's numbers: learning now (active in the last 30 days) and finished. */
+export type CourseDiscussionStats = { learning: number; completed: number };
 
 export type ForumCategory = {
   id: string;
@@ -688,6 +698,8 @@ export type ForumOverview = {
   guidelines: string;
   acceptedGuidelines: boolean;
   muted: boolean;
+  /** Email me when someone replies to my posts or comments. */
+  emailReplies: boolean;
   isAdmin: boolean;
   categories: ForumCategory[];
 };
@@ -1119,8 +1131,10 @@ export interface Backend {
   getForum(): Promise<ForumOverview>;
   /** Posts in one category, every category (no category), or one programme's class discussions. Pinned first. */
   listForumPosts(query: { categoryId?: string | null; trackId?: string | null; courseId?: string | null; search?: string; before?: string | null }): Promise<ForumPost[]>;
-  /** Learners enrolled in a course and active on it in the last 30 days. Null unless you take the course. */
-  courseLearnerCount(courseId: string): Promise<number | null>;
+  /** How many are learning a course now and how many finished it. Null unless you take the course. Never throws. */
+  courseStats(courseId: string): Promise<CourseDiscussionStats | null>;
+  /** Turns reply emails on or off for the signed-in learner. */
+  setForumEmailReplies(on: boolean): Promise<void>;
   getForumPost(id: string): Promise<ForumThread>;
   acceptForumGuidelines(): Promise<void>;
   /** Returns the new post's id. */

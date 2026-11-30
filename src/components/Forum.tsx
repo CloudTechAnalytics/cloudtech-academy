@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import {
+  BadgeCheck,
   Briefcase,
   CheckCircle2,
   CornerDownRight,
@@ -77,11 +78,16 @@ export function Avatar({ name, team, size = "md" }: { name: string; team?: boole
   );
 }
 
-function Byline({ name, team, at, edited }: { name: string; team: boolean; at: string; edited?: string | null }) {
+function Byline({ name, team, completed, at, edited }: { name: string; team: boolean; completed?: boolean; at: string; edited?: string | null }) {
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.8125rem]">
       <span className="font-semibold text-ink">{name}</span>
       {team && <span className="rounded-full bg-night px-2 py-px text-[0.6875rem] font-semibold text-brass-light">Academy team</span>}
+      {completed && !team && (
+        <span title="Has finished this course" className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-px text-[0.6875rem] font-semibold text-success">
+          <BadgeCheck aria-hidden className="h-3 w-3" /> Completed
+        </span>
+      )}
       <span className="text-muted">
         <time dateTime={at} title={new Date(at).toLocaleString("en-GB")}>
           {shortAgo(at)}
@@ -124,6 +130,33 @@ export function ForumText({ text, className = "" }: { text: string; className?: 
 /* ================================================================ data */
 
 /** The forum's front page data. Opening it counts as a visit. */
+/** The learner's own switch for reply emails. Saves as soon as it changes. */
+export function ReplyEmails({ on, onChanged }: { on: boolean; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const change = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await (await getBackend()).setForumEmailReplies(next);
+      onChanged();
+    } catch (e) {
+      setError(errorText(e, "Couldn't save that. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="text-[0.875rem]">
+      <label className="inline-flex cursor-pointer items-center gap-2 text-muted">
+        <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void change(e.target.checked)} className="h-4 w-4 accent-[var(--color-brass-dark)]" />
+        Email me when someone replies to my posts or comments
+      </label>
+      {error && <p className="mt-1 text-danger">{error}</p>}
+    </div>
+  );
+}
+
 export function useForum() {
   const [overview, setOverview] = useState<ForumOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -308,7 +341,7 @@ export function PostCard({ post, href, category }: { post: ForumPost; href: stri
       <div className="flex gap-3">
         <Avatar name={post.author.name} team={post.author.team} />
         <div className="min-w-0 flex-1">
-          <Byline name={post.author.name} team={post.author.team} at={post.createdAt} />
+          <Byline name={post.author.name} team={post.author.team} completed={post.author.completed} at={post.createdAt} />
           <h3 className={`mt-1 font-semibold leading-snug ${post.deleted ? "italic text-muted" : "text-[1.0625rem]"}`}>
             <Link to={href} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
               {post.title}
@@ -574,7 +607,7 @@ function CommentItem({
           ) : (
             <>
               <div className="rounded-xl bg-sand/60 px-3.5 py-2.5">
-                <Byline name={c.author.name} team={c.author.team} at={c.createdAt} />
+                <Byline name={c.author.name} team={c.author.team} completed={c.author.completed && !c.deleted} at={c.createdAt} />
                 <ForumText text={c.body} className="mt-1 text-[0.9375rem]" />
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -729,7 +762,7 @@ export function PostView({
         <div className="flex gap-3">
           <Avatar name={post.author.name} team={post.author.team} />
           <div className="min-w-0 flex-1">
-            <Byline name={post.author.name} team={post.author.team} at={post.createdAt} edited={post.editedAt} />
+            <Byline name={post.author.name} team={post.author.team} completed={post.author.completed} at={post.createdAt} edited={post.editedAt} />
             <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[0.8125rem] text-muted">
               {category && (
                 <span className="inline-flex items-center gap-1">

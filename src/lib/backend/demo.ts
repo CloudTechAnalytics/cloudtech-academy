@@ -150,7 +150,9 @@ type DemoForum = {
   enabled: boolean;
   guidelines: string;
   categories: ForumCategoryInput[];
-  members: Record<string, { accepted: string | null; muted: boolean; visits: string[] }>;
+  members: Record<string, { accepted: string | null; muted: boolean; visits: string[]; emailReplies?: boolean }>;
+  /** `${userId}:${postId}` -> when they were last emailed about a reply there. */
+  replyNotices?: Record<string, string>;
   posts: DemoPost[];
   comments: { id: string; postId: string; parentId: string | null; authorId: string | null; body: string; deletedAt: string | null; createdAt: string }[];
   /** `${type}:${id}:${userId}` */
@@ -630,12 +632,19 @@ export function createDemoBackend(): Backend {
   const DEFAULT_TEMPLATES: EmailTemplate[] = [
     { key: "welcome", label: "Welcome email (when someone signs up)", subject: "Welcome to CloudTech Academy, {{name}}", body: "Hi {{name}},\n\nWelcome to CloudTech Academy. We are glad you are here.\n\nYour account is ready. Pick a free course and start with your first lesson today:\n{{link}}\n\nHappy learning,\nCloudTech Academy", enabled: true },
     { key: "enrolment", label: "Enrolment email (when someone enrols)", subject: "You are enrolled in {{course}}", body: "Hi {{name}},\n\nYou are now enrolled in {{course}}.\n\nContinue learning here:\n{{link}}\n\nCloudTech Academy", enabled: true },
+    {
+      key: "forum_reply",
+      label: "Reply to a discussion (to the person who posted or commented)",
+      subject: "{{replier}} replied: {{title}}",
+      body: 'Hi {{name}},\n\n{{replier}} replied to {{what}} "{{title}}" in {{place}}:\n\n{{excerpt}}\n\nRead it and reply here:\n{{link}}\n\nYou get this email when someone replies to you, at most once an hour for each discussion. To stop these emails, untick "Email me when someone replies" on your Discussions page.\n\nCloudTech Academy',
+      enabled: true,
+    },
   ];
-  const templatesOf = (s: Store) => s.emailTemplates ?? DEFAULT_TEMPLATES;
+  const templatesOf = (s: Store) => [...(s.emailTemplates ?? DEFAULT_TEMPLATES), ...DEFAULT_TEMPLATES.filter((d) => !(s.emailTemplates ?? DEFAULT_TEMPLATES).some((t) => t.key === d.key))];
   const emailsOn = (s: Store) => s.emailSettings?.enabled ?? true;
   const fill = (text: string, vars: Record<string, string>) => Object.entries(vars).reduce((t, [k, v]) => t.split(`{{${k}}}`).join(v), text);
   /** Demo mode has no mail server: emails are written to the log and marked as sent so the Emails page can be explored. */
-  const queueEmail = (s: Store, userId: string, template: "welcome" | "enrolment", vars: Record<string, string>) => {
+  const queueEmail = (s: Store, userId: string, template: "welcome" | "enrolment" | "forum_reply", vars: Record<string, string>) => {
     const t = templatesOf(s).find((x) => x.key === template);
     const u = s.users.find((x) => x.id === userId);
     if (!t || !t.enabled || !u || !emailsOn(s)) return;
@@ -772,10 +781,11 @@ export function createDemoBackend(): Backend {
   };
   /* ---------- the forum and attendance ---------- */
   const forumOf = (s: Store) => (s.forum ??= newForum());
-  const forumAuthor = (s: Store, id: string | null): ForumAuthor => {
+  const forumAuthor = (s: Store, id: string | null, courseId?: string | null): ForumAuthor => {
     if (!id) return { id: null, name: "CloudTech Academy", team: true };
     const u = s.users.find((x) => x.id === id);
-    return u ? { id, name: u.fullName.trim() || "Learner", team: u.role === "admin" } : { id, name: "Former learner", team: false };
+    const completed = !!courseId && (s.enrollments[id] ?? []).some((e) => e.courseId === courseId && !!e.completedAt);
+    return u ? { id, name: u.fullName.trim() || "Learner", team: u.role === "admin", completed } : { id, name: "Former learner", team: false, completed };
   };
   type Place = { categoryId: string | null; trackId: string | null; batchId: string | null; courseId?: string | null };
   const forumCanSee = (s: Store, userId: string | null, p: Place) => {
@@ -802,7 +812,7 @@ export function createDemoBackend(): Backend {
       trackId: p.trackId,
       batchId: p.batchId,
       courseId: p.courseId ?? null,
-      author: forumAuthor(s, p.authorId),
+      author: forumAuthor(s, p.authorId, p.courseId),
       mine: !!p.authorId && p.authorId === userId,
       title: p.deletedAt ? "This post was deleted" : p.title,
       body: p.deletedAt ? "" : full ? p.body : p.body.slice(0, 280),
@@ -1859,6 +1869,7 @@ export function createDemoBackend(): Backend {
         guidelines: f.guidelines,
         acceptedGuidelines: !!m?.accepted,
         muted: !!m?.muted,
+        emailReplies: m?.emailReplies ?? true,
         isAdmin,
         categories:
           f.enabled || isAdmin
@@ -1902,7 +1913,7 @@ export function createDemoBackend(): Backend {
             (c): ForumComment => ({
               id: c.id,
               parentId: c.parentId,
-              author: forumAuthor(s, c.authorId),
+              author: forumAuthor(s, c.authorId, p.courseId),
               mine: !!c.authorId && c.authorId === u.id,
               body: c.deletedAt ? "" : c.body,
               deleted: !!c.deletedAt,
@@ -1913,12 +1924,20 @@ export function createDemoBackend(): Backend {
           ),
       };
     },
-    async courseLearnerCount(courseId) {
+    async courseStats(courseId) {
+      const u = current();
+      const s = load();
+      if (!u || !forumCanSee(s, u.id, { categoryId: null, trackId: null, batchId: null, courseId })) return null;
+      const since = Date.now() - 30 * 86_400_000;
+      const all = Object.values(s.enrollments).flatMap((list) => list.filter((e) => e.courseId === courseId));
+      return { learning: all.filter((e) => !e.completedAt && Date.parse(e.lastActiveAt) > since).length, completed: all.filter((e) => !!e.completedAt).length };
+    },
+    async setForumEmailReplies(on) {
       const u = requireUser();
       const s = load();
-      if (!forumCanSee(s, u.id, { categoryId: null, trackId: null, batchId: null, courseId })) return null;
-      const since = Date.now() - 30 * 86_400_000;
-      return Object.values(s.enrollments).filter((list) => list.some((e) => e.courseId === courseId && Date.parse(e.lastActiveAt) > since)).length;
+      const m = (forumOf(s).members[u.id] ??= { accepted: null, muted: false, visits: [] });
+      m.emailReplies = on;
+      save(s);
     },
     async acceptForumGuidelines() {
       const u = requireUser();
@@ -1996,6 +2015,24 @@ export function createDemoBackend(): Backend {
       const c = { id: uid(), postId, parentId: parent, authorId: u.id, body: body.trim(), deletedAt: null, createdAt: now() };
       f.comments.push(c);
       p.lastActivityAt = c.createdAt;
+      // Reply emails: the post's author and the comment's author, at most once an hour per discussion, never yourself.
+      if (!p.deletedAt) {
+        const parentAuthor = parentId ? f.comments.find((x) => x.id === parentId && !x.deletedAt)?.authorId : null;
+        const course = p.courseId ? courses(s).find((x) => x.id === p.courseId) : undefined;
+        const track = p.trackId ? programmeOf(s, p.trackId) : undefined;
+        const site = "https://academy.cloudtechanalytics.com";
+        const link = course ? `${site}/classroom/discussions/${p.id}?course=${course.slug}` : track ? `${site}/classroom/${track.slug}/discussions/${p.id}` : `${site}/community/post/${p.id}`;
+        const place = course ? course.title : track ? `your ${track.programmeName ?? track.title} class` : "the CloudTech community";
+        const sent = (f.replyNotices ??= {});
+        for (const [to, what] of [[p.authorId, "your post"], [parentAuthor, "your comment on"]] as const) {
+          if (!to || to === u.id || f.members[to]?.emailReplies === false) continue;
+          if (to === p.authorId && what !== "your post") continue;
+          const key = `${to}:${p.id}`;
+          if (sent[key] && Date.now() - Date.parse(sent[key]) < 3_600_000) continue;
+          sent[key] = now();
+          queueEmail(s, to, "forum_reply", { replier: u.fullName.trim() || "Someone", what, title: p.title, place, excerpt: c.body.length > 400 ? `${c.body.slice(0, 400)}...` : c.body, link });
+        }
+      }
       // A class discussion that counts as attendance: enough comments mark the student present, never over another mark.
       if (p.sessionId && s.programmes.some((h) => h.userId === u.id && h.trackId === p.trackId)) {
         const mine = liveComments(f, p.id).filter((x) => x.authorId === u.id).length;

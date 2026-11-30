@@ -16,6 +16,7 @@ const TEMPLATE_LABEL: Record<string, string> = {
   application: "Application received",
   application_paid: "Application paid",
   application_notice: "New application (to you)",
+  forum_reply: "Discussion reply",
 };
 const SAMPLE = {
   name: "Ngozi",
@@ -32,6 +33,11 @@ const SAMPLE = {
   whatsapp: "https://wa.me/2349115591877",
   amount: "NGN 125,000",
   email: "ngozi@example.com",
+  replier: "Tunde Bello",
+  what: "your post",
+  title: "Stuck on the VLOOKUP exercise",
+  place: "Excel for Data Analysis",
+  excerpt: "Check that your lookup column is the first column in the range. That fixed it for me.",
 };
 /** The placeholders each template can use, besides {{name}}. */
 const PLACEHOLDERS: Record<string, string[]> = {
@@ -39,6 +45,7 @@ const PLACEHOLDERS: Record<string, string[]> = {
   enrolment: ["course", "link"],
   application: ["reference", "programme", "batch", "fee", "plan", "payment_details", "whatsapp"],
   application_paid: ["programme", "batch", "amount", "email", "link"],
+  forum_reply: ["replier", "what", "title", "place", "excerpt", "link"],
 };
 const fill = (t: string) => Object.entries(SAMPLE).reduce((v, [k, val]) => v.split(`{{${k}}}`).join(val), t);
 
@@ -279,7 +286,7 @@ export default function AdminEmails() {
       </section>
 
       <h2 className="mt-10 font-serif text-[1.5rem]">Automatic emails</h2>
-      <p className="mt-1 max-w-2xl text-[0.9375rem] text-muted">Sent for you when someone signs up and when they enrol. Edit the wording, or switch one off.</p>
+      <p className="mt-1 max-w-2xl text-[0.9375rem] text-muted">Sent for you when someone signs up, enrols, applies, or gets a reply in a discussion. Edit the wording, or switch one off.</p>
       <div className="mt-4 grid gap-5 lg:grid-cols-2">
         {templates.map((t) => (
           <TemplateCard key={`${t.key}:${t.subject}:${t.body}:${t.enabled}`} t={t} onSaved={reload} note={setMsg} />

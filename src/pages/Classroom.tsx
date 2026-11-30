@@ -44,7 +44,7 @@ import { LessonContent } from "@/components/LessonContent";
 import { ProgressBar } from "@/components/ProgressBar";
 import { PaymentReminders } from "@/components/PaymentReminders";
 import { DeleteCourse } from "@/components/DeleteCourse";
-import { Composer, Guidelines, PostFeed, PostView, useForum } from "@/components/Forum";
+import { Composer, Guidelines, PostFeed, PostView, ReplyEmails, useForum } from "@/components/Forum";
 import NotFound from "./NotFound";
 
 /**
@@ -1103,6 +1103,7 @@ export function LmsDiscussions() {
       <div className="max-w-3xl space-y-5">
         {overview.muted && <Alert tone="error">Your account can't post right now. Contact the Academy team.</Alert>}
         {!canPost && !overview.muted && <Guidelines text={overview.guidelines} onAccepted={() => void reload()} />}
+        {canPost && <ReplyEmails on={overview.emailReplies} onChanged={() => void reload()} />}
         {canPost &&
           (composing ? (
             <Composer
