@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Star, Trash2 } from "lucide-react";
+import { Copy, Mail, Star, Trash2 } from "lucide-react";
 import { getBackend, type FeedbackReport } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { SITE } from "@/lib/site";
 import { BLOCKERS, BRING_BACK, labelOf } from "@/lib/feedback";
 import { Alert } from "@/components/Form";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { AdminHeading } from "./AdminLayout";
 
 const panel = "rounded-2xl border border-line bg-paper p-5 sm:p-6";
@@ -89,6 +89,9 @@ export default function AdminFeedback() {
   return (
     <div>
       <AdminHeading title="Feedback">
+        <ButtonLink to="/admin/emails?message=feedback">
+          <Mail aria-hidden className="h-4 w-4" /> Email learners for feedback
+        </ButtonLink>
         <Button
           variant="secondary"
           onClick={() => {

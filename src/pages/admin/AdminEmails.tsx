@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { HeartHandshake } from "lucide-react";
+import { SITE } from "@/lib/site";
 import { getBackend, type EmailLogEntry, type EmailTemplate } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
@@ -47,6 +50,28 @@ const PLACEHOLDERS: Record<string, string[]> = {
   application_paid: ["programme", "batch", "amount", "email", "link"],
   forum_reply: ["replier", "what", "title", "place", "excerpt", "link"],
 };
+/** Messages the admin can load into the composer with one click, then edit before sending. */
+const READY: { key: string; label: string; subject: string; body: string }[] = [
+  {
+    key: "feedback",
+    label: "Ask for feedback",
+    subject: "{{name}}, can I ask you 3 quick questions?",
+    body: `Hi {{name}},
+
+You signed up to learn with CloudTech Academy, and we'd really like to know how it's going, especially if life got in the way.
+
+There are three quick questions here (about two minutes):
+${SITE.url}/feedback?from=email
+
+Your answers decide what we build next: shorter lessons, live classes, study groups, whatever actually helps you.
+
+Forgot your password? Choose a new one here:
+${SITE.url}/reset-password
+
+Thank you,
+The CloudTech Academy team`,
+  },
+];
 const fill = (t: string) => Object.entries(SAMPLE).reduce((v, [k, val]) => v.split(`{{${k}}}`).join(val), t);
 
 type Msg = { tone: "success" | "error"; text: string } | null;
@@ -181,6 +206,21 @@ export default function AdminEmails() {
   const [to, setTo] = useState("all");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [params] = useSearchParams();
+  const loadReady = (key: string) => {
+    const r = READY.find((x) => x.key === key);
+    if (!r) return;
+    setSubject(r.subject);
+    setBody(r.body);
+  };
+  // /admin/emails?message=feedback opens with the feedback email ready to send.
+  useEffect(() => {
+    const key = params.get("message");
+    if (!key || !READY.some((r) => r.key === key)) return;
+    loadReady(key);
+    const t = setTimeout(() => document.getElementById("send-message")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    return () => clearTimeout(t);
+  }, [params]);
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [show, setShow] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -293,7 +333,18 @@ export default function AdminEmails() {
         ))}
       </div>
 
-      <h2 className="mt-12 font-serif text-[1.5rem]">Send a message</h2>
+      <h2 id="send-message" className="mt-12 scroll-mt-20 font-serif text-[1.5rem]">Send a message</h2>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[0.875rem]">
+        <span className="text-muted">Ready-made:</span>
+        {READY.map((r) => (
+          <button key={r.key} type="button" onClick={() => loadReady(r.key)} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 py-1.5 font-semibold hover:border-ink">
+            <HeartHandshake aria-hidden className="h-4 w-4 text-brass-dark" /> {r.label}
+          </button>
+        ))}
+        <Link to="/admin/feedback" className="ml-1 font-semibold text-brass-dark underline-offset-2 hover:underline">
+          See the answers
+        </Link>
+      </div>
       <form
         className="mt-4 space-y-4 rounded-2xl border border-line bg-paper p-5"
         noValidate
@@ -304,7 +355,9 @@ export default function AdminEmails() {
           void act(
             (n) => `Message queued for ${n ?? 0} ${n === 1 ? "student" : "students"}.`,
             async () => {
-              const n = await (await getBackend()).admin.sendMessage(ids, subject, body);
+              const b = await getBackend();
+              let n = 0;
+              for (let i = 0; i < ids.length; i += 500) n += await b.admin.sendMessage(ids.slice(i, i + 500), subject, body);
               setSubject("");
               setBody("");
               return n;
