@@ -11,6 +11,10 @@
       "destination": "/app"
     },
     {
+      "source": "/community/:path*",
+      "destination": "/app"
+    },
+    {
       "source": "/events/:path*",
       "destination": "/app"
     },

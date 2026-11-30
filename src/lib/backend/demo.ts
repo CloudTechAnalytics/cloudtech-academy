@@ -22,6 +22,14 @@ import {
   type AttemptResult,
   type ReferralSettings,
   type ReferralStatus,
+  type AttendanceReportRow,
+  type ClassAttendance as ClassMark,
+  type ForumAuthor,
+  type ForumCategoryInput,
+  type ForumComment,
+  type ForumPost,
+  type ForumReport,
+  type ForumTarget,
   type Backend,
   type AcademyEvent,
   type AttendanceStatus,
@@ -117,7 +125,83 @@ type Store = {
   referralSettings?: ReferralSettings;
   referralCodes?: Record<string, string>; // userId -> code
   referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application"; rewardPaid: boolean; rewardNote: string | null; createdAt: string }[];
+  forum?: DemoForum;
 };
+
+type DemoPost = {
+  id: string;
+  categoryId: string | null;
+  trackId: string | null;
+  batchId: string | null;
+  authorId: string | null;
+  title: string;
+  body: string;
+  isPinned: boolean;
+  isLocked: boolean;
+  sessionId: string | null;
+  minComments: number | null;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastActivityAt: string;
+};
+type DemoForum = {
+  enabled: boolean;
+  guidelines: string;
+  categories: ForumCategoryInput[];
+  members: Record<string, { accepted: string | null; muted: boolean; visits: string[] }>;
+  posts: DemoPost[];
+  comments: { id: string; postId: string; parentId: string | null; authorId: string | null; body: string; deletedAt: string | null; createdAt: string }[];
+  /** `${type}:${id}:${userId}` */
+  likes: string[];
+  reports: { id: string; type: ForumTarget; targetId: string; reporterId: string; reason: string; status: "open" | "removed" | "dismissed"; createdAt: string }[];
+};
+
+/** The same starting point as migration 0029: six categories, the guidelines and a pinned welcome post. */
+const newForum = (): DemoForum => ({
+  enabled: false,
+  guidelines: [
+    "1. Be kind and respectful. Disagree with ideas, never with people.",
+    "2. Help others the way you would like to be helped. There are no silly questions.",
+    "3. Post in the right category, and give your post a clear title.",
+    "4. Share your work and give honest, constructive feedback.",
+    "5. Keep personal details private: no phone numbers, bank details or passwords in posts.",
+    "6. No spam, selling or self-promotion outside Careers & Opportunities.",
+    "7. Don't share answers to graded assignments. Explain the idea instead.",
+    "The Academy team may remove posts that break these guidelines.",
+  ].join("\n"),
+  categories: [
+    { id: "announcements", name: "Announcements", description: "News from the Academy team: new courses, classes and opportunities.", icon: "megaphone", adminOnly: true, position: 1, active: true },
+    { id: "introductions", name: "Introductions", description: "New here? Say hello: who you are, what you're learning and what you'd like to build.", icon: "wave", adminOnly: false, position: 2, active: true },
+    { id: "help", name: "Ask for Help", description: "Stuck on a lesson, a formula or some code? Ask here. Say what you tried.", icon: "help", adminOnly: false, position: 3, active: true },
+    { id: "show-your-work", name: "Show Your Work", description: "Share a dashboard, a model, a project or a win, and get feedback.", icon: "sparkles", adminOnly: false, position: 4, active: true },
+    { id: "weekly-challenge", name: "Weekly Challenge", description: "A new practical challenge every week. Post your answer and learn from others.", icon: "trophy", adminOnly: false, position: 5, active: true },
+    { id: "careers", name: "Careers & Opportunities", description: "Jobs, internships, CV and interview tips, and events worth knowing about.", icon: "briefcase", adminOnly: false, position: 6, active: true },
+  ],
+  members: {},
+  posts: [
+    {
+      id: "welcome",
+      categoryId: "announcements",
+      trackId: null,
+      batchId: null,
+      authorId: null,
+      title: "Welcome to the CloudTech Academy community 👋",
+      body: "This is our home for learning together: ask questions, share what you're building, and help each other grow.\n\n**Start here**\n1. Read the community guidelines (they take a minute).\n2. Say hello in **Introductions**: your name, what you're learning, and one thing you'd like to build this year.\n3. Stuck on something? Post in **Ask for Help**, and say what you've tried.\n4. Every week there's a new practical task in **Weekly Challenge**.\n5. Finished something? Show it off in **Show Your Work**.\n\nWe're glad you're here.\nThe CloudTech Academy team",
+      isPinned: true,
+      isLocked: false,
+      sessionId: null,
+      minComments: null,
+      deletedAt: null,
+      createdAt: "2026-11-30T09:00:00.000Z",
+      updatedAt: "2026-11-30T09:00:00.000Z",
+      lastActivityAt: "2026-11-30T09:00:00.000Z",
+    },
+  ],
+  comments: [],
+  likes: [],
+  reports: [],
+});
 
 // v2: credentials, orders and paid certificates replaced the v1 certificates.
 const KEY = "ct-academy-demo-v2";
@@ -685,6 +769,82 @@ export function createDemoBackend(): Backend {
     const h = s.programmes.find((p) => p.userId === userId && p.trackId === trackId);
     return !!h && (batchId === null || !h.batchId || h.batchId === batchId);
   };
+  /* ---------- the forum and attendance ---------- */
+  const forumOf = (s: Store) => (s.forum ??= newForum());
+  const forumAuthor = (s: Store, id: string | null): ForumAuthor => {
+    if (!id) return { id: null, name: "CloudTech Academy", team: true };
+    const u = s.users.find((x) => x.id === id);
+    return u ? { id, name: u.fullName.trim() || "Learner", team: u.role === "admin" } : { id, name: "Former learner", team: false };
+  };
+  const forumCanSee = (s: Store, userId: string | null, p: { categoryId: string | null; trackId: string | null; batchId: string | null }) => {
+    if (!userId) return false;
+    if (p.trackId) return inClassroom(s, userId, p.trackId, p.batchId);
+    return forumOf(s).enabled || s.users.find((u) => u.id === userId)?.role === "admin";
+  };
+  const forumWriter = (s: Store, u: { id: string; role: string }, p: { categoryId: string | null; trackId: string | null; batchId: string | null }) => {
+    if (!forumCanSee(s, u.id, p)) throw new BackendError("You can't post here.");
+    if (u.role === "admin") return;
+    const m = forumOf(s).members[u.id];
+    if (!m?.accepted) throw new BackendError("Please accept the community guidelines first.");
+    if (m.muted) throw new BackendError("Your account can't post in the community right now. Contact the Academy team.");
+  };
+  const liveComments = (f: DemoForum, postId: string) => f.comments.filter((c) => c.postId === postId && !c.deletedAt);
+  const likesOf = (f: DemoForum, type: ForumTarget, id: string) => f.likes.filter((k) => k.startsWith(`${type}:${id}:`));
+  const postJson = (s: Store, p: DemoPost, userId: string | null, full: boolean): ForumPost => {
+    const f = forumOf(s);
+    const session = p.sessionId ? s.sessions.find((x) => x.id === p.sessionId) : undefined;
+    return {
+      id: p.id,
+      categoryId: p.categoryId,
+      trackId: p.trackId,
+      batchId: p.batchId,
+      author: forumAuthor(s, p.authorId),
+      mine: !!p.authorId && p.authorId === userId,
+      title: p.deletedAt ? "This post was deleted" : p.title,
+      body: p.deletedAt ? "" : full ? p.body : p.body.slice(0, 280),
+      deleted: !!p.deletedAt,
+      isPinned: p.isPinned,
+      isLocked: p.isLocked,
+      createdAt: p.createdAt,
+      editedAt: !p.deletedAt && Date.parse(p.updatedAt) > Date.parse(p.createdAt) + 60_000 ? p.updatedAt : null,
+      lastActivityAt: p.lastActivityAt,
+      comments: liveComments(f, p.id).length,
+      likes: likesOf(f, "post", p.id).length,
+      likedByMe: !!userId && f.likes.includes(`post:${p.id}:${userId}`),
+      attendance: p.sessionId
+        ? {
+            sessionId: p.sessionId,
+            sessionTitle: session?.title ?? null,
+            minComments: p.minComments ?? 3,
+            myComments: liveComments(f, p.id).filter((c) => c.authorId === userId).length,
+            counted: s.attendance.some((a) => a.sessionId === p.sessionId && a.userId === userId && (a.status === "present" || a.status === "late")),
+          }
+        : null,
+    };
+  };
+  const sessionEnd = (x: ClassSession) => (x.endsAt ? Date.parse(x.endsAt) : Date.parse(x.startsAt) + 2 * 3600e3);
+  /** Classes that have ended and were meant for the student, newest first, with their mark (excused left out). */
+  const heldFor = (s: Store, userId: string, trackId: string) => {
+    const h = s.programmes.find((p) => p.userId === userId && p.trackId === trackId);
+    if (!h) return [];
+    const from = Date.parse(h.enrolledAt) - 7 * 86_400_000;
+    return s.sessions
+      .filter((x) => x.trackId === trackId && sessionEnd(x) < Date.now() && Date.parse(x.startsAt) >= from && (!x.batchId || !h.batchId || x.batchId === h.batchId))
+      .map((x) => ({ session: x, status: s.attendance.find((a) => a.sessionId === x.id && a.userId === userId)?.status ?? null }))
+      .filter((m) => m.status !== "excused")
+      .sort((a, b) => b.session.startsAt.localeCompare(a.session.startsAt));
+  };
+  const attendancePercent = (s: Store, userId: string, trackId: string) => {
+    const held = heldFor(s, userId, trackId);
+    if (!held.length) return null;
+    return Math.round((1000 * held.filter((m) => m.status === "present" || m.status === "late").length) / held.length) / 10;
+  };
+  const checkAttendance = (s: Store, userId: string, trackId: string) => {
+    const min = programmeOf(s, trackId)?.minAttendance;
+    if (!min) return;
+    const pct = attendancePercent(s, userId, trackId);
+    if (pct !== null && pct < min) throw new BackendError(`The certificate needs at least ${min}% attendance at live classes. Yours is ${pct.toFixed(1)}%.`);
+  };
   const seatsTaken = (s: Store, batchId: string) => s.applications.filter((a) => a.batchId === batchId && (a.status === "paid" || a.status === "enrolled")).length;
   const batchLabel = (b: Omit<ProgrammeBatch, "seatsTaken">) =>
     [
@@ -1176,6 +1336,7 @@ export function createDemoBackend(): Backend {
       if (!cred) throw new BackendError("Complete every required course and the capstone first, then claim your programme badge.");
       if (s.certificates.some((c) => c.userId === u.id && c.trackId === trackId && c.status === "valid" && c.source === "programme"))
         throw new BackendError("You already have the official certificate for this programme.");
+      checkAttendance(s, u.id, trackId);
       const price = prices(s).find((p) => p.kind === "programme" && p.currency === currency.toUpperCase() && p.active);
       if (!price) throw new BackendError("That currency isn't available.");
       const pending = s.orders.find((o) => o.userId === u.id && o.trackId === trackId && o.status === "pending" && o.currency === price.currency);
@@ -1394,6 +1555,7 @@ export function createDemoBackend(): Backend {
       if (!s.programmes.some((p) => p.userId === u.id && p.trackId === trackId)) throw new BackendError("The certificate is included for learners enrolled in this programme.");
       const cred = s.credentials.find((c) => c.userId === u.id && c.trackId === trackId && c.kind === "track_completion" && c.status === "valid");
       if (!cred) throw new BackendError("Complete every required course and the capstone first, then claim your programme badge.");
+      checkAttendance(s, u.id, trackId);
       const order: CertificateOrder = {
         id: uid(), userId: u.id, courseId: null, trackId, credentialId: cred.credentialId, currency: "NGN", amount: 0, status: "granted",
         provider: null, providerRef: null, note: "Included with programme enrolment", createdAt: now(), paidAt: now(),
@@ -1644,6 +1806,214 @@ export function createDemoBackend(): Backend {
       }
       save(s);
       return sub;
+    },
+    async checkInSession(sessionId) {
+      const u = current();
+      if (!u) return null;
+      const s = load();
+      const x = s.sessions.find((y) => y.id === sessionId);
+      if (!x || !s.programmes.some((p) => p.userId === u.id && p.trackId === x.trackId) || !inClassroom(s, u.id, x.trackId, x.batchId)) return null;
+      const t = Date.now();
+      if (t < Date.parse(x.startsAt) - 15 * 60_000 || t > sessionEnd(x)) return null;
+      let mark = s.attendance.find((a) => a.sessionId === sessionId && a.userId === u.id);
+      if (!mark) {
+        mark = { sessionId, userId: u.id, status: t <= Date.parse(x.startsAt) + 10 * 60_000 ? "present" : "late" };
+        s.attendance.push(mark);
+        save(s);
+      }
+      return mark.status;
+    },
+    async eventCheckIn(eventId, email) {
+      const u = current();
+      const s = load();
+      const e = s.events.find((x) => x.id === eventId && x.status !== "draft" && x.status !== "cancelled");
+      if (!e) return;
+      const t = Date.now();
+      const end = e.endDatetime ? Date.parse(e.endDatetime) : Date.parse(e.startDatetime) + 3 * 3600e3;
+      if (t < Date.parse(e.startDatetime) - 30 * 60_000 || t > end) return;
+      for (const r of s.registrations)
+        if (r.eventId === eventId && r.registrationStatus === "registered" && r.attendanceStatus !== "attended" && ((u && r.userId === u.id) || (email && r.email.toLowerCase() === email.trim().toLowerCase())))
+          Object.assign(r, { attendanceStatus: "attended", attendedAt: r.attendedAt ?? now() });
+      save(s);
+    },
+
+    /* ---------- the community forum ---------- */
+    async getForum() {
+      const u = current();
+      const s = load();
+      const f = forumOf(s);
+      const isAdmin = u?.role === "admin";
+      if (u && (f.enabled || isAdmin)) {
+        const m = (f.members[u.id] ??= { accepted: null, muted: false, visits: [] });
+        const today = now().slice(0, 10);
+        if (!m.visits.includes(today)) m.visits.push(today);
+      }
+      save(s);
+      const m = u ? f.members[u.id] : undefined;
+      return {
+        enabled: f.enabled,
+        guidelines: f.guidelines,
+        acceptedGuidelines: !!m?.accepted,
+        muted: !!m?.muted,
+        isAdmin,
+        categories:
+          f.enabled || isAdmin
+            ? f.categories
+                .filter((c) => c.active)
+                .sort((a, b) => a.position - b.position)
+                .map((c) => {
+                  const posts = f.posts.filter((p) => p.categoryId === c.id && !p.deletedAt);
+                  return { id: c.id, name: c.name, description: c.description, icon: c.icon, adminOnly: c.adminOnly, posts: posts.length, lastActivityAt: posts.map((p) => p.lastActivityAt).sort().pop() ?? null };
+                })
+            : [],
+      };
+    },
+    async listForumPosts(q) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      const term = q.search?.trim().toLowerCase();
+      return f.posts
+        .filter((p) => (q.trackId ? p.trackId === q.trackId : !!p.categoryId && (!q.categoryId || p.categoryId === q.categoryId)))
+        .filter((p) => forumCanSee(s, u.id, p))
+        .filter((p) => !p.deletedAt || liveComments(f, p.id).length > 0)
+        .filter((p) => !q.before || p.lastActivityAt < q.before)
+        .filter((p) => !term || p.title.toLowerCase().includes(term) || p.body.toLowerCase().includes(term))
+        .sort((a, b) => (!q.before ? Number(b.isPinned) - Number(a.isPinned) : 0) || b.lastActivityAt.localeCompare(a.lastActivityAt))
+        .slice(0, 20)
+        .map((p) => postJson(s, p, u.id, false));
+    },
+    async getForumPost(id) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      const p = f.posts.find((x) => x.id === id);
+      if (!p || !forumCanSee(s, u.id, p)) throw new BackendError("This post isn't available.");
+      return {
+        ...postJson(s, p, u.id, true),
+        thread: f.comments
+          .filter((c) => c.postId === id)
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+          .map(
+            (c): ForumComment => ({
+              id: c.id,
+              parentId: c.parentId,
+              author: forumAuthor(s, c.authorId),
+              mine: !!c.authorId && c.authorId === u.id,
+              body: c.deletedAt ? "" : c.body,
+              deleted: !!c.deletedAt,
+              createdAt: c.createdAt,
+              likes: likesOf(f, "comment", c.id).length,
+              likedByMe: f.likes.includes(`comment:${c.id}:${u.id}`),
+            }),
+          ),
+      };
+    },
+    async acceptForumGuidelines() {
+      const u = requireUser();
+      const s = load();
+      const m = (forumOf(s).members[u.id] ??= { accepted: null, muted: false, visits: [] });
+      m.accepted ??= now();
+      save(s);
+    },
+    async createForumPost(i) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      const place = { categoryId: i.categoryId ?? null, trackId: i.trackId ?? null, batchId: i.batchId ?? null };
+      if (!place.categoryId === !place.trackId) throw new BackendError("Choose where to post.");
+      if (place.categoryId) {
+        const c = f.categories.find((x) => x.id === place.categoryId && x.active);
+        if (!c) throw new BackendError("That category doesn't exist.");
+        if (c.adminOnly && u.role !== "admin") throw new BackendError(`Only the Academy team posts in ${c.name}.`);
+      }
+      forumWriter(s, u, place);
+      if (i.title.trim().length < 3) throw new BackendError("Give your post a title.");
+      if (i.body.trim().length < 2) throw new BackendError("Write something in your post.");
+      if (i.sessionId) {
+        if (u.role !== "admin") throw new BackendError("Only the Academy team can link a discussion to a class.");
+        if (s.sessions.find((x) => x.id === i.sessionId)?.trackId !== place.trackId) throw new BackendError("That class isn't in this programme.");
+      }
+      const at = now();
+      const p: DemoPost = {
+        id: uid(), ...place, authorId: u.id, title: i.title.trim(), body: i.body.trim(), isPinned: false, isLocked: false,
+        sessionId: i.sessionId ?? null, minComments: i.sessionId ? Math.min(Math.max(i.minComments ?? 3, 1), 20) : null,
+        deletedAt: null, createdAt: at, updatedAt: at, lastActivityAt: at,
+      };
+      f.posts.push(p);
+      save(s);
+      return p.id;
+    },
+    async editForumPost(id, title, body) {
+      const u = requireUser();
+      const s = load();
+      const p = forumOf(s).posts.find((x) => x.id === id && !x.deletedAt);
+      if (!p) throw new BackendError("Post not found.");
+      if (u.role !== "admin" && p.authorId !== u.id) throw new BackendError("You can only edit your own posts.");
+      forumWriter(s, u, p);
+      if (title.trim().length < 3 || body.trim().length < 2) throw new BackendError("Give your post a title and some words.");
+      Object.assign(p, { title: title.trim(), body: body.trim(), updatedAt: now() });
+      save(s);
+    },
+    async deleteForumItem(type, id) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      const item = type === "post" ? f.posts.find((x) => x.id === id && !x.deletedAt) : f.comments.find((x) => x.id === id && !x.deletedAt);
+      if (!item) throw new BackendError("It's already gone.");
+      if (u.role !== "admin" && item.authorId !== u.id) throw new BackendError("You can only delete your own messages.");
+      item.deletedAt = now();
+      if ("isPinned" in item) item.isPinned = false;
+      save(s);
+    },
+    async commentOnForumPost(postId, parentId, body) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      const p = f.posts.find((x) => x.id === postId);
+      if (!p) throw new BackendError("Post not found.");
+      forumWriter(s, u, p);
+      if (p.deletedAt) throw new BackendError("This post was deleted.");
+      if (p.isLocked && u.role !== "admin") throw new BackendError("This discussion is closed.");
+      if (!body.trim()) throw new BackendError("Write a reply first.");
+      let parent: string | null = null;
+      if (parentId) {
+        const c = f.comments.find((x) => x.id === parentId && x.postId === postId);
+        if (!c) throw new BackendError("That comment isn't on this post.");
+        parent = c.parentId ?? c.id;
+      }
+      const c = { id: uid(), postId, parentId: parent, authorId: u.id, body: body.trim(), deletedAt: null, createdAt: now() };
+      f.comments.push(c);
+      p.lastActivityAt = c.createdAt;
+      // A class discussion that counts as attendance: enough comments mark the student present, never over another mark.
+      if (p.sessionId && s.programmes.some((h) => h.userId === u.id && h.trackId === p.trackId)) {
+        const mine = liveComments(f, p.id).filter((x) => x.authorId === u.id).length;
+        if (mine >= (p.minComments ?? 3) && !s.attendance.some((a) => a.sessionId === p.sessionId && a.userId === u.id)) s.attendance.push({ sessionId: p.sessionId, userId: u.id, status: "present" });
+      }
+      save(s);
+      return c.id;
+    },
+    async toggleForumLike(type, id) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      const p = type === "post" ? f.posts.find((x) => x.id === id && !x.deletedAt) : f.posts.find((x) => f.comments.some((c) => c.id === id && !c.deletedAt && c.postId === x.id));
+      if (!p || !forumCanSee(s, u.id, p)) throw new BackendError("It isn't available.");
+      const key = `${type}:${id}:${u.id}`;
+      const liked = !f.likes.includes(key);
+      f.likes = liked ? [...f.likes, key] : f.likes.filter((k) => k !== key);
+      save(s);
+      return liked;
+    },
+    async reportForumItem(type, id, reason) {
+      const u = requireUser();
+      const s = load();
+      const f = forumOf(s);
+      if (reason.trim().length < 2) throw new BackendError("Say briefly what's wrong.");
+      const existing = f.reports.find((r) => r.type === type && r.targetId === id && r.reporterId === u.id);
+      if (existing) Object.assign(existing, { reason: reason.trim(), status: "open", createdAt: now() });
+      else f.reports.push({ id: uid(), type, targetId: id, reporterId: u.id, reason: reason.trim().slice(0, 500), status: "open", createdAt: now() });
+      save(s);
     },
     async cancelMyRegistration(eventId) {
       const u = requireUser();
@@ -2161,6 +2531,144 @@ export function createDemoBackend(): Backend {
         if (!TRACKS.some((t) => t.id === trackId)) throw new BackendError("Programme not found.");
         s.programmeSales = { ...(s.programmeSales ?? {}), [trackId]: sales };
         save(s);
+      },
+      async saveForumSettings(input) {
+        requireAdmin();
+        const s = load();
+        Object.assign(forumOf(s), { enabled: input.enabled, guidelines: input.guidelines.trim() });
+        save(s);
+      },
+      async listForumCategories() {
+        requireAdmin();
+        return [...forumOf(load()).categories].sort((a, b) => a.position - b.position);
+      },
+      async saveForumCategory(c) {
+        requireAdmin();
+        const id = c.id.trim().toLowerCase();
+        if (!/^[a-z0-9-]{2,40}$/.test(id)) throw new BackendError("The category's address can use lowercase letters, numbers and dashes only.");
+        if (c.name.trim().length < 2) throw new BackendError("Give the category a name.");
+        const s = load();
+        const f = forumOf(s);
+        f.categories = [...f.categories.filter((x) => x.id !== id), { ...c, id, name: c.name.trim(), description: c.description.trim() }];
+        save(s);
+      },
+      async moderateForumPost(id, change) {
+        requireAdmin();
+        const s = load();
+        const p = forumOf(s).posts.find((x) => x.id === id);
+        if (p) Object.assign(p, { isPinned: change.pinned ?? p.isPinned, isLocked: change.locked ?? p.isLocked });
+        save(s);
+      },
+      async muteForumMember(userId, muted) {
+        requireAdmin();
+        const s = load();
+        const m = (forumOf(s).members[userId] ??= { accepted: null, muted: false, visits: [] });
+        m.muted = muted;
+        save(s);
+      },
+      async listForumReports() {
+        requireAdmin();
+        const s = load();
+        const f = forumOf(s);
+        const groups = new Map<string, ForumReport>();
+        for (const r of f.reports.filter((x) => x.status === "open")) {
+          const key = `${r.type}:${r.targetId}`;
+          const g = groups.get(key);
+          if (g) {
+            g.reports += 1;
+            g.reasons.push(r.reason);
+            if (r.createdAt > g.createdAt) g.createdAt = r.createdAt;
+            continue;
+          }
+          const c = r.type === "comment" ? f.comments.find((x) => x.id === r.targetId) : undefined;
+          const p = f.posts.find((x) => x.id === (r.type === "post" ? r.targetId : c?.postId));
+          groups.set(key, {
+            targetType: r.type,
+            targetId: r.targetId,
+            postId: p?.id ?? null,
+            postTitle: p?.title ?? null,
+            trackId: p?.trackId ?? null,
+            body: (r.type === "post" ? p?.body : c?.body) ?? "",
+            author: forumAuthor(s, (r.type === "post" ? p?.authorId : c?.authorId) ?? null),
+            alreadyDeleted: !!(r.type === "post" ? p?.deletedAt : c?.deletedAt),
+            reports: 1,
+            reasons: [r.reason],
+            createdAt: r.createdAt,
+          });
+        }
+        return [...groups.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      },
+      async resolveForumReport(type, id, remove) {
+        requireAdmin();
+        const s = load();
+        const f = forumOf(s);
+        if (remove) {
+          const item = type === "post" ? f.posts.find((x) => x.id === id) : f.comments.find((x) => x.id === id);
+          if (item) {
+            item.deletedAt ??= now();
+            if ("isPinned" in item) item.isPinned = false;
+          }
+        }
+        for (const r of f.reports) if (r.type === type && r.targetId === id && r.status === "open") r.status = remove ? "removed" : "dismissed";
+        save(s);
+      },
+      async forumStats() {
+        requireAdmin();
+        const s = load();
+        const f = forumOf(s);
+        const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+        const visits = Object.entries(f.members).map(([id, m]) => ({ id, days: m.visits }));
+        const since = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+        const community = (postId: string) => !!f.posts.find((p) => p.id === postId)?.categoryId;
+        const posts7 = f.posts.filter((p) => p.categoryId && !p.deletedAt && p.createdAt > since(7));
+        const comments7 = f.comments.filter((c) => !c.deletedAt && c.createdAt > since(7) && community(c.postId));
+        const score = (p: DemoPost) => liveComments(f, p.id).length * 2 + likesOf(f, "post", p.id).length;
+        return {
+          members: Object.values(f.members).filter((m) => m.accepted).length,
+          learners: s.users.filter((u) => u.role !== "admin").length,
+          active7: visits.filter((v) => v.days.some((d) => d > day(7))).length,
+          active30: visits.filter((v) => v.days.some((d) => d > day(30))).length,
+          returning: visits.filter((v) => v.days.some((d) => d > day(7)) && v.days.some((d) => d > day(30) && d <= day(7))).length,
+          contributors7: new Set([...posts7.map((p) => p.authorId), ...comments7.map((c) => c.authorId)].filter(Boolean)).size,
+          posts7: posts7.length,
+          comments7: comments7.length,
+          openReports: new Set(f.reports.filter((r) => r.status === "open").map((r) => `${r.type}:${r.targetId}`)).size,
+          categories: f.categories
+            .filter((c) => c.active)
+            .sort((a, b) => a.position - b.position)
+            .map((c) => ({ id: c.id, name: c.name, posts30: f.posts.filter((p) => p.categoryId === c.id && !p.deletedAt && p.createdAt > since(30)).length })),
+          popular: f.posts
+            .filter((p) => p.categoryId && !p.deletedAt && p.createdAt > since(30))
+            .sort((a, b) => score(b) - score(a) || b.createdAt.localeCompare(a.createdAt))
+            .slice(0, 5)
+            .map((p) => ({ id: p.id, title: p.title, categoryId: p.categoryId, author: forumAuthor(s, p.authorId), comments: liveComments(f, p.id).length, likes: likesOf(f, "post", p.id).length })),
+        };
+      },
+      async attendanceReport(trackId) {
+        requireAdmin();
+        const s = load();
+        return s.programmes
+          .filter((h) => h.trackId === trackId)
+          .map((h): AttendanceReportRow => {
+            const u = s.users.find((x) => x.id === h.userId);
+            const held = heldFor(s, h.userId, trackId);
+            const came = (m: { status: ClassMark | null }) => m.status === "present" || m.status === "late";
+            const firstCame = held.findIndex(came);
+            const app = s.applications.filter((a) => a.trackId === trackId && (a.email.toLowerCase() === u?.email.toLowerCase())).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+            return {
+              userId: h.userId,
+              fullName: u?.fullName ?? "",
+              email: u?.email ?? "",
+              whatsapp: app?.whatsapp ?? null,
+              batchId: h.batchId ?? null,
+              held: held.length,
+              attended: held.filter(came).length,
+              percent: attendancePercent(s, h.userId, trackId),
+              missedInRow: firstCame === -1 ? held.length : firstCame,
+              lastAttended: held.find(came)?.session.startsAt ?? null,
+            };
+          })
+          .sort((a, b) => b.missedInRow - a.missedInRow || a.fullName.localeCompare(b.fullName));
       },
       async saveReferralSettings(r) {
         requireAdmin();

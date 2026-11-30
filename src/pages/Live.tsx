@@ -159,7 +159,13 @@ function Done({ event, email }: { event: AcademyEvent; email: string }) {
         )}
       </div>
       {link && eventPhase(event) !== "past" && (
-        <a href={link} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "w-full")}>
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClass("secondary", "w-full")}
+          onClick={() => void getBackend().then((b) => b.eventCheckIn(event.id, email))}
+        >
           <Video aria-hidden className="h-4 w-4" /> Class link
         </a>
       )}

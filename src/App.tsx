@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router";
 import { Layout } from "@/components/Layout";
-import { AuthProvider, PageLoading } from "@/lib/auth";
+import { AuthProvider, PageLoading, RequireAuth } from "@/lib/auth";
 import { CommunityProvider } from "@/lib/community";
 import Home from "@/pages/Home";
 import { ReferralCapture } from "@/lib/referral";
@@ -28,6 +28,8 @@ const LmsGrades = lazy(() => import("@/pages/Classroom").then((m) => ({ default:
 const LmsAnnouncements = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsAnnouncements })));
 const LmsCertificate = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsCertificate })));
 const LmsFreeCourses = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsFreeCourses })));
+const LmsDiscussions = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsDiscussions })));
+const LmsDiscussion = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsDiscussion })));
 const CoursePurchase = lazy(() => import("@/pages/CoursePurchase"));
 const CertificatePurchase = lazy(() => import("@/pages/CertificatePurchase"));
 const ProgrammeCertificate = lazy(() => import("@/pages/ProgrammeCertificate"));
@@ -47,6 +49,7 @@ const Certificates = lazy(() => import("@/pages/Certificates"));
 const Events = lazy(() => import("@/pages/Events"));
 const EventDetail = lazy(() => import("@/pages/EventDetail"));
 const Community = lazy(() => import("@/pages/Community"));
+const CommunityPost = lazy(() => import("@/pages/Community").then((m) => ({ default: m.CommunityPost })));
 const Welcome = lazy(() => import("@/pages/Welcome"));
 const Verify = lazy(() => import("@/pages/Verify"));
 const VerifySearch = lazy(() => import("@/pages/Verify").then((m) => ({ default: m.VerifySearch })));
@@ -86,6 +89,7 @@ const AdminAnalytics = lazy(() => import("@/pages/admin/AdminProgrammes").then((
 const AdminProgrammes = lazy(() => import("@/pages/admin/AdminProgrammeEditor").then((m) => ({ default: m.AdminProgrammes })));
 const AdminApplications = lazy(() => import("@/pages/admin/AdminApplications"));
 const AdminClassroom = lazy(() => import("@/pages/admin/AdminClassroom"));
+const AdminForum = lazy(() => import("@/pages/admin/AdminForum"));
 const AdminProgrammeEditor = lazy(() => import("@/pages/admin/AdminProgrammeEditor").then((m) => ({ default: m.AdminProgrammeEditor })));
 const AdminEmails = lazy(() => import("@/pages/admin/AdminEmails"));
 const AdminSubmissions = lazy(() => import("@/pages/admin/AdminSubmissions"));
@@ -144,6 +148,7 @@ export function AppRoutes() {
           <Route path="events/:eventId" element={<AdminEventForm />} />
           <Route path="events/:eventId/registrations" element={<AdminEventRegistrations />} />
           <Route path="community" element={<AdminCommunity />} />
+          <Route path="forum" element={<AdminForum />} />
           <Route path="settings" element={<Navigate to="/admin/settings/community" replace />} />
           <Route path="settings/community" element={<AdminSettings />} />
           <Route path="settings/tracking" element={<AdminTracking />} />
@@ -177,6 +182,8 @@ export function AppRoutes() {
           <Route path="assignments" element={<LmsAssignments />} />
           <Route path="grades" element={<LmsGrades />} />
           <Route path="announcements" element={<LmsAnnouncements />} />
+          <Route path="discussions" element={<LmsDiscussions />} />
+          <Route path="discussions/:postId" element={<LmsDiscussion />} />
           <Route path="certificate" element={<LmsCertificate />} />
           <Route path="free-courses" element={<LmsFreeCourses />} />
           <Route path=":course/:lesson" element={<Learn />} />
@@ -218,6 +225,14 @@ export function AppRoutes() {
           <Route path="events" element={<Events />} />
           <Route path="events/:slug" element={<EventDetail />} />
           <Route path="community" element={<Community />} />
+          <Route
+            path="community/post/:id"
+            element={
+              <RequireAuth>
+                <CommunityPost />
+              </RequireAuth>
+            }
+          />
           <Route path="welcome" element={<Welcome />} />
           <Route path="certificates" element={<Certificates />} />
           <Route path="verify" element={<VerifySearch />} />

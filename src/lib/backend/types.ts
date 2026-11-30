@@ -664,6 +664,138 @@ export type ClassroomData = {
   attendance: { sessionId: string; status: ClassAttendance }[];
 };
 
+/* ---------- the community forum and class discussions ---------- */
+
+export type ForumAuthor = { id: string | null; name: string; /** The Academy team. */ team: boolean };
+
+export type ForumCategory = {
+  id: string;
+  name: string;
+  description: string;
+  /** A short name for the icon: megaphone, wave, help, sparkles, trophy, briefcase, message. */
+  icon: string;
+  /** Only admins start posts here, e.g. Announcements. */
+  adminOnly: boolean;
+  posts: number;
+  lastActivityAt: string | null;
+};
+
+/** A category as admins edit it. */
+export type ForumCategoryInput = { id: string; name: string; description: string; icon: string; adminOnly: boolean; position: number; active: boolean };
+
+export type ForumOverview = {
+  enabled: boolean;
+  guidelines: string;
+  acceptedGuidelines: boolean;
+  muted: boolean;
+  isAdmin: boolean;
+  categories: ForumCategory[];
+};
+
+/** A class discussion that counts as attendance for a live class. */
+export type ForumAttendance = { sessionId: string; sessionTitle: string | null; minComments: number; myComments: number; counted: boolean };
+
+export type ForumPost = {
+  id: string;
+  /** A community category, or null for a class discussion. */
+  categoryId: string | null;
+  trackId: string | null;
+  batchId: string | null;
+  author: ForumAuthor;
+  mine: boolean;
+  title: string;
+  /** The feed has the first 280 characters; the post page has all of it. Empty once deleted. */
+  body: string;
+  deleted: boolean;
+  isPinned: boolean;
+  isLocked: boolean;
+  createdAt: string;
+  editedAt: string | null;
+  lastActivityAt: string;
+  comments: number;
+  likes: number;
+  likedByMe: boolean;
+  attendance: ForumAttendance | null;
+};
+
+export type ForumComment = {
+  id: string;
+  /** The top-level comment this replies to. */
+  parentId: string | null;
+  author: ForumAuthor;
+  mine: boolean;
+  body: string;
+  deleted: boolean;
+  createdAt: string;
+  likes: number;
+  likedByMe: boolean;
+};
+
+export type ForumThread = ForumPost & { thread: ForumComment[] };
+
+export type ForumPostInput = {
+  /** A category for the community, or a programme (and optionally a batch) for its class discussions. */
+  categoryId?: string | null;
+  trackId?: string | null;
+  batchId?: string | null;
+  title: string;
+  body: string;
+  /** Admins: count the discussion as attendance for this class, once a student comments minComments times. */
+  sessionId?: string | null;
+  minComments?: number | null;
+};
+
+export type ForumTarget = "post" | "comment";
+
+export type ForumReport = {
+  targetType: ForumTarget;
+  targetId: string;
+  postId: string | null;
+  postTitle: string | null;
+  trackId: string | null;
+  body: string;
+  author: ForumAuthor;
+  alreadyDeleted: boolean;
+  reports: number;
+  reasons: string[];
+  createdAt: string;
+};
+
+/** The numbers for the weekly community review. */
+export type ForumStats = {
+  /** Learners who accepted the guidelines. */
+  members: number;
+  learners: number;
+  active7: number;
+  active30: number;
+  /** Visited this week and on an earlier day in the last 30. */
+  returning: number;
+  contributors7: number;
+  posts7: number;
+  comments7: number;
+  openReports: number;
+  categories: { id: string; name: string; posts30: number }[];
+  popular: { id: string; title: string; categoryId: string | null; author: ForumAuthor; comments: number; likes: number }[];
+};
+
+/** One student's attendance in a programme, for follow-ups. */
+export type AttendanceReportRow = {
+  userId: string;
+  fullName: string;
+  email: string;
+  /** From their application, when there is one. */
+  whatsapp: string | null;
+  batchId: string | null;
+  /** Classes that have ended and were meant for them (excused ones left out). */
+  held: number;
+  attended: number;
+  /** Null while no class has ended. */
+  percent: number | null;
+  /** Classes missed in a row, counting back from the latest. */
+  missedInRow: number;
+  lastAttended: string | null;
+};
+
 export type RosterStudent = { userId: string; fullName: string; email: string; batchId: string | null; enrolledAt: string; source: "purchase" | "granted" };
 
 export type AdminAssignmentSubmission = AssignmentSubmission & { fullName: string; email: string };
@@ -970,6 +1102,31 @@ export interface Backend {
   getClassroom(trackId: string): Promise<ClassroomData>;
   /** Hands in (or hands in again) an assignment. */
   submitAssignment(assignmentId: string, input: { content: string; url: string }): Promise<AssignmentSubmission>;
+  /**
+   * Checks the student in to a live class when they press Join: present, or late after the first 10 minutes. Only from
+   * 15 minutes before the start until the end; null outside that, or when they aren't a student. Never throws.
+   */
+  checkInSession(sessionId: string): Promise<ClassAttendance | null>;
+  /** Marks a free-class registrant attended when they open the class link around the start time. Never throws. */
+  eventCheckIn(eventId: string, email?: string): Promise<void>;
+
+  /* ---------- the community forum ---------- */
+  /** Whether the forum is on, the guidelines, where the learner stands, and the categories. Counts as a visit. */
+  getForum(): Promise<ForumOverview>;
+  /** Posts in one category, every category (no category), or one programme's class discussions. Pinned first. */
+  listForumPosts(query: { categoryId?: string | null; trackId?: string | null; search?: string; before?: string | null }): Promise<ForumPost[]>;
+  getForumPost(id: string): Promise<ForumThread>;
+  acceptForumGuidelines(): Promise<void>;
+  /** Returns the new post's id. */
+  createForumPost(input: ForumPostInput): Promise<string>;
+  editForumPost(id: string, title: string, body: string): Promise<void>;
+  /** Soft delete: shows as "This message was deleted". Your own, or any for admins. */
+  deleteForumItem(type: ForumTarget, id: string): Promise<void>;
+  /** Comments on a post, or replies to a comment. Returns the comment's id. */
+  commentOnForumPost(postId: string, parentId: string | null, body: string): Promise<string>;
+  /** Returns whether it's now liked. */
+  toggleForumLike(type: ForumTarget, id: string): Promise<boolean>;
+  reportForumItem(type: ForumTarget, id: string, reason: string): Promise<void>;
 
   /* ---------- admin ---------- */
   admin: {
@@ -1054,6 +1211,18 @@ export interface Backend {
     saveProgramme(trackId: string, sales: CourseSalesFields): Promise<void>;
     saveTrackingSettings(s: TrackingSettings): Promise<void>;
     saveReferralSettings(s: ReferralSettings): Promise<void>;
+    saveForumSettings(input: { enabled: boolean; guidelines: string }): Promise<void>;
+    /** Every category, including hidden ones, in order. */
+    listForumCategories(): Promise<ForumCategoryInput[]>;
+    saveForumCategory(input: ForumCategoryInput): Promise<void>;
+    moderateForumPost(id: string, change: { pinned?: boolean; locked?: boolean }): Promise<void>;
+    muteForumMember(userId: string, muted: boolean): Promise<void>;
+    listForumReports(): Promise<ForumReport[]>;
+    /** Closes the reports on an item, removing it or keeping it. */
+    resolveForumReport(type: ForumTarget, id: string, remove: boolean): Promise<void>;
+    forumStats(): Promise<ForumStats>;
+    /** Every student in a programme with their attendance and how many classes in a row they've missed. */
+    attendanceReport(trackId: string): Promise<AttendanceReportRow[]>;
     /** Everyone referred, newest first, with who referred them and how far they've got. */
     listReferrals(): Promise<AdminReferral[]>;
     setReferralReward(id: string, paid: boolean, note: string): Promise<void>;

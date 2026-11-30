@@ -16,6 +16,7 @@ import {
   Mail,
   Menu,
   MessageCircle,
+  MessagesSquare,
   School,
   Settings,
   UserPlus,
@@ -75,7 +76,8 @@ const GROUPS = [
     links: [
       { to: "/admin/emails", label: "Emails", icon: Mail },
       { to: "/admin/events", label: "Events", icon: CalendarDays },
-      { to: "/admin/community", label: "Community", icon: MessageCircle },
+      { to: "/admin/forum", label: "Forum", icon: MessagesSquare },
+      { to: "/admin/community", label: "WhatsApp community", icon: MessageCircle },
       { to: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },

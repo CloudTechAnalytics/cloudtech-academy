@@ -201,6 +201,17 @@ export function AdminProgrammeEditor() {
                 </div>
               )}
             </div>
+            <div className="max-w-sm">
+              <TextField
+                label="Minimum attendance for the certificate (%)"
+                type="number"
+                min={1}
+                max={100}
+                value={c.minAttendance ?? ""}
+                onChange={(e) => set("minAttendance", e.target.value ? Math.min(100, Math.max(1, Math.round(Number(e.target.value)))) : null)}
+                hint="Optional, e.g. 75. Counts live classes that have ended; excused classes are left out. Leave empty for no minimum."
+              />
+            </div>
             <Alert tone="info">
               Changing which courses a programme contains happens in the site's content. Learners who already enrolled keep access to everything in the programme.
             </Alert>

@@ -19,6 +19,7 @@ import {
   Library,
   Lock,
   Megaphone,
+  MessagesSquare,
   PlayCircle,
   Video,
   X,
@@ -43,6 +44,7 @@ import { LessonContent } from "@/components/LessonContent";
 import { ProgressBar } from "@/components/ProgressBar";
 import { PaymentReminders } from "@/components/PaymentReminders";
 import { DeleteCourse } from "@/components/DeleteCourse";
+import { Composer, Guidelines, PostFeed, PostView, useForum } from "@/components/Forum";
 import NotFound from "./NotFound";
 
 /**
@@ -73,6 +75,38 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { weekday: "
 const timeOnly = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
 /** A class without an end time counts as two hours long. */
 const ended = (s: { startsAt: string; endsAt: string | null }) => (s.endsAt ? new Date(s.endsAt).getTime() : new Date(s.startsAt).getTime() + 2 * 3600e3) <= Date.now();
+
+/** Attendance over the classes that have ended: present and late count, excused classes are left out. */
+function attendanceSummary(data: ClassroomData) {
+  const mark = (id: string) => data.attendance.find((a) => a.sessionId === id)?.status;
+  const held = data.sessions.filter(ended).filter((s) => mark(s.id) !== "excused");
+  const attended = held.filter((s) => mark(s.id) === "present" || mark(s.id) === "late").length;
+  return { held: held.length, attended, percent: held.length ? Math.round((attended / held.length) * 1000) / 10 : null };
+}
+
+/**
+ * The Join button for a live class: opens the class and checks the student in (present, or late after the first 10
+ * minutes). The check-in never holds up the link.
+ */
+function JoinClass({ sessionId, href, className, children }: { sessionId: string; href: string; className: string; children: ReactNode }) {
+  const { reload } = useLms();
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      onClick={() =>
+        void getBackend()
+          .then((b) => b.checkInSession(sessionId))
+          .then((mark) => (mark ? reload() : undefined))
+          .catch(() => undefined)
+      }
+    >
+      {children}
+    </a>
+  );
+}
 
 const ATTENDANCE: Record<ClassAttendance, { label: string; cls: string }> = {
   present: { label: "Present", cls: "bg-success-bg text-success" },
@@ -113,6 +147,7 @@ const NAV = [
   { to: "assignments", label: "Assignments", icon: ClipboardCheck },
   { to: "grades", label: "Grades", icon: BarChart3 },
   { to: "announcements", label: "Announcements", icon: Megaphone },
+  { to: "discussions", label: "Discussions", icon: MessagesSquare },
   { to: "certificate", label: "Badges & certificate", icon: Award },
   { to: "free-courses", label: "Free courses", icon: Library },
 ] as const;
@@ -504,10 +539,11 @@ export function LmsHome() {
                 <Countdown to={nextClass.startsAt} />
               </p>
               {nextClass.joinUrl && (
-                <a href={nextClass.joinUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass("primary")} mt-3`}>
+                <JoinClass sessionId={nextClass.id} href={nextClass.joinUrl} className={`${buttonClass("primary")} mt-3`}>
                   <PlayCircle aria-hidden className="h-4 w-4" /> Join class
-                </a>
+                </JoinClass>
               )}
+              {nextClass.joinUrl && <p className="mt-2 text-[0.8125rem] text-muted">Joining marks your attendance. Join within 10 minutes of the start to be on time.</p>}
             </>
           ) : (
             <p className="mt-2 text-[0.9375rem] text-muted">No class scheduled yet.</p>
@@ -648,9 +684,9 @@ function EventRow({ e, programme }: { e: CalEvent; programme: string }) {
       </span>
       <span className="flex flex-wrap gap-2">
         {e.kind === "class" && e.joinUrl && soon && (
-          <a href={e.joinUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>
+          <JoinClass sessionId={e.id} href={e.joinUrl} className={buttonClass("primary")}>
             <PlayCircle aria-hidden className="h-4 w-4" /> Join
-          </a>
+          </JoinClass>
         )}
         {e.kind === "class" && e.recordingUrl && (
           <a href={e.recordingUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
@@ -936,9 +972,8 @@ export function LmsGrades() {
   const { data, courses } = useLms();
   const graded = data.assignments.filter((a) => a.submission?.status === "graded");
   const avg = graded.length ? Math.round(graded.reduce((n, a) => n + ((a.submission!.score ?? 0) / a.maxScore) * 100, 0) / graded.length) : null;
+  const att = attendanceSummary(data);
   const held = data.sessions.filter((s) => new Date(s.startsAt).getTime() <= Date.now());
-  const marks = held.map((s) => data.attendance.find((a) => a.sessionId === s.id)?.status).filter((m): m is ClassAttendance => !!m);
-  const attended = marks.filter((m) => m === "present" || m === "late").length;
   const list = Object.values(courses);
   const stat = (label: string, value: string, note: string) => (
     <div className="rounded-2xl border border-line bg-paper p-5">
@@ -951,7 +986,7 @@ export function LmsGrades() {
     <Page title="Grades" intro="Your assignment scores, attendance and courses in one place.">
       <div className="grid gap-4 sm:grid-cols-3">
         {stat("Assignment average", avg === null ? "–" : `${avg}%`, `${graded.length} of ${data.assignments.length} graded`)}
-        {stat("Attendance", marks.length ? `${percent(attended, marks.length)}%` : "–", `${attended} of ${held.length} classes attended`)}
+        {stat("Attendance", att.percent === null ? "–" : `${Math.round(att.percent)}%`, `${att.attended} of ${att.held} classes attended`)}
         {stat("Courses complete", `${list.filter((s) => s.done).length}/${list.length}`, `${list.filter((s) => s.required && !s.done).length} required still to finish`)}
       </div>
 
@@ -1062,6 +1097,64 @@ export function LmsAnnouncements() {
   );
 }
 
+/* ================================================================ Discussions */
+
+export function LmsDiscussions() {
+  const { track, data } = useLms();
+  const { overview, reload } = useForum();
+  const navigate = useNavigate();
+  const [composing, setComposing] = useState(false);
+  const base = `/classroom/${track.slug}/discussions`;
+  if (!overview) return <PageLoading />;
+  const canPost = overview.isAdmin || (overview.acceptedGuidelines && !overview.muted);
+  return (
+    <Page title="Discussions" intro="Talk through the week's topics with your class and instructors. Only students in this programme can see these.">
+      <div className="max-w-3xl space-y-5">
+        {overview.muted && <Alert tone="error">Your account can't post right now. Contact the Academy team.</Alert>}
+        {!canPost && !overview.muted && <Guidelines text={overview.guidelines} onAccepted={() => void reload()} />}
+        {canPost &&
+          (composing ? (
+            <Composer
+              place={{ kind: "class", trackId: track.id, batchId: overview.isAdmin ? null : (data.batch?.id ?? null), sessions: data.sessions }}
+              isAdmin={overview.isAdmin}
+              onCancel={() => setComposing(false)}
+              onPosted={(id) => navigate(`${base}/${id}`)}
+            />
+          ) : (
+            <Button onClick={() => setComposing(true)}>
+              <MessagesSquare aria-hidden className="h-4 w-4" /> Start a discussion
+            </Button>
+          ))}
+        <PostFeed query={{ trackId: track.id }} hrefFor={(id) => `${base}/${id}`} empty="No discussions yet. Your instructors start one after each class, and you can start one too." />
+      </div>
+    </Page>
+  );
+}
+
+export function LmsDiscussion() {
+  const { track, reload: reloadLms } = useLms();
+  const { postId = "" } = useParams();
+  const navigate = useNavigate();
+  const { overview, reload } = useForum();
+  const base = `/classroom/${track.slug}/discussions`;
+  if (!overview) return <PageLoading />;
+  return (
+    <div className="w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10 2xl:px-14">
+      <PostView
+        postId={postId}
+        overview={overview}
+        backHref={base}
+        backLabel="All discussions"
+        onGuidelinesAccepted={() => void reload()}
+        onGone={() => navigate(base)}
+        onLoaded={(p) => {
+          if (p.attendance?.counted) void reloadLms();
+        }}
+      />
+    </div>
+  );
+}
+
 /* ================================================================ Badges & certificate */
 
 export function LmsCertificate() {
@@ -1075,6 +1168,9 @@ export function LmsCertificate() {
   const badge = credentials.find((c) => c.kind === "track_completion" && c.trackId === track.id && c.status === "valid");
   const cert = certificates.find((c) => c.source === "programme" && c.trackId === track.id && c.status === "valid");
   const ready = requiredDone === required.length && passed === requiredAssignments.length;
+  const att = attendanceSummary(data);
+  const minAttendance = track.minAttendance ?? null;
+  const attendanceShort = minAttendance !== null && att.percent !== null && att.percent < minAttendance;
   const ids = programmeCourseIds(track);
   const earned = credentials.filter((c) => c.status === "valid" && c.kind !== "track_completion" && (ids.includes(c.courseId) || c.kind === "project_badge"));
 
@@ -1141,12 +1237,26 @@ export function LmsCertificate() {
           ) : badge ? (
             <>
               <p className="mt-2 text-[0.9375rem] text-muted">Included with your programme: one official, verifiable certificate.</p>
-              <Button className="mt-4" loading={busy} onClick={() => void act(async () => (await getBackend()).claimProgrammeCertificate(track.id))}>
+              {minAttendance !== null && (
+                <p className="mt-3 flex items-center gap-2 text-[0.9375rem]">
+                  <CheckCircle2 aria-hidden className={`h-4 w-4 ${attendanceShort ? "text-line-strong" : "text-success"}`} />
+                  Live class attendance: {att.percent === null ? "no classes yet" : `${att.percent}%`} (at least {minAttendance}% needed)
+                </p>
+              )}
+              <Button className="mt-4" disabled={attendanceShort} loading={busy} onClick={() => void act(async () => (await getBackend()).claimProgrammeCertificate(track.id))}>
                 Claim your certificate
               </Button>
+              {attendanceShort && <p className="mt-2 text-[0.8125rem] text-muted">Keep attending live classes to reach the minimum. Talk to your instructor if you missed classes for a good reason.</p>}
             </>
           ) : (
-            <p className="mt-2 text-[0.9375rem] text-muted">Included with your programme. Claim it once you've earned the programme badge.</p>
+            <>
+              <p className="mt-2 text-[0.9375rem] text-muted">Included with your programme. Claim it once you've earned the programme badge.</p>
+              {minAttendance !== null && (
+                <p className="mt-2 text-[0.9375rem] text-muted">
+                  It also needs at least {minAttendance}% attendance at live classes. Yours so far: {att.percent === null ? "no classes yet" : `${att.percent}%`}.
+                </p>
+              )}
+            </>
           )}
         </section>
       </div>

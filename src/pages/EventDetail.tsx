@@ -114,7 +114,14 @@ function Registration({ event, onChanged }: { event: AcademyEvent; onChanged: ()
             </span>
           </p>
           {link && eventPhase(event) !== "past" && (
-            <a href={link} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "w-full")}>
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass("primary", "w-full")}
+              // Opening the link around the start marks the registrant as attended.
+              onClick={() => void getBackend().then((b) => b.eventCheckIn(event.id, registered?.email ?? (email.trim() || undefined)))}
+            >
               Join Event <span className="sr-only">(opens in a new tab)</span>
             </a>
           )}

@@ -40,6 +40,14 @@ import {
   type ApplicationReceipt,
   type ApplicationStatus,
   type AdminReferral,
+  type AttendanceReportRow,
+  type ClassAttendance,
+  type ForumCategoryInput,
+  type ForumOverview,
+  type ForumPost,
+  type ForumReport,
+  type ForumStats,
+  type ForumThread,
   type MyReferrals,
   type ProgrammeApplication,
   type ProgrammeBatch,
@@ -471,6 +479,8 @@ const toSales = (r: Row): CourseSalesFields => ({
   allowInstalments: r.instalments_enabled ?? false,
   firstPercent: r.first_percent ?? 50,
   secondDueDays: r.second_due_days ?? 30,
+  // Undefined until migration 0029 adds the column, so saving leaves it alone.
+  minAttendance: r.min_attendance,
 });
 
 const toAccount = (r: Row): PaymentAccount => ({
@@ -1140,6 +1150,63 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async submitAssignment(assignmentId, input) {
       return toAssignmentSubmission(check(await sb.rpc("submit_assignment", { p_assignment: assignmentId, p_content: input.content, p_url: input.url })) as Row);
     },
+    async checkInSession(sessionId) {
+      const res = await sb.rpc("check_in_session", { p_session: sessionId });
+      return res.error ? null : ((res.data as ClassAttendance | null) ?? null);
+    },
+    async eventCheckIn(eventId, email) {
+      await sb.rpc("event_check_in", { p_event_id: eventId, p_email: email?.trim() || null }).then(
+        () => undefined,
+        () => undefined,
+      );
+    },
+
+    /* ---------- the community forum ---------- */
+    async getForum() {
+      const res = await sb.rpc("forum_overview");
+      // Before the forum migration runs, the forum is simply off.
+      if (res.error) return { enabled: false, guidelines: "", acceptedGuidelines: false, muted: false, isAdmin: false, categories: [] };
+      return res.data as ForumOverview;
+    },
+    async listForumPosts(q) {
+      return check(
+        await sb.rpc("forum_feed", { p_category: q.categoryId ?? null, p_track: q.trackId ?? null, p_search: q.search?.trim() || null, p_before: q.before ?? null, p_limit: 20 }),
+      ) as ForumPost[];
+    },
+    async getForumPost(id) {
+      return check(await sb.rpc("forum_post", { p_id: id })) as ForumThread;
+    },
+    async acceptForumGuidelines() {
+      check(await sb.rpc("forum_accept_guidelines"));
+    },
+    async createForumPost(i) {
+      return check(
+        await sb.rpc("forum_create_post", {
+          p_category: i.categoryId ?? null,
+          p_track: i.trackId ?? null,
+          p_batch: i.batchId ?? null,
+          p_title: i.title,
+          p_body: i.body,
+          p_session: i.sessionId ?? null,
+          p_min_comments: i.sessionId ? (i.minComments ?? 3) : null,
+        }),
+      ) as string;
+    },
+    async editForumPost(id, title, body) {
+      check(await sb.rpc("forum_edit_post", { p_id: id, p_title: title, p_body: body }));
+    },
+    async deleteForumItem(type, id) {
+      check(await sb.rpc("forum_delete", { p_type: type, p_id: id }));
+    },
+    async commentOnForumPost(postId, parentId, body) {
+      return check(await sb.rpc("forum_comment", { p_post: postId, p_parent: parentId, p_body: body })) as string;
+    },
+    async toggleForumLike(type, id) {
+      return check(await sb.rpc("forum_toggle_like", { p_type: type, p_id: id })) as boolean;
+    },
+    async reportForumItem(type, id, reason) {
+      check(await sb.rpc("forum_report", { p_type: type, p_id: id, p_reason: reason }));
+    },
     admin: {
       async listRoster(trackId) {
         return (check(await sb.rpc("admin_classroom_roster", { p_track: trackId })) as Row[]).map((r) => ({
@@ -1647,11 +1714,60 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
               instructor_bio: c.instructor?.bio?.trim() || null,
               professional_outcome: c.professionalOutcome?.trim() || null,
               instalments_enabled: c.allowInstalments ?? false,
+              ...(c.minAttendance !== undefined ? { min_attendance: c.minAttendance || null } : {}),
               first_percent: c.firstPercent ?? 50,
               second_due_days: c.secondDueDays ?? 30,
               commerce_seeded: true,
             })
             .eq("id", trackId),
+        );
+      },
+      async saveForumSettings(f) {
+        check(await sb.from("forum_settings").update({ enabled: f.enabled, guidelines: f.guidelines.trim() }).eq("id", 1));
+      },
+      async listForumCategories() {
+        return (check(await sb.from("forum_categories").select("*").order("position").order("name")) as Row[]).map(
+          (r): ForumCategoryInput => ({ id: r.id, name: r.name, description: r.description ?? "", icon: r.icon ?? "message", adminOnly: !!r.admin_only, position: r.position ?? 0, active: !!r.active }),
+        );
+      },
+      async saveForumCategory(c) {
+        const id = c.id.trim().toLowerCase();
+        if (!/^[a-z0-9-]{2,40}$/.test(id)) throw new BackendError("The category's address can use lowercase letters, numbers and dashes only.");
+        check(
+          await sb
+            .from("forum_categories")
+            .upsert({ id, name: c.name.trim(), description: c.description.trim(), icon: c.icon, admin_only: c.adminOnly, position: c.position, active: c.active }),
+        );
+      },
+      async moderateForumPost(id, change) {
+        check(await sb.rpc("admin_forum_moderate", { p_post: id, p_pinned: change.pinned ?? null, p_locked: change.locked ?? null }));
+      },
+      async muteForumMember(userId, muted) {
+        check(await sb.rpc("admin_forum_mute", { p_user: userId, p_muted: muted }));
+      },
+      async listForumReports() {
+        return check(await sb.rpc("admin_forum_reports")) as ForumReport[];
+      },
+      async resolveForumReport(type, id, remove) {
+        check(await sb.rpc("admin_forum_resolve", { p_type: type, p_id: id, p_remove: remove }));
+      },
+      async forumStats() {
+        return check(await sb.rpc("admin_forum_stats")) as ForumStats;
+      },
+      async attendanceReport(trackId) {
+        return (check(await sb.rpc("admin_attendance_report", { p_track: trackId })) as Row[]).map(
+          (r): AttendanceReportRow => ({
+            userId: r.user_id,
+            fullName: r.full_name ?? "",
+            email: r.email ?? "",
+            whatsapp: r.whatsapp ?? null,
+            batchId: r.batch_id ?? null,
+            held: r.held ?? 0,
+            attended: r.attended ?? 0,
+            percent: r.percent === null || r.percent === undefined ? null : Number(r.percent),
+            missedInRow: r.missed_in_row ?? 0,
+            lastAttended: r.last_attended ?? null,
+          }),
         );
       },
       async saveReferralSettings(r) {

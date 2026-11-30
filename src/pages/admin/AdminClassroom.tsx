@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Mail, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   getBackend,
   type AdminAssignmentSubmission,
   type Assignment,
   type AssignmentInput,
+  type AttendanceReportRow,
   type ClassAttendance,
   type ClassSession,
   type ProgrammeBatch,
@@ -589,11 +590,141 @@ function Assignments({ track, batches, note }: { track: Track; batches: Programm
   );
 }
 
+/* ---------------------------------------------------------------- attendance follow-up */
+
+/** A WhatsApp link for a number as students type it, e.g. 0803 123 4567 or +234 803 123 4567. */
+const whatsappLink = (raw: string, text: string) => {
+  let n = raw.replace(/\D/g, "");
+  if (n.startsWith("0") && n.length === 11) n = `234${n.slice(1)}`;
+  return n.length >= 10 ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : null;
+};
+
+function AttendanceReport({ track, batches }: { track: Track; batches: ProgrammeBatch[] }) {
+  const { data: rows, error } = useAdminData(async () => (await getBackend()).admin.attendanceReport(track.id), [track.id]);
+  const [show, setShow] = useState<"follow" | "all">("follow");
+  if (error) return <Alert tone="error">{`${error} Has the attendance migration (0029) been run?`}</Alert>;
+  if (!rows) return <PageLoading />;
+  const programme = track.programmeName ?? track.title;
+  const follow = rows.filter((r) => r.missedInRow >= 2);
+  const shown = show === "follow" ? follow : rows;
+  const below = track.minAttendance ? rows.filter((r) => r.percent !== null && r.percent < track.minAttendance!).length : 0;
+  const message = (r: AttendanceReportRow) =>
+    `Hi ${r.fullName.split(" ")[0] || "there"}, it's the CloudTech Academy team. We've missed you at the last ${r.missedInRow} ${programme} classes. Is everything okay? The recordings are in your classroom, and we're happy to help you catch up.`;
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-line bg-sand/50 p-4 text-[0.9375rem]">
+        <p>
+          Attendance is marked for you when a student presses <strong>Join</strong> (present, or late after the first 10 minutes), or when they comment enough in a class
+          discussion linked to the class.{" "}
+          <Link to={`/classroom/${track.slug}/discussions`} className="font-semibold text-brass-dark">
+            Start a class discussion →
+          </Link>
+        </p>
+        <p className="mt-1 text-muted">You can still mark or correct anyone under Live classes. A mark you set is never changed automatically.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Students", rows.length],
+          ["Missed 2+ in a row", follow.length],
+          ["Average attendance", rows.some((r) => r.percent !== null) ? `${Math.round(rows.filter((r) => r.percent !== null).reduce((n, r) => n + r.percent!, 0) / rows.filter((r) => r.percent !== null).length)}%` : "–"],
+          [track.minAttendance ? `Below ${track.minAttendance}% (certificate)` : "Certificate minimum", track.minAttendance ? below : "None set"],
+        ].map(([label, value]) => (
+          <div key={String(label)} className="rounded-xl border border-line bg-paper p-4">
+            <p className="font-serif text-[1.6rem] leading-none">{value}</p>
+            <p className="mt-1 text-[0.8125rem] text-muted">{label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["follow", `Needs a follow-up (${follow.length})`],
+            ["all", `Everyone (${rows.length})`],
+          ] as const
+        ).map(([v, l]) => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => setShow(v)}
+            className={`rounded-full border px-3 py-1 text-[0.8125rem] font-semibold ${show === v ? "border-ink bg-ink text-ivory" : "border-line-strong text-ink"}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      {shown.length ? (
+        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+          <table className="w-full text-left text-[0.9375rem]">
+            <thead className="border-b border-line bg-sand/60 text-[0.8125rem] text-muted">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Student</th>
+                <th className="px-4 py-2.5 font-medium">Attended</th>
+                <th className="px-4 py-2.5 font-medium">Missed in a row</th>
+                <th className="px-4 py-2.5 font-medium">Last attended</th>
+                <th className="px-4 py-2.5 font-medium">Follow up</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => {
+                const wa = r.whatsapp ? whatsappLink(r.whatsapp, message(r)) : null;
+                return (
+                  <tr key={r.userId} className="border-b border-line align-top last:border-0">
+                    <td className="px-4 py-3">
+                      <p className="font-medium">{r.fullName || r.email}</p>
+                      <p className="text-[0.8125rem] text-muted">
+                        {r.email}
+                        {r.batchId ? ` · ${batches.find((b) => b.id === r.batchId)?.name ?? "Batch"}` : ""}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {r.attended} of {r.held}
+                      {r.percent !== null && <span className={`ml-1.5 text-[0.8125rem] ${track.minAttendance && r.percent < track.minAttendance ? "font-semibold text-danger" : "text-muted"}`}>({Math.round(r.percent)}%)</span>}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${r.missedInRow >= 3 ? "bg-danger/10 text-danger" : r.missedInRow === 2 ? "bg-brass-pale text-brass-dark" : "bg-sand text-ink"}`}>
+                        {r.missedInRow}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-[0.875rem] text-muted">{r.lastAttended ? formatDate(r.lastAttended) : "Not yet"}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-2">
+                        {wa ? (
+                          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#1f8f4e] px-3 py-1.5 text-[0.8125rem] font-semibold text-white">
+                            <MessageCircle aria-hidden className="h-4 w-4" /> WhatsApp
+                          </a>
+                        ) : (
+                          <span className="text-[0.8125rem] text-muted">No WhatsApp number</span>
+                        )}
+                        <a
+                          href={`mailto:${r.email}?subject=${encodeURIComponent(`We've missed you in ${programme}`)}&body=${encodeURIComponent(message(r))}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 text-[0.8125rem] font-semibold"
+                        >
+                          <Mail aria-hidden className="h-4 w-4" /> Email
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">
+          {show === "follow" ? "Nobody has missed two classes in a row. 🎉" : "No students in this programme yet."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------------- page */
 
 const TABS = [
   ["students", "Students"],
   ["classes", "Live classes"],
+  ["attendance", "Attendance"],
   ["announcements", "Announcements"],
   ["assignments", "Assignments"],
 ] as const;
@@ -659,6 +790,7 @@ export default function AdminClassroom() {
         <div key={track.id}>
           {tab === "students" && <Students track={track} batches={batches} roster={roster} reload={reloadRoster} note={setMsg} />}
           {tab === "classes" && <LiveClasses track={track} batches={batches} roster={roster} note={setMsg} />}
+          {tab === "attendance" && <AttendanceReport track={track} batches={batches} />}
           {tab === "announcements" && <Announcements track={track} batches={batches} note={setMsg} />}
           {tab === "assignments" && <Assignments track={track} batches={batches} note={setMsg} />}
         </div>

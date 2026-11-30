@@ -117,6 +117,8 @@ export type CourseSalesFields = {
   firstPercent?: number;
   /** Days after the first part is confirmed that the second part falls due. */
   secondDueDays?: number;
+  /** Programmes only: the attendance at live classes, in percent, needed for the certificate. Empty means none. */
+  minAttendance?: number | null;
 };
 
 export type CourseDef = CourseSalesFields & {
