@@ -88,7 +88,14 @@ function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeAppli
       : `Payment recorded. ${a.fullName} has no account yet, so we've emailed them a link to create one with ${a.email}. Their programme opens as soon as they do.`;
   });
   const remove = () => {
-    if (!window.confirm(`Delete ${a.fullName}'s application (${a.reference})? This can't be undone.`)) return;
+    const warning = paidLocked
+      ? `Delete ${a.fullName}'s application (${a.reference})?
+
+The payments recorded on it are deleted too. Their programme access stays: remove it under Enrollments if you need to.
+
+This can't be undone.`
+      : `Delete ${a.fullName}'s application (${a.reference})? This can't be undone.`;
+    if (!window.confirm(warning)) return;
     void run(async () => {
       await (await getBackend()).admin.deleteApplication(a.id);
       return "Application deleted.";
@@ -97,7 +104,8 @@ function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeAppli
 
   return (
     <li className="rounded-2xl border border-line bg-paper">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 p-4 text-left">
+      <div className="flex items-center">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 p-4 text-left">
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{a.fullName}</span>
           <span className="block text-[0.8125rem] text-muted">
@@ -111,6 +119,17 @@ function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeAppli
         )}
         <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${STATUS[a.status].cls}`}>{STATUS[a.status].label}</span>
       </button>
+      <button
+        type="button"
+        onClick={remove}
+        disabled={busy}
+        aria-label={`Delete ${a.fullName}'s application`}
+        title="Delete application"
+        className="mr-3 shrink-0 rounded-lg p-2 text-danger hover:bg-danger/10 disabled:opacity-50"
+      >
+        <Trash2 aria-hidden className="h-4 w-4" />
+      </button>
+      </div>
       {open && (
         <div className="border-t border-line p-4">
           <div className="flex flex-wrap gap-2">
@@ -220,11 +239,9 @@ function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeAppli
             </div>
           )}
 
-          {!paidLocked && (
-            <button type="button" onClick={remove} className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-danger">
-              <Trash2 aria-hidden className="h-3.5 w-3.5" /> Delete application
-            </button>
-          )}
+          <button type="button" onClick={remove} disabled={busy} className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-danger disabled:opacity-50">
+            <Trash2 aria-hidden className="h-3.5 w-3.5" /> Delete application
+          </button>
         </div>
       )}
     </li>
