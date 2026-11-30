@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardList,
+  Gift,
   CreditCard,
   FolderCheck,
   FolderKanban,
@@ -57,6 +58,7 @@ const GROUPS = [
     links: [
       { to: "/admin/students", label: "Students", icon: Users },
       { to: "/admin/applications", label: "Applications", icon: ClipboardList },
+      { to: "/admin/referrals", label: "Referrals", icon: Gift },
       { to: "/admin/enrollments", label: "Enrollments", icon: UserPlus },
     ],
   },

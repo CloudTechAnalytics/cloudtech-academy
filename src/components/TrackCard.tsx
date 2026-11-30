@@ -57,6 +57,11 @@ export function TrackCard({ track, courses }: { track: Track; courses: Course[] 
         {paid && track.durationLabel && <li className="rounded-full bg-sand px-2.5 py-1">{track.durationLabel}</li>}
         {paid && track.deliveryType && track.deliveryType !== "self_paced" && <li className="rounded-full bg-sand px-2.5 py-1">{DELIVERY_LABEL[track.deliveryType].split(":")[0]}</li>}
       </ul>
+      {paid && open && price?.discounted && track.discountEnd && new Date(track.discountEnd).getTime() > Date.now() && (
+        <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-brass-pale px-2.5 py-1 text-[0.75rem] font-semibold text-brass-dark">
+          {price.label ?? "Discount"} ends {new Date(track.discountEnd).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+        </p>
+      )}
       {paid ? (
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <p className="font-serif text-[1.35rem] leading-none text-ink">

@@ -39,6 +39,8 @@ import {
   type EventRegistration,
   type ApplicationReceipt,
   type ApplicationStatus,
+  type AdminReferral,
+  type MyReferrals,
   type ProgrammeApplication,
   type ProgrammeBatch,
   type Announcement,
@@ -449,6 +451,9 @@ const toSales = (r: Row): CourseSalesFields => ({
   currency: r.currency ?? "NGN",
   discountPrice: r.discount_price === null || r.discount_price === undefined ? null : Number(r.discount_price),
   discountActive: r.discount_active ?? false,
+  discountLabel: r.discount_label ?? undefined,
+  discountStart: r.discount_start ?? null,
+  discountEnd: r.discount_end ?? null,
   paymentStatus: r.payment_status ?? "active",
   deliveryType: r.delivery_type ?? "self_paced",
   enrollmentStatus: r.enrollment_status ?? "open",
@@ -1087,6 +1092,22 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       ) as ApplicationReceipt;
     },
 
+    async getReferralSettings() {
+      // Tolerates a database without the referral tables yet: the programme simply stays off.
+      const { data, error } = await sb.from("referral_settings").select("*").eq("id", 1).maybeSingle();
+      if (error || !data) return { enabled: false, reward: "", terms: null };
+      return { enabled: !!data.enabled, reward: data.reward ?? "", terms: data.terms ?? null };
+    },
+    async getMyReferrals() {
+      return check(await sb.rpc("get_my_referrals")) as MyReferrals;
+    },
+    async claimReferral(code) {
+      await sb.rpc("claim_referral", { p_code: code });
+    },
+    async attachApplicationReferral(reference, email, code) {
+      await sb.rpc("attach_application_referral", { p_reference: reference, p_email: email, p_code: code });
+    },
+
     async getClassroom(trackId) {
       const { data } = await sb.auth.getSession();
       const uid = data.session?.user.id;
@@ -1606,6 +1627,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
               currency: c.currency ?? "NGN",
               discount_price: c.discountPrice ?? null,
               discount_active: c.discountActive ?? false,
+              discount_label: c.discountLabel?.trim() || null,
+              discount_start: c.discountStart || null,
+              discount_end: c.discountEnd || null,
               payment_status: c.paymentStatus ?? "active",
               delivery_type: c.deliveryType ?? "self_paced",
               enrollment_status: c.enrollmentStatus ?? "open",
@@ -1629,6 +1653,31 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
             })
             .eq("id", trackId),
         );
+      },
+      async saveReferralSettings(r) {
+        check(await sb.from("referral_settings").update({ enabled: r.enabled, reward: r.reward.trim(), terms: r.terms?.trim() || null, updated_at: new Date().toISOString() }).eq("id", 1));
+      },
+      async listReferrals() {
+        return (check(await sb.rpc("admin_list_referrals")) as Row[]).map(
+          (r): AdminReferral => ({
+            id: r.id,
+            referrerId: r.referrer_id,
+            referrerName: r.referrer_name ?? "",
+            referrerEmail: r.referrer_email ?? "",
+            code: r.code ?? null,
+            fullName: r.full_name ?? null,
+            email: r.email,
+            source: r.source,
+            status: r.status,
+            programme: r.programme ?? null,
+            rewardPaid: !!r.reward_paid,
+            rewardNote: r.reward_note ?? null,
+            createdAt: r.created_at,
+          }),
+        );
+      },
+      async setReferralReward(id, paid, note) {
+        check(await sb.rpc("admin_set_referral_reward", { p_id: id, p_paid: paid, p_note: note }));
       },
       async saveTrackingSettings(s) {
         const clean = (v: string | null) => v?.trim() || null;

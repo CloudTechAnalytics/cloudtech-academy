@@ -28,6 +28,7 @@ export const ROUTES = [
   "/certificates",
   "/verify",
   "/about",
+  "/live",
 ];
 
 /** Routes kept out of the sitemap because they are marked noindex. */

@@ -10,6 +10,10 @@ import { whatsappLink } from "@/lib/site";
 import { capstoneOf, type Track } from "@/content/tracks";
 import { Button, ButtonLink, buttonClass } from "@/components/Button";
 import { Alert, TextArea, TextField } from "@/components/Form";
+import { ProgrammeUrgency, applyByEnd } from "@/components/ProgrammeUrgency";
+import { leftLabel } from "@/components/Countdown";
+import { creditApplication } from "@/lib/referral";
+import { track as trackEvent } from "@/lib/tracking";
 import NotFound from "./NotFound";
 
 /**
@@ -61,7 +65,12 @@ function BatchCard({ b, selected, onSelect, single }: { b: ProgrammeBatch; selec
         {(left !== null || b.applyBy) && (
           <span className="flex items-center gap-2">
             <Users aria-hidden className="h-4 w-4 shrink-0 text-brass-dark" />
-            {[left !== null ? (full ? "Full" : `${left} ${left === 1 ? "seat" : "seats"} left`) : null, b.applyBy ? `apply by ${date(b.applyBy)}` : null].filter(Boolean).join(" · ")}
+            {[
+              left !== null ? (full ? "Full" : `${left} ${left === 1 ? "seat" : "seats"} left`) : null,
+              b.applyBy ? `apply by ${date(b.applyBy)}${leftLabel(applyByEnd(b.applyBy)) ? ` (${leftLabel(applyByEnd(b.applyBy))!.toLowerCase()})` : ""}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         )}
       </span>
@@ -269,6 +278,8 @@ function ApplyForm({ track }: { track: Track }) {
         message,
       });
       setReceipt(r);
+      trackEvent("enrol", { value: r.amount, currency: r.currency, item: r.programme });
+      void creditApplication(r.reference, r.email);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't send your application. Please try again.");
     } finally {
@@ -328,6 +339,11 @@ function ApplyForm({ track }: { track: Track }) {
                   Or two parts: <strong className="text-cream">{formatPrice(first, price.currency)}</strong> to start, then {formatPrice(price.amount - first, price.currency)} within{" "}
                   {track.secondDueDays ?? 30} days.
                 </p>
+              )}
+              {open && (
+                <div className="mt-4">
+                  <ProgrammeUrgency track={track} tone="dark" batches={batches} />
+                </div>
               )}
               <p className="mt-4 flex items-center gap-2 border-t border-cream/15 pt-4 text-[0.875rem] text-cream/70">
                 <CheckCircle2 aria-hidden className="h-4 w-4 text-brass-light" /> Takes about 3 minutes. No account needed.

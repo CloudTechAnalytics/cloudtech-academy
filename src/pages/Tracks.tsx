@@ -9,6 +9,7 @@ import { getBackend, type Certificate, type Credential, type Enrollment } from "
 import { courseMinutes } from "@/lib/certificates";
 import { durationLabel } from "@/lib/format";
 import { DELIVERY_LABEL, ENROLMENT_MESSAGE, coursePrice, enrolmentState, formatPrice, isPaid, programmeCourseIds } from "@/lib/commerce";
+import { ProgrammeUrgency } from "@/components/ProgrammeUrgency";
 import { capstoneOf, LEVELS, programmeCertificateAvailable, requiredCourses, type Track, type TrackItem } from "@/content/tracks";
 import { PRACTICE_PROJECTS } from "@/content/projects";
 import type { Course } from "@/content/types";
@@ -390,8 +391,19 @@ export function TrackDetail() {
           <p className="flex flex-wrap items-baseline gap-3">
             <span className="font-serif text-[2.4rem] leading-none">{formatPrice(price.amount, price.currency)}</span>
             {price.discounted && <s className="text-[1.1rem] text-subtle">{formatPrice(price.listAmount, price.currency)}</s>}
+            {price.label && <span className="rounded-full bg-brass px-2.5 py-0.5 text-[0.75rem] font-semibold text-on-brass">{price.label}</span>}
           </p>
-          <p className="mt-1 text-[0.8125rem] text-muted">One-off payment. Every professional course in the programme unlocks the moment your payment is confirmed.</p>
+          <p className="mt-1 text-[0.8125rem] text-muted">
+            {track.allowInstalments
+              ? `Pay in full, or ${formatPrice(Math.round(price.amount * (track.firstPercent ?? 50)) / 100, price.currency)} to start and the rest within ${track.secondDueDays ?? 30} days.`
+              : "One payment."}{" "}
+            Every professional course in the programme unlocks once your payment is confirmed.
+          </p>
+          {state === "open" && (
+            <div className="mt-4">
+              <ProgrammeUrgency track={track} />
+            </div>
+          )}
         </>
       ) : (
         <p className="font-serif text-[1.4rem]">Enrolment opens soon</p>

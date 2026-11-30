@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
-import { AlertTriangle, Award, BookOpen, CheckCircle2, ExternalLink, GraduationCap, ShieldCheck, Trophy } from "lucide-react";
+import { AlertTriangle, Award, BookOpen, CheckCircle2, ExternalLink, Gift, GraduationCap, ShieldCheck, Trophy } from "lucide-react";
 import { useSeo } from "@/lib/seo";
 import { useAuth, PageLoading, RequireAuth } from "@/lib/auth";
 import { useCourses } from "@/lib/data";
@@ -18,6 +18,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { BadgeArtwork } from "@/components/BadgeArtwork";
 import { ShareMenu } from "@/components/ShareMenu";
 import { DashboardConnect, StartingSoonBanner } from "@/components/CommunityWidgets";
+import { useReferralProgramme } from "@/lib/referral";
 import { useEvents, useMyRegistrations } from "@/lib/event-data";
 import { publishedLessons } from "@/lib/certificates";
 import { enrolmentState, isPaid, programmeCourseIds } from "@/lib/commerce";
@@ -141,6 +142,7 @@ function DashboardInner() {
       <StartingSoonBanner events={events ?? []} registrations={registrations} />
       <DashboardConnect events={events ?? []} registrations={registrations} />
       <PaymentReminders />
+      <ReferralCard />
 
       <section className="mt-12" aria-labelledby="my-learning">
         <h2 id="my-learning" className="font-serif text-[1.7rem]">
@@ -463,5 +465,25 @@ export default function Dashboard() {
     <RequireAuth>
       <DashboardInner />
     </RequireAuth>
+  );
+}
+
+/** Shown while the referral programme is on: what a learner earns for bringing a friend, and where to get their link. */
+function ReferralCard() {
+  const programme = useReferralProgramme();
+  if (!programme) return null;
+  return (
+    <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-brass/50 bg-brass-pale/30 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <p className="flex items-start gap-3">
+        <Gift aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brass-dark" />
+        <span>
+          <strong className="block">Refer a friend</strong>
+          <span className="text-[0.9375rem] text-ink/80">{programme.reward}</span>
+        </span>
+      </p>
+      <Link to="/refer" className="shrink-0 font-semibold text-brass-dark hover:text-ink">
+        Get your link →
+      </Link>
+    </section>
   );
 }

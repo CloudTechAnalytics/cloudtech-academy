@@ -4,6 +4,7 @@ import { Layout } from "@/components/Layout";
 import { AuthProvider, PageLoading } from "@/lib/auth";
 import { CommunityProvider } from "@/lib/community";
 import Home from "@/pages/Home";
+import { ReferralCapture } from "@/lib/referral";
 
 const Courses = lazy(() => import("@/pages/Courses"));
 const CourseDetail = lazy(() => import("@/pages/CourseDetail"));
@@ -14,6 +15,9 @@ const CourseComplete = lazy(() => import("@/pages/CourseComplete"));
 const CourseDownload = lazy(() => import("@/pages/CourseDownload"));
 const ProgrammePurchase = lazy(() => import("@/pages/ProgrammePurchase"));
 const Apply = lazy(() => import("@/pages/Apply"));
+const Live = lazy(() => import("@/pages/Live"));
+const Refer = lazy(() => import("@/pages/Refer"));
+const AdminReferrals = lazy(() => import("@/pages/admin/AdminReferrals"));
 const LmsLayout = lazy(() => import("@/pages/Classroom"));
 const ClassroomIndex = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.ClassroomIndex })));
 const LmsHome = lazy(() => import("@/pages/Classroom").then((m) => ({ default: m.LmsHome })));
@@ -92,7 +96,20 @@ export function AppRoutes() {
   return (
     <AuthProvider>
       <CommunityProvider>
+      <ReferralCapture />
       <Routes>
+        {/* The free live class landing page has no site navigation: ads send people here to sign up. */}
+        {["live", "live/:slug"].map((path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Live />
+              </Suspense>
+            }
+          />
+        ))}
         {/* The admin area is an app of its own too. */}
         <Route
           path="admin"
@@ -107,6 +124,7 @@ export function AppRoutes() {
           <Route path="emails" element={<AdminEmails />} />
           <Route path="enrollments" element={<AdminEnrollments />} />
           <Route path="applications" element={<AdminApplications />} />
+          <Route path="referrals" element={<AdminReferrals />} />
           <Route path="classroom" element={<AdminClassroom />} />
           <Route path="payments" element={<AdminPayments />} />
           <Route path="analytics" element={<AdminAnalytics />} />
@@ -212,6 +230,7 @@ export function AppRoutes() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="dashboard/certificates/:certificateId" element={<CertificateView />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="refer" element={<Refer />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

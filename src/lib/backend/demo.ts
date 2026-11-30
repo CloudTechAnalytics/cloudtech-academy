@@ -20,6 +20,8 @@ import { SUMMARY_MAX, SUMMARY_MIN, gradeCheck, gradingKey, isWorkUrl } from "../
 import {
   BackendError,
   type AttemptResult,
+  type ReferralSettings,
+  type ReferralStatus,
   type Backend,
   type AcademyEvent,
   type AttendanceStatus,
@@ -112,6 +114,9 @@ type Store = {
   assessments: AssessmentDef[] | null;
   activity: Record<string, string>; // userId -> last active
   practice: PracticeSubmission[];
+  referralSettings?: ReferralSettings;
+  referralCodes?: Record<string, string>; // userId -> code
+  referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application"; rewardPaid: boolean; rewardNote: string | null; createdAt: string }[];
 };
 
 // v2: credentials, orders and paid certificates replaced the v1 certificates.
@@ -478,6 +483,26 @@ function writeLessonVideos(v: Record<string, DemoLessonVideo>) {
   }
 }
 const toDemoLessonAdmin = (v: DemoLessonVideo) => ({ ...toDemoAdminVideo(v), lessonId: v.lessonId });
+
+/** The learner's referral code, made the first time it's needed. The caller saves the store. */
+function referralCode(s: Store, u: User) {
+  s.referralCodes ??= {};
+  if (!s.referralCodes[u.id]) {
+    const stem = (u.fullName.split(" ")[0] ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) || "CT";
+    let code: string;
+    do code = stem + crypto.randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase().replace(/0/g, "X").replace(/1/g, "Y");
+    while (Object.values(s.referralCodes).includes(code));
+    s.referralCodes[u.id] = code;
+  }
+  return s.referralCodes[u.id];
+}
+
+function referralStatus(s: Store, r: NonNullable<Store["referrals"]>[number]): ReferralStatus {
+  const apps = s.applications.filter((a) => a.email === r.email);
+  const userId = r.userId ?? s.users.find((x) => x.email.toLowerCase() === r.email)?.id;
+  if (apps.some((a) => a.status === "paid" || a.status === "enrolled") || s.programmes.some((p) => p.userId === userId && p.source === "purchase")) return "enrolled";
+  return apps.length ? "applied" : "signed_up";
+}
 
 export function createDemoBackend(): Backend {
   const listeners = new Set<(u: User | null) => void>();
@@ -1483,6 +1508,41 @@ export function createDemoBackend(): Backend {
         .sort((a, b) => (a.startsOn ?? "9999").localeCompare(b.startsOn ?? "9999"))
         .map((b) => ({ ...b, seatsTaken: seatsTaken(s, b.id) }));
     },
+    async getReferralSettings() {
+      return load().referralSettings ?? { enabled: false, reward: "", terms: null };
+    },
+    async getMyReferrals() {
+      const u = requireUser();
+      const s = load();
+      const code = referralCode(s, u);
+      save(s);
+      return {
+        code,
+        people: (s.referrals ?? [])
+          .filter((r) => r.referrerId === u.id)
+          .map((r) => ({ firstName: r.fullName?.split(" ")[0] || "A friend", status: referralStatus(s, r), rewardPaid: r.rewardPaid, joinedAt: r.createdAt })),
+      };
+    },
+    async claimReferral(code) {
+      const u = current();
+      if (!u) return;
+      const s = load();
+      const referrer = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+      const stored = s.users.find((x) => x.id === u.id);
+      if (!referrer || referrer === u.id || !stored || Date.now() - new Date(stored.joinedAt).getTime() > 3 * 86_400_000) return;
+      if ((s.referrals ?? []).some((r) => r.email === u.email.toLowerCase())) return;
+      s.referrals = [...(s.referrals ?? []), { id: uid(), referrerId: referrer, userId: u.id, email: u.email.toLowerCase(), fullName: u.fullName, source: "signup", rewardPaid: false, rewardNote: null, createdAt: now() }];
+      save(s);
+    },
+    async attachApplicationReferral(reference, email, code) {
+      const s = load();
+      const app = s.applications.find((a) => a.reference === reference && a.email === email.trim().toLowerCase());
+      const referrer = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+      if (!app || !referrer || s.users.find((x) => x.id === referrer)?.email.toLowerCase() === app.email) return;
+      if ((s.referrals ?? []).some((r) => r.email === app.email)) return;
+      s.referrals = [...(s.referrals ?? []), { id: uid(), referrerId: referrer, userId: app.userId, email: app.email, fullName: app.fullName, source: "application", rewardPaid: false, rewardNote: null, createdAt: now() }];
+      save(s);
+    },
     async submitProgrammeApplication(input) {
       const s = load();
       const track = programmeOf(s, input.trackId);
@@ -2100,6 +2160,48 @@ export function createDemoBackend(): Backend {
         const s = load();
         if (!TRACKS.some((t) => t.id === trackId)) throw new BackendError("Programme not found.");
         s.programmeSales = { ...(s.programmeSales ?? {}), [trackId]: sales };
+        save(s);
+      },
+      async saveReferralSettings(r) {
+        requireAdmin();
+        if (r.enabled && !r.reward.trim()) throw new BackendError("Say what the reward is before switching the programme on.");
+        const s = load();
+        s.referralSettings = { enabled: r.enabled, reward: r.reward.trim(), terms: r.terms?.trim() || null };
+        save(s);
+      },
+      async listReferrals() {
+        requireAdmin();
+        const s = load();
+        return (s.referrals ?? [])
+          .map((r) => {
+            const by = s.users.find((x) => x.id === r.referrerId);
+            const app = s.applications.find((a) => a.email === r.email);
+            const track = app ? TRACKS.find((t) => t.id === app.trackId) : undefined;
+            return {
+              id: r.id,
+              referrerId: r.referrerId,
+              referrerName: by?.fullName ?? "",
+              referrerEmail: by?.email ?? "",
+              code: s.referralCodes?.[r.referrerId] ?? null,
+              fullName: r.fullName,
+              email: r.email,
+              source: r.source,
+              status: referralStatus(s, r),
+              programme: track ? (track.programmeName ?? track.title) : null,
+              rewardPaid: r.rewardPaid,
+              rewardNote: r.rewardNote,
+              createdAt: r.createdAt,
+            };
+          })
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      },
+      async setReferralReward(id, paid, note) {
+        requireAdmin();
+        const s = load();
+        const r = (s.referrals ?? []).find((x) => x.id === id);
+        if (!r) throw new BackendError("Referral not found.");
+        r.rewardPaid = paid;
+        r.rewardNote = note.trim() || null;
         save(s);
       },
       async saveTrackingSettings(t) {

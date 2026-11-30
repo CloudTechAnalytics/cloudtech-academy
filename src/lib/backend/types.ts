@@ -729,6 +729,41 @@ export type ApplicationReceipt = {
 
 export type ApplicationStatus = "new" | "contacted" | "paid" | "enrolled" | "declined";
 
+/* ---------- referrals ---------- */
+
+/** The referral programme as an admin set it up. While it's off, learners don't see it. */
+export type ReferralSettings = {
+  enabled: boolean;
+  /** What the referrer gets, in words, e.g. "NGN 10,000 for every friend who enrolls in a Professional Programme". */
+  reward: string;
+  terms: string | null;
+};
+
+/** How far a referred person has got. */
+export type ReferralStatus = "signed_up" | "applied" | "enrolled";
+
+/** Someone a learner referred, as the learner sees them: first name only. */
+export type MyReferral = { firstName: string; status: ReferralStatus; rewardPaid: boolean; joinedAt: string };
+
+export type MyReferrals = { code: string; people: MyReferral[] };
+
+export type AdminReferral = {
+  id: string;
+  referrerId: string;
+  referrerName: string;
+  referrerEmail: string;
+  code: string | null;
+  fullName: string | null;
+  email: string;
+  source: "signup" | "application";
+  status: ReferralStatus;
+  /** The programme they applied for or enrolled in, when there is one. */
+  programme: string | null;
+  rewardPaid: boolean;
+  rewardNote: string | null;
+  createdAt: string;
+};
+
 export type ProgrammeApplication = {
   id: string;
   reference: string;
@@ -921,6 +956,15 @@ export interface Backend {
   /** Anyone can apply, signed in or not. Applying again for the same programme updates the open application. */
   submitProgrammeApplication(input: ApplicationInput): Promise<ApplicationReceipt>;
 
+  /* ---------- referrals ---------- */
+  getReferralSettings(): Promise<ReferralSettings>;
+  /** The signed-in learner's code (created on first use) and the people they've referred. */
+  getMyReferrals(): Promise<MyReferrals>;
+  /** Credits the person whose code this is, straight after the learner creates their account. Never throws. */
+  claimReferral(code: string): Promise<void>;
+  /** Credits the person whose code this is for an application just made. Never throws. */
+  attachApplicationReferral(reference: string, email: string, code: string): Promise<void>;
+
   /* ---------- the programme classroom ---------- */
   /** Live classes, announcements, assignments (with the student's submission) and their attendance, for a programme they hold. */
   getClassroom(trackId: string): Promise<ClassroomData>;
@@ -1009,6 +1053,10 @@ export interface Backend {
     listCourseStats(): Promise<CourseStats[]>;
     saveProgramme(trackId: string, sales: CourseSalesFields): Promise<void>;
     saveTrackingSettings(s: TrackingSettings): Promise<void>;
+    saveReferralSettings(s: ReferralSettings): Promise<void>;
+    /** Everyone referred, newest first, with who referred them and how far they've got. */
+    listReferrals(): Promise<AdminReferral[]>;
+    setReferralReward(id: string, paid: boolean, note: string): Promise<void>;
     listEmailTemplates(): Promise<EmailTemplate[]>;
     saveEmailTemplate(t: EmailTemplate): Promise<void>;
     listEmailLog(): Promise<EmailLogEntry[]>;

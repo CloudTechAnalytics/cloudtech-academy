@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { ChevronDown, LayoutDashboard, LogOut, Settings, Shield, UserRound } from "lucide-react";
+import { ChevronDown, Gift, LayoutDashboard, LogOut, Settings, Shield, UserRound } from "lucide-react";
 import { AcademyLogo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink } from "./Button";
@@ -9,12 +9,14 @@ import { useCommunity } from "@/lib/community";
 import { useAuth } from "@/lib/auth";
 import { getBackend } from "@/lib/backend";
 import { useLearnerHome } from "@/lib/data";
+import { useReferralProgramme } from "@/lib/referral";
 
 function AccountMenu({ name, admin, home }: { name: string; admin: boolean; home: { to: string; label: string } }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const referrals = useReferralProgramme();
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -61,6 +63,11 @@ function AccountMenu({ name, admin, home }: { name: string; admin: boolean; home
           <Link role="menuitem" to="/profile" className={item}>
             <Settings aria-hidden className="h-4 w-4" /> Profile
           </Link>
+          {referrals && (
+            <Link role="menuitem" to="/refer" className={item}>
+              <Gift aria-hidden className="h-4 w-4" /> Refer a friend
+            </Link>
+          )}
           {admin && (
             <Link role="menuitem" to="/admin" className={item}>
               <Shield aria-hidden className="h-4 w-4" /> Admin

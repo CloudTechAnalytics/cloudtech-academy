@@ -166,6 +166,19 @@ export function AdminProgrammeEditor() {
               <Check label="Discount is available now" checked={!!c.discountActive} onChange={(v) => set("discountActive", v)} />
               <Check label="Payments are paused" checked={c.paymentStatus === "paused"} onChange={(v) => set("paymentStatus", v ? "paused" : "active")} />
             </div>
+            {c.discountActive && (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <TextField label="Promotion name" value={c.discountLabel ?? ""} onChange={(e) => set("discountLabel", e.target.value || undefined)} hint="For example Early Bird. Shown beside the price." />
+                <TextField label="Promotion starts (optional)" type="datetime-local" value={localInput(c.discountStart)} onChange={(e) => set("discountStart", e.target.value ? new Date(e.target.value).toISOString() : null)} />
+                <TextField
+                  label="Promotion ends (optional)"
+                  type="datetime-local"
+                  value={localInput(c.discountEnd)}
+                  onChange={(e) => set("discountEnd", e.target.value ? new Date(e.target.value).toISOString() : null)}
+                  hint="Shows a deadline, with a countdown in the last week. The normal price applies after it."
+                />
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="text-[0.875rem] font-medium" htmlFor="pg-enrol">

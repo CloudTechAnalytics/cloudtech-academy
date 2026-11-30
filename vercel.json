@@ -117,6 +117,14 @@
     {
       "source": "/learners/:path*",
       "destination": "/app"
+    },
+    {
+      "source": "/live/:path*",
+      "destination": "/app"
+    },
+    {
+      "source": "/refer",
+      "destination": "/app"
     }
   ],
   "redirects": [

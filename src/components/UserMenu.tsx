@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { ArrowLeft, ChevronDown, LogOut, Settings, Shield, School } from "lucide-react";
+import { ArrowLeft, ChevronDown, Gift, LogOut, Settings, Shield, School } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { getBackend } from "@/lib/backend";
+import { useReferralProgramme } from "@/lib/referral";
 
 /** The account menu in the LMS and admin top bars: profile settings, back to the website, and sign out. */
 export function UserMenu({ classroom }: { classroom?: string | null }) {
   const auth = useAuth();
   const inAdmin = useLocation().pathname.startsWith("/admin");
   const [open, setOpen] = useState(false);
+  const referrals = useReferralProgramme();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,6 +60,11 @@ export function UserMenu({ classroom }: { classroom?: string | null }) {
             {classroom && (
               <Link role="menuitem" to={classroom} className={item} onClick={() => setOpen(false)}>
                 <School aria-hidden className="h-4 w-4 text-muted" /> My classroom
+              </Link>
+            )}
+            {referrals && !inAdmin && (
+              <Link role="menuitem" to="/refer" className={item} onClick={() => setOpen(false)}>
+                <Gift aria-hidden className="h-4 w-4 text-muted" /> Refer a friend
               </Link>
             )}
             {user?.role === "admin" && !inAdmin && (

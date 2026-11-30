@@ -99,9 +99,10 @@ export function pageView(path: string) {
 }
 
 /** What happened, in the words both Google and Meta understand. */
-export type TrackEvent = "sign_up" | "enrol" | "begin_checkout";
-const META: Record<TrackEvent, string> = { sign_up: "CompleteRegistration", enrol: "Lead", begin_checkout: "InitiateCheckout" };
-const GOOGLE: Record<TrackEvent, string> = { sign_up: "sign_up", enrol: "generate_lead", begin_checkout: "begin_checkout" };
+/** "class_signup" is a seat saved for a free live class: the lead the ads are optimised for. */
+export type TrackEvent = "sign_up" | "enrol" | "begin_checkout" | "class_signup";
+const META: Record<TrackEvent, string> = { sign_up: "CompleteRegistration", enrol: "Lead", begin_checkout: "InitiateCheckout", class_signup: "Lead" };
+const GOOGLE: Record<TrackEvent, string> = { sign_up: "sign_up", enrol: "generate_lead", begin_checkout: "begin_checkout", class_signup: "generate_lead" };
 
 export function track(event: TrackEvent, params: { value?: number; currency?: string; item?: string } = {}) {
   const w = win();
