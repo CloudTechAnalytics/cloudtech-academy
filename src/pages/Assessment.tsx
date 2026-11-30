@@ -12,6 +12,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { Alert } from "@/components/Form";
 import { BadgeArtwork } from "@/components/BadgeArtwork";
 import { ShareMenu } from "@/components/ShareMenu";
+import { RateThis } from "@/components/RateThis";
 import { optionOrder } from "@/lib/shuffle";
 import NotFound from "./NotFound";
 
@@ -164,6 +165,7 @@ function AssessmentInner() {
                 View credential
               </ButtonLink>
             </div>
+            <RateThis courseId={course.id} moduleId={mod.id} what="this module" className="mt-8" />
           </div>
         </div>
       </div>

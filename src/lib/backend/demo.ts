@@ -24,6 +24,7 @@ import {
   type ReferralStatus,
   type AttendanceReportRow,
   type ClassAttendance as ClassMark,
+  type FeedbackResponse,
   type ForumAuthor,
   type ForumCategoryInput,
   type ForumComment,
@@ -126,6 +127,8 @@ type Store = {
   referralCodes?: Record<string, string>; // userId -> code
   referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application"; rewardPaid: boolean; rewardNote: string | null; createdAt: string }[];
   forum?: DemoForum;
+  feedback?: FeedbackResponse[];
+  ratings?: { id: string; userId: string; courseId: string; moduleId: string | null; rating: number; comment: string | null; createdAt: string }[];
 };
 
 type DemoPost = {
@@ -1932,6 +1935,43 @@ export function createDemoBackend(): Backend {
       const all = Object.values(s.enrollments).flatMap((list) => list.filter((e) => e.courseId === courseId));
       return { learning: all.filter((e) => !e.completedAt && Date.parse(e.lastActiveAt) > since).length, completed: all.filter((e) => !!e.completedAt).length };
     },
+    async submitFeedback(i) {
+      const s = load();
+      const u = current();
+      if (!i.hoped.trim() && !i.blockers.length && !i.bringBack.length && !i.comment.trim()) throw new BackendError("Answer at least one question.");
+      const email = i.email?.trim().toLowerCase() || null;
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BackendError("Check your email address.");
+      (s.feedback ??= []).push({
+        id: uid(),
+        userId: u?.id ?? null,
+        name: u?.fullName || i.name?.trim() || null,
+        email: u?.email ?? email,
+        hoped: i.hoped.trim() || null,
+        blockers: i.blockers,
+        bringBack: i.bringBack,
+        comment: i.comment.trim() || null,
+        source: i.source ?? null,
+        createdAt: now(),
+      });
+      save(s);
+    },
+    async rateCourse(courseId, moduleId, rating, comment) {
+      const u = requireUser();
+      const s = load();
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new BackendError("Choose from 1 to 5 stars.");
+      if (!(s.enrollments[u.id] ?? []).some((e) => e.courseId === courseId)) throw new BackendError("Enrol in the course to rate it.");
+      const list = (s.ratings ??= []);
+      const found = list.find((r) => r.userId === u.id && r.courseId === courseId && r.moduleId === moduleId);
+      if (found) Object.assign(found, { rating, comment: comment.trim() || null, createdAt: now() });
+      else list.push({ id: uid(), userId: u.id, courseId, moduleId, rating, comment: comment.trim() || null, createdAt: now() });
+      save(s);
+    },
+    async myCourseRating(courseId, moduleId) {
+      const u = current();
+      if (!u) return null;
+      const r = (load().ratings ?? []).find((x) => x.userId === u.id && x.courseId === courseId && x.moduleId === moduleId);
+      return r ? { rating: r.rating, comment: r.comment ?? "" } : null;
+    },
     async setForumEmailReplies(on) {
       const u = requireUser();
       const s = load();
@@ -2659,6 +2699,35 @@ export function createDemoBackend(): Backend {
           }
         }
         for (const r of f.reports) if (r.type === type && r.targetId === id && r.status === "open") r.status = remove ? "removed" : "dismissed";
+        save(s);
+      },
+      async feedbackReport() {
+        requireAdmin();
+        const s = load();
+        const ratings = s.ratings ?? [];
+        const titleOf = (id: string) => courses(s).find((c) => c.id === id)?.title ?? id;
+        const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null);
+        return {
+          responses: [...(s.feedback ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+          courses: [...new Set(ratings.map((r) => r.courseId))]
+            .map((id) => {
+              const whole = ratings.filter((r) => r.courseId === id && !r.moduleId).map((r) => r.rating);
+              const mods = ratings.filter((r) => r.courseId === id && r.moduleId).map((r) => r.rating);
+              return { courseId: id, title: titleOf(id), ratings: whole.length, average: avg(whole), moduleRatings: mods.length, moduleAverage: avg(mods) };
+            })
+            .sort((a, b) => a.title.localeCompare(b.title)),
+          ratings: [...ratings]
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+            .map((r) => {
+              const u = s.users.find((x) => x.id === r.userId);
+              return { id: r.id, courseId: r.courseId, courseTitle: titleOf(r.courseId), moduleId: r.moduleId, rating: r.rating, comment: r.comment, name: u?.fullName || "Learner", email: u?.email ?? null, createdAt: r.createdAt };
+            }),
+        };
+      },
+      async deleteFeedback(id) {
+        requireAdmin();
+        const s = load();
+        s.feedback = (s.feedback ?? []).filter((f) => f.id !== id);
         save(s);
       },
       async forumStats() {

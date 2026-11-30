@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Compass,
+  HeartHandshake,
   ExternalLink,
   FolderKanban,
   Gift,
@@ -98,6 +99,7 @@ const ELSEWHERE: NavItem[] = [
   { to: "/courses", label: "Explore courses", icon: Compass },
   { to: "/events", label: "Live classes & events", icon: CalendarDays },
   { to: "/community", label: "Community forum", icon: Users },
+  { to: "/feedback", label: "Share feedback", icon: HeartHandshake },
 ];
 
 function SideNav({ programmes, onNavigate }: { programmes: Track[]; onNavigate?: () => void }) {

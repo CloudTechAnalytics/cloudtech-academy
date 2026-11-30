@@ -11,6 +11,7 @@ import { RecommendedNext } from "@/components/RecommendedNext";
 import { Alert } from "@/components/Form";
 import { BadgeArtwork } from "@/components/BadgeArtwork";
 import { ShareMenu } from "@/components/ShareMenu";
+import { RateThis } from "@/components/RateThis";
 import NotFound from "./NotFound";
 
 /** Issues the free course completion credential and celebrates it. */
@@ -116,6 +117,7 @@ function Inner() {
           {!learner.certificate && (
             <p className="mt-3 text-[0.8125rem] text-muted">The official PDF certificate is optional. Your badge and credential are already yours.</p>
           )}
+          <RateThis courseId={course.id} moduleId={null} what="this course" className="mt-8" />
           <RecommendedNext course={course} className="mt-8" />
         </div>
       </div>

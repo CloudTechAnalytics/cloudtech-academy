@@ -18,6 +18,7 @@ const Apply = lazy(() => import("@/pages/Apply"));
 const Live = lazy(() => import("@/pages/Live"));
 const Refer = lazy(() => import("@/pages/Refer"));
 const AdminReferrals = lazy(() => import("@/pages/admin/AdminReferrals"));
+const AdminFeedback = lazy(() => import("@/pages/admin/AdminFeedback"));
 const LmsLayout = lazy(() => import("@/pages/Classroom"));
 const MyClassroom = lazy(() => import("@/pages/MyClassroom"));
 const MyHome = lazy(() => import("@/pages/MyClassroom").then((m) => ({ default: m.MyHome })));
@@ -61,6 +62,7 @@ const Welcome = lazy(() => import("@/pages/Welcome"));
 const Verify = lazy(() => import("@/pages/Verify"));
 const VerifySearch = lazy(() => import("@/pages/Verify").then((m) => ({ default: m.VerifySearch })));
 const About = lazy(() => import("@/pages/About"));
+const Feedback = lazy(() => import("@/pages/Feedback"));
 const SignIn = lazy(() => import("@/pages/auth/SignIn"));
 const SignUp = lazy(() => import("@/pages/auth/SignUp"));
 const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
@@ -134,6 +136,7 @@ export function AppRoutes() {
           <Route path="enrollments" element={<AdminEnrollments />} />
           <Route path="applications" element={<AdminApplications />} />
           <Route path="referrals" element={<AdminReferrals />} />
+          <Route path="feedback" element={<AdminFeedback />} />
           <Route path="classroom" element={<AdminClassroom />} />
           <Route path="payments" element={<AdminPayments />} />
           <Route path="analytics" element={<Navigate to="/admin" replace />} />
@@ -251,6 +254,7 @@ export function AppRoutes() {
           <Route path="verify" element={<VerifySearch />} />
           <Route path="verify/:credentialId" element={<Verify />} />
           <Route path="about" element={<About />} />
+          <Route path="feedback" element={<Feedback />} />
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
           <Route path="reset-password" element={<ResetPassword />} />

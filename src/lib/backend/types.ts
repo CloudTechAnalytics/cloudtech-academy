@@ -678,6 +678,40 @@ export type ForumAuthor = {
 /** A course discussion's numbers: learning now (active in the last 30 days) and finished. */
 export type CourseDiscussionStats = { learning: number; completed: number };
 
+/* ---------- feedback ---------- */
+
+/** The feedback form. Keys for blockers and bringBack come from src/lib/feedback.ts. */
+export type FeedbackInput = { hoped: string; blockers: string[]; bringBack: string[]; comment: string; name?: string; email?: string; source?: string | null };
+export type FeedbackResponse = {
+  id: string;
+  userId: string | null;
+  name: string | null;
+  email: string | null;
+  hoped: string | null;
+  blockers: string[];
+  bringBack: string[];
+  comment: string | null;
+  source: string | null;
+  createdAt: string;
+};
+/** A learner's star rating of a course (moduleId null) or of one module. */
+export type CourseRating = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  moduleId: string | null;
+  rating: number;
+  comment: string | null;
+  name: string;
+  email: string | null;
+  createdAt: string;
+};
+export type FeedbackReport = {
+  responses: FeedbackResponse[];
+  courses: { courseId: string; title: string; ratings: number; average: number | null; moduleRatings: number; moduleAverage: number | null }[];
+  ratings: CourseRating[];
+};
+
 export type ForumCategory = {
   id: string;
   name: string;
@@ -1148,8 +1182,18 @@ export interface Backend {
   toggleForumLike(type: ForumTarget, id: string): Promise<boolean>;
   reportForumItem(type: ForumTarget, id: string, reason: string): Promise<void>;
 
+  /* ---------- feedback ---------- */
+  /** Anyone can send it, signed in or not. */
+  submitFeedback(input: FeedbackInput): Promise<void>;
+  /** 1 to 5 stars for a course (moduleId null) or a module. Rating again replaces it. */
+  rateCourse(courseId: string, moduleId: string | null, rating: number, comment: string): Promise<void>;
+  /** The learner's own rating, or null. Never throws. */
+  myCourseRating(courseId: string, moduleId: string | null): Promise<{ rating: number; comment: string } | null>;
+
   /* ---------- admin ---------- */
   admin: {
+    feedbackReport(): Promise<FeedbackReport>;
+    deleteFeedback(id: string): Promise<void>;
     /** The community settings as saved, including while inactive. */
     getCommunitySettings(): Promise<CommunitySettings>;
     saveCommunitySettings(settings: CommunitySettings): Promise<void>;

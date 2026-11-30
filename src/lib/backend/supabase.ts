@@ -44,6 +44,7 @@ import {
   type ClassAttendance,
   type ForumCategoryInput,
   type CourseDiscussionStats,
+  type FeedbackReport,
   type ForumOverview,
   type ForumPost,
   type ForumReport,
@@ -1187,6 +1188,26 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       // Before migration 0031 runs, there are no numbers.
       return res.error ? null : ((res.data as CourseDiscussionStats | null) ?? null);
     },
+    async submitFeedback(i) {
+      check(
+        await sb.rpc("submit_feedback", {
+          p_hoped: i.hoped,
+          p_blockers: i.blockers,
+          p_bring_back: i.bringBack,
+          p_comment: i.comment,
+          p_name: i.name ?? null,
+          p_email: i.email ?? null,
+          p_source: i.source ?? null,
+        }),
+      );
+    },
+    async rateCourse(courseId, moduleId, rating, comment) {
+      check(await sb.rpc("rate_course", { p_course: courseId, p_module: moduleId, p_rating: rating, p_comment: comment }));
+    },
+    async myCourseRating(courseId, moduleId) {
+      const res = await sb.rpc("my_course_rating", { p_course: courseId, p_module: moduleId });
+      return res.error ? null : ((res.data as { rating: number; comment: string } | null) ?? null);
+    },
     async setForumEmailReplies(on) {
       check(await sb.rpc("forum_set_email_replies", { p_on: on }));
     },
@@ -1765,6 +1786,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async forumStats() {
         return check(await sb.rpc("admin_forum_stats")) as ForumStats;
+      },
+      async feedbackReport() {
+        const r = check(await sb.rpc("admin_feedback")) as FeedbackReport;
+        return { ...r, courses: r.courses.map((c) => ({ ...c, average: c.average === null ? null : Number(c.average), moduleAverage: c.moduleAverage === null ? null : Number(c.moduleAverage) })) };
+      },
+      async deleteFeedback(id) {
+        check(await sb.rpc("admin_delete_feedback", { p_id: id }));
       },
       async attendanceReport(trackId) {
         return (check(await sb.rpc("admin_attendance_report", { p_track: trackId })) as Row[]).map(
