@@ -310,9 +310,15 @@ export function MyChallengeTickets() {
               </div>
               <div className="flex items-center gap-3">
                 <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${s.cls}`}>{s.label}</span>
-                <Link to={`/challenges/${t.campaign.slug}/status?ref=${encodeURIComponent(t.reference)}`} className="text-[0.875rem] font-semibold text-brass-dark">
-                  {t.status === "pending_payment" ? "Pay" : "Details"}
-                </Link>
+                {t.status === "confirmed" || t.status === "payment_verified" ? (
+                  <Link to={`/challenges/${t.campaign.slug}/room`} className="rounded-lg bg-brass px-3 py-1.5 text-[0.875rem] font-semibold text-night hover:bg-brass-pale">
+                    Open room
+                  </Link>
+                ) : (
+                  <Link to={`/challenges/${t.campaign.slug}/status?ref=${encodeURIComponent(t.reference)}`} className="text-[0.875rem] font-semibold text-brass-dark">
+                    {t.status === "pending_payment" ? "Pay" : "Details"}
+                  </Link>
+                )}
               </div>
             </li>
           );

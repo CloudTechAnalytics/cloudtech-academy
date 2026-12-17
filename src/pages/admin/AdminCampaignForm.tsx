@@ -153,6 +153,9 @@ export default function AdminCampaignForm() {
       <AdminHeading title={editing ? "Edit campaign" : "Create campaign"}>
         {editing && (
           <>
+            <ButtonLink to={`/admin/challenges/${campaignId}/outline`} variant="secondary">
+              Outline
+            </ButtonLink>
             <ButtonLink to={`/admin/challenges/${campaignId}/registrations`} variant="secondary">
               Registrations
             </ButtonLink>

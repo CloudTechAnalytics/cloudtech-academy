@@ -17,6 +17,8 @@ import {
   type CampaignInput,
   type CampaignRegistration,
   type CampaignTicket,
+  type CampaignDay,
+  type CampaignRoom,
   type AdminCertificate,
   type AdminCourseOrder,
   type AdminEnrollment,
@@ -303,6 +305,19 @@ const toCampaignRegistration = (r: Row): CampaignRegistration => ({
   adminNote: r.admin_note ?? null,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
+});
+const toCampaignDay = (r: Row): CampaignDay => ({
+  id: r.id,
+  campaignId: r.campaign_id,
+  dayNumber: r.day_number,
+  date: r.day_date ?? null,
+  title: r.title,
+  summary: r.summary ?? null,
+  tasks: r.tasks ?? null,
+  sessionUrl: r.session_url ?? null,
+  recordingUrl: r.recording_url ?? null,
+  resources: Array.isArray(r.resources) ? r.resources : [],
+  unlocked: !!r.unlocked,
 });
 /** Postgres sends plain unique-violation text for a reused address; say it plainly. */
 const campaignError = (e: unknown) =>
@@ -1198,6 +1213,17 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async listMyCampaignRegistrations() {
       return (check(await sb.rpc("my_campaign_registrations")) as CampaignTicket[]) ?? [];
     },
+    async getCampaignOutline(slug) {
+      return ((check(await sb.rpc("campaign_outline", { p_slug: slug })) as Row[]) ?? []).map((r) => ({
+        dayNumber: r.day_number, date: r.day_date ?? null, title: r.title, summary: r.summary ?? null,
+      }));
+    },
+    async getCampaignRoom(slug) {
+      return check(await sb.rpc("campaign_room", { p_slug: slug })) as CampaignRoom;
+    },
+    async setCampaignDayDone(dayId, done) {
+      check(await sb.rpc("set_campaign_day_done", { p_day: dayId, p_done: done }));
+    },
     async trackCampaign(campaignId, kind) {
       try {
         await sb.rpc("track_campaign", { p_campaign: campaignId, p_kind: kind });
@@ -1630,6 +1656,31 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async updateCampaignRegistration(id, status, amountPaid, note) {
         check(await sb.rpc("admin_update_campaign_registration", { p_id: id, p_status: status, p_amount_paid: amountPaid, p_note: note }));
+      },
+      async listCampaignDays(campaignId) {
+        return (check(await sb.from("campaign_days").select("*").eq("campaign_id", campaignId).order("day_number")) as Row[]).map(toCampaignDay);
+      },
+      async saveCampaignDay(d) {
+        const row = {
+          campaign_id: d.campaignId, day_number: d.dayNumber, day_date: d.date, title: d.title, summary: d.summary, tasks: d.tasks,
+          session_url: d.sessionUrl, recording_url: d.recordingUrl, resources: d.resources, unlocked: d.unlocked,
+        };
+        try {
+          const saved = d.id
+            ? (check(await sb.from("campaign_days").update(row).eq("id", d.id).select("*").single()) as Row)
+            : (check(await sb.from("campaign_days").insert(row).select("*").single()) as Row);
+          return toCampaignDay(saved);
+        } catch (e) {
+          if (e instanceof Error && /duplicate key|campaign_days_campaign_id_day_number_key/.test(e.message)) throw new BackendError(`There's already a day ${d.dayNumber}. Choose another number.`);
+          throw e;
+        }
+      },
+      async deleteCampaignDay(id) {
+        check(await sb.from("campaign_days").delete().eq("id", id));
+      },
+      async campaignProgress(campaignId) {
+        const rows = check(await sb.rpc("admin_campaign_progress", { p_campaign: campaignId })) as Row[];
+        return Object.fromEntries(rows.map((r) => [r.registration_id, r.completed]));
       },
       async uploadEventImage(file) {
         if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) throw new BackendError("Use a PNG, JPEG or WebP image.");

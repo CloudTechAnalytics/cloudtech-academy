@@ -59,6 +59,8 @@ const ChallengesList = lazy(() => import("@/pages/Challenges"));
 const ChallengeDetail = lazy(() => import("@/pages/Challenges").then((m) => ({ default: m.ChallengeDetail })));
 const ChallengeStatus = lazy(() => import("@/pages/Challenges").then((m) => ({ default: m.ChallengeStatus })));
 const AdminCampaigns = lazy(() => import("@/pages/admin/AdminCampaigns"));
+const AdminCampaignOutline = lazy(() => import("@/pages/admin/AdminCampaignOutline"));
+const ChallengeRoom = lazy(() => import("@/pages/ChallengeRoom"));
 const AdminCampaignForm = lazy(() => import("@/pages/admin/AdminCampaignForm"));
 const AdminCampaignRegistrations = lazy(() => import("@/pages/admin/AdminCampaignRegistrations"));
 const EventDetail = lazy(() => import("@/pages/EventDetail"));
@@ -166,6 +168,7 @@ export function AppRoutes() {
           <Route path="challenges/registrations" element={<AdminCampaignRegistrations />} />
           <Route path="challenges/:campaignId" element={<AdminCampaignForm />} />
           <Route path="challenges/:campaignId/registrations" element={<AdminCampaignRegistrations />} />
+          <Route path="challenges/:campaignId/outline" element={<AdminCampaignOutline />} />
           <Route path="community" element={<AdminCommunity />} />
           <Route path="forum" element={<AdminForum />} />
           <Route path="settings" element={<Navigate to="/admin/settings/community" replace />} />
@@ -254,6 +257,7 @@ export function AppRoutes() {
           <Route path="challenges" element={<ChallengesList />} />
           <Route path="challenges/:slug" element={<ChallengeDetail />} />
           <Route path="challenges/:slug/status" element={<ChallengeStatus />} />
+          <Route path="challenges/:slug/room" element={<ChallengeRoom />} />
           <Route path="community" element={<Community />} />
           <Route
             path="community/post/:id"

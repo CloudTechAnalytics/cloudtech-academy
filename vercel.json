@@ -26,6 +26,10 @@
       "destination": "/app"
     },
     {
+      "source": "/challenges/:slug/room",
+      "destination": "/app"
+    },
+    {
       "source": "/challenges/:slug",
       "destination": "/api/challenge-page?slug=:slug"
     },

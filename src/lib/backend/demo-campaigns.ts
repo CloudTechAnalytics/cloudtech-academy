@@ -4,6 +4,7 @@ import {
   type Backend,
   type Campaign,
   type CampaignRegistration,
+  type CampaignDay,
   type CampaignStats,
   type CampaignTicket,
   type PaymentAccount,
@@ -14,7 +15,13 @@ import {
 
 type StoredCampaign = Omit<Campaign, "seatsTaken" | "currentPrice" | "registrationState">;
 type Daily = { campaignId: string; day: string; views: number; impressions: number; clicks: number; submissions: number };
-export type CampaignStore = { campaigns?: StoredCampaign[]; campaignRegs?: CampaignRegistration[]; campaignDaily?: Daily[] };
+export type CampaignStore = {
+  campaigns?: StoredCampaign[];
+  campaignRegs?: CampaignRegistration[];
+  campaignDaily?: Daily[];
+  campaignDays?: CampaignDay[];
+  campaignProgress?: { registrationId: string; dayId: string }[];
+};
 
 type Deps<S extends CampaignStore> = {
   load: () => S;
@@ -29,7 +36,22 @@ const LEVELS = ["none", "beginner", "intermediate", "advanced"];
 
 export function demoCampaigns<S extends CampaignStore>({ load, save, current, requireAdmin, accounts, uid }: Deps<S>) {
   const now = () => new Date().toISOString();
-  const lists = (s: S) => ({ campaigns: (s.campaigns ??= []), regs: (s.campaignRegs ??= []), daily: (s.campaignDaily ??= []) });
+  const lists = (s: S) => ({
+    campaigns: (s.campaigns ??= []),
+    regs: (s.campaignRegs ??= []),
+    daily: (s.campaignDaily ??= []),
+    days: (s.campaignDays ??= []),
+    progress: (s.campaignProgress ??= []),
+  });
+  /** The signed-in learner's registration for a campaign, verified ones first. */
+  const mine = (s: S, campaignId: string) => {
+    const u = current();
+    if (!u) return undefined;
+    return lists(s).regs
+      .filter((r) => r.campaignId === campaignId && (r.userId === u.id || r.email === u.email.toLowerCase()))
+      .sort((a, b) => Number(b.status === "payment_verified" || b.status === "confirmed") - Number(a.status === "payment_verified" || a.status === "confirmed"))[0];
+  };
+  const isIn = (r?: CampaignRegistration) => !!r && (r.status === "payment_verified" || r.status === "confirmed");
   const seats = (s: S, id: string) => lists(s).regs.filter((r) => r.campaignId === id && (r.status === "payment_verified" || r.status === "confirmed")).length;
   const live = (s: S, c: StoredCampaign): Campaign => {
     const seatsTaken = seats(s, c.id);
@@ -64,7 +86,53 @@ export function demoCampaigns<S extends CampaignStore>({ load, save, current, re
   const find = (s: S, reference: string, email: string) =>
     lists(s).regs.find((r) => r.reference === reference.trim().toUpperCase() && r.email === email.trim().toLowerCase());
 
-  const pub: Pick<Backend, "listCampaigns" | "getCampaign" | "registerForCampaign" | "lookupCampaignRegistration" | "submitCampaignPayment" | "listMyCampaignRegistrations" | "trackCampaign"> = {
+  const pub: Pick<
+    Backend,
+    "listCampaigns" | "getCampaign" | "registerForCampaign" | "lookupCampaignRegistration" | "submitCampaignPayment" | "listMyCampaignRegistrations" | "trackCampaign" | "getCampaignOutline" | "getCampaignRoom" | "setCampaignDayDone"
+  > = {
+    async getCampaignOutline(slug) {
+      const s = load();
+      const c = lists(s).campaigns.find((x) => x.slug === slug);
+      if (!c || (!visible(c) && current()?.role !== "admin")) return [];
+      return lists(s).days.filter((d) => d.campaignId === c.id).sort((a, b) => a.dayNumber - b.dayNumber)
+        .map(({ dayNumber, date, title, summary }) => ({ dayNumber, date, title, summary }));
+    },
+    async getCampaignRoom(slug) {
+      const u = current();
+      if (!u) throw new BackendError("Please sign in first.");
+      const s = load();
+      const c = lists(s).campaigns.find((x) => x.slug === slug);
+      const admin = u.role === "admin";
+      if (!c || (c.status !== "published" && !admin)) throw new BackendError("This challenge isn't available.");
+      const r = mine(s, c.id);
+      const open = admin || isIn(r);
+      const { days, progress } = lists(s);
+      return {
+        access: open ? "open" : r && r.status !== "cancelled" ? "pending" : "none",
+        reference: r?.reference ?? null,
+        status: r?.status ?? null,
+        campaign: { id: c.id, slug: c.slug, title: c.title, headline: c.headline, startsOn: c.startsOn, endsOn: c.endsOn, sessionTime: c.sessionTime, whatsappUrl: c.whatsappUrl, coverImage: c.coverImage },
+        days: open
+          ? days.filter((d) => d.campaignId === c.id).sort((a, b) => a.dayNumber - b.dayNumber).map((d) => ({
+              id: d.id, dayNumber: d.dayNumber, date: d.date, title: d.title, summary: d.summary, unlocked: d.unlocked,
+              tasks: d.unlocked ? d.tasks : null, sessionUrl: d.unlocked ? d.sessionUrl : null, recordingUrl: d.unlocked ? d.recordingUrl : null,
+              resources: d.unlocked ? d.resources : [], done: !!r && progress.some((p) => p.registrationId === r.id && p.dayId === d.id),
+            }))
+          : [],
+      };
+    },
+    async setCampaignDayDone(dayId, done) {
+      if (!current()) throw new BackendError("Please sign in first.");
+      const s = load();
+      const { days } = lists(s);
+      const d = days.find((x) => x.id === dayId);
+      if (!d || !d.unlocked) throw new BackendError("This day isn't open yet.");
+      const r = mine(s, d.campaignId);
+      if (!r || !isIn(r)) throw new BackendError("Only confirmed participants can track progress.");
+      s.campaignProgress = lists(s).progress.filter((p) => !(p.registrationId === r.id && p.dayId === d.id));
+      if (done) s.campaignProgress.push({ registrationId: r.id, dayId: d.id });
+      save(s);
+    },
     async listCampaigns() {
       const s = load();
       return lists(s).campaigns.filter(visible).map((c) => live(s, c))
@@ -150,7 +218,49 @@ export function demoCampaigns<S extends CampaignStore>({ load, save, current, re
     },
   };
 
-  const admin: Pick<Backend["admin"], "listAllCampaigns" | "saveCampaign" | "deleteCampaign" | "campaignStats" | "listCampaignRegistrations" | "updateCampaignRegistration"> = {
+  const admin: Pick<
+    Backend["admin"],
+    "listAllCampaigns" | "saveCampaign" | "deleteCampaign" | "campaignStats" | "listCampaignRegistrations" | "updateCampaignRegistration" | "listCampaignDays" | "saveCampaignDay" | "deleteCampaignDay" | "campaignProgress"
+  > = {
+    async listCampaignDays(campaignId) {
+      requireAdmin();
+      return lists(load()).days.filter((d) => d.campaignId === campaignId).sort((a, b) => a.dayNumber - b.dayNumber);
+    },
+    async saveCampaignDay(input) {
+      requireAdmin();
+      const s = load();
+      const { days } = lists(s);
+      if (input.title.trim().length < 2) throw new BackendError("Give the day a title.");
+      if (days.some((d) => d.campaignId === input.campaignId && d.dayNumber === input.dayNumber && d.id !== input.id)) {
+        throw new BackendError(`There's already a day ${input.dayNumber}. Choose another number.`);
+      }
+      let d: CampaignDay;
+      if (input.id) {
+        const found = days.find((x) => x.id === input.id);
+        if (!found) throw new BackendError("Day not found.");
+        d = Object.assign(found, input);
+      } else {
+        d = { ...input, id: uid() };
+        days.push(d);
+      }
+      save(s);
+      return d;
+    },
+    async deleteCampaignDay(id) {
+      requireAdmin();
+      const s = load();
+      s.campaignDays = lists(s).days.filter((d) => d.id !== id);
+      s.campaignProgress = lists(s).progress.filter((p) => p.dayId !== id);
+      save(s);
+    },
+    async campaignProgress(campaignId) {
+      requireAdmin();
+      const s = load();
+      const ids = new Set(lists(s).days.filter((d) => d.campaignId === campaignId).map((d) => d.id));
+      const out: Record<string, number> = {};
+      for (const p of lists(s).progress) if (ids.has(p.dayId)) out[p.registrationId] = (out[p.registrationId] ?? 0) + 1;
+      return out;
+    },
     async listAllCampaigns() {
       requireAdmin();
       const s = load();

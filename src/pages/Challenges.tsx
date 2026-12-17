@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useSeo } from "@/lib/seo";
 import { PageLoading, useAuth } from "@/lib/auth";
-import { getBackend, type Campaign, type CampaignRegisterInput, type CampaignTicket, type ParticipantStatus, type SkillLevel } from "@/lib/backend";
+import { getBackend, type Campaign, type CampaignOutlineDay, type CampaignRegisterInput, type CampaignTicket, type ParticipantStatus, type SkillLevel } from "@/lib/backend";
 import {
   CAMPAIGN_CATEGORIES,
   DELIVERY_FORMATS,
@@ -158,6 +158,7 @@ export function ChallengeDetail() {
   const { slug = "" } = useParams();
   const auth = useAuth();
   const [c, setC] = useState<Campaign | null | undefined>(undefined);
+  const [outline, setOutline] = useState<CampaignOutlineDay[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -169,6 +170,10 @@ export function ChallengeDetail() {
         setError(e instanceof Error ? e.message : "Couldn't load this challenge.");
         setC(null);
       });
+    void getBackend()
+      .then((b) => b.getCampaignOutline(slug))
+      .then(setOutline)
+      .catch(() => setOutline([]));
     // An admin seeing a draft gets it; signing in can reveal a students-only campaign.
   }, [slug, auth.status]);
 
@@ -329,6 +334,26 @@ export function ChallengeDetail() {
             </ul>
           </div>
         </section>
+      )}
+
+      {outline.length > 0 && (
+        <Section id="plan" kicker="Day by day" title={`The ${outline.length}-day plan`}>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {outline.map((d, i) => (
+              <Reveal as="li" key={d.dayNumber} delay={(i % 3) * 50} className="flex gap-4 rounded-2xl border border-line bg-paper p-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brass-pale font-serif text-[1.15rem] text-brass-dark">{d.dayNumber}</span>
+                <div className="min-w-0">
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-wide text-muted">
+                    Day {d.dayNumber}
+                    {d.date ? ` · ${formatDay(d.date)}` : ""}
+                  </p>
+                  <p className="font-semibold leading-snug">{d.title}</p>
+                  {d.summary && <p className="mt-1 text-[0.875rem] text-muted">{d.summary}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </Section>
       )}
 
       {c.activities.length > 0 && (
@@ -740,9 +765,15 @@ export function TicketPanel({ ticket: t, email, onChange, justRegistered }: { ti
         <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
           <MessageCircle aria-hidden className="h-4 w-4" /> {needsPayment ? "Send your receipt on WhatsApp" : "WhatsApp us"}
         </a>
-        <Link to={`/challenges/${t.campaign.slug}/status?ref=${encodeURIComponent(t.reference)}`} className={buttonClass("ghost")}>
-          Check status later
-        </Link>
+        {t.status === "confirmed" || t.status === "payment_verified" ? (
+          <Link to={`/challenges/${t.campaign.slug}/room`} className={buttonClass("primary")}>
+            Open your challenge room
+          </Link>
+        ) : (
+          <Link to={`/challenges/${t.campaign.slug}/status?ref=${encodeURIComponent(t.reference)}`} className={buttonClass("ghost")}>
+            Check status later
+          </Link>
+        )}
       </div>
       {t.campaign.startsOn && (
         <p className="text-[0.8125rem] text-muted">

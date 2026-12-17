@@ -18,7 +18,10 @@ type Msg = { tone: "success" | "error"; text: string } | null;
 const field = "mt-1.5 block w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-[0.9375rem]";
 const ORDER: CampaignRegistrationStatus[] = ["pending_payment", "payment_submitted", "payment_verified", "confirmed", "cancelled"];
 
-function RegistrationCard({ r, c, onChanged, note }: { r: CampaignRegistration; c?: Campaign; onChanged: () => Promise<unknown>; note: (m: Msg) => void }) {
+const td = "px-3 py-2.5 align-top";
+
+/** One registration: a table row, and its details and actions in a row underneath when opened. */
+function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRegistration; c?: Campaign; done: number; total: number; onChanged: () => Promise<unknown>; note: (m: Msg) => void }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(r.status);
   const [amount, setAmount] = useState(String(r.amountPaid ?? r.amountDue));
@@ -27,6 +30,7 @@ function RegistrationCard({ r, c, onChanged, note }: { r: CampaignRegistration; 
   const s = REG_STATUSES[r.status];
   const first = r.fullName.split(" ")[0];
   const wa = `https://wa.me/${waNumber(r.whatsapp)}?text=${encodeURIComponent(`Hello ${first}, this is CloudTech Academy about your registration for ${c?.title ?? "the challenge"} (${r.reference}).`)}`;
+  const inChallenge = r.status === "payment_verified" || r.status === "confirmed";
 
   const save = async (next: CampaignRegistrationStatus) => {
     setBusy(true);
@@ -34,7 +38,7 @@ function RegistrationCard({ r, c, onChanged, note }: { r: CampaignRegistration; 
     try {
       const paid = amount.trim() === "" ? null : Number(amount.replace(/,/g, ""));
       if (paid !== null && !(paid >= 0)) throw new Error("Enter the amount received, or leave it empty.");
-      if (next === "confirmed" && c?.capacity && c.seatsTaken >= c.capacity && r.status !== "payment_verified" && r.status !== "confirmed") {
+      if (next === "confirmed" && c?.capacity && c.seatsTaken >= c.capacity && !inChallenge) {
         if (!window.confirm(`${c.title} is already full (${c.capacity} places). Confirm ${r.fullName} anyway?`)) return setBusy(false);
       }
       await (await getBackend()).admin.updateCampaignRegistration(r.id, next, next === "payment_verified" || next === "confirmed" ? paid : r.amountPaid, adminNote);
@@ -47,84 +51,117 @@ function RegistrationCard({ r, c, onChanged, note }: { r: CampaignRegistration; 
   };
 
   return (
-    <li className="rounded-2xl border border-line bg-paper">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 p-4 text-left">
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{r.fullName}</span>
-          <span className="block text-[0.8125rem] text-muted">
-            {c ? `${c.title} · ` : ""}
-            {r.reference} · {formatDate(r.createdAt)}
-          </span>
-        </span>
-        <span className="text-[0.8125rem] text-muted">{r.amountDue > 0 ? formatPrice(r.amountDue, r.currency) : "Free"}</span>
-        <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${s.cls}`}>{s.label}</span>
-      </button>
-      {open && (
-        <div className="border-t border-line p-4">
-          <div className="flex flex-wrap gap-2">
-            <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>
-              <MessageCircle aria-hidden className="h-4 w-4" /> WhatsApp {r.whatsapp}
-            </a>
-            <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Your registration ${r.reference}`)}`} className={buttonClass("secondary")}>
-              <Mail aria-hidden className="h-4 w-4" /> {r.email}
-            </a>
-          </div>
-          <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.9375rem] sm:grid-cols-3">
-            {[
-              ["Does now", PARTICIPANT_STATUSES[r.currentStatus]],
-              ["Laptop", r.hasLaptop ? "Yes" : "No"],
-              ["Heard about us", r.heardFrom || "—"],
-              ["Excel", SKILL_LEVELS[r.excelLevel]],
-              ["Power BI", SKILL_LEVELS[r.powerbiLevel]],
-              ["SQL", SKILL_LEVELS[r.sqlLevel]],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-[0.8125rem] text-muted">{k}</dt>
-                <dd>{v}</dd>
+    <>
+      <tr className={`cursor-pointer border-t border-line hover:bg-cream/40 ${open ? "bg-cream/40" : ""}`} onClick={() => setOpen((o) => !o)}>
+        <td className={td}>
+          <button type="button" aria-expanded={open} className="text-left font-semibold hover:text-brass-dark" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}>
+            {r.fullName}
+          </button>
+          <div className="font-mono text-[0.75rem] text-muted">{r.reference}</div>
+        </td>
+        <td className={`${td} hidden md:table-cell`}>
+          <div className="max-w-[14rem] truncate">{r.email}</div>
+          <div className="text-[0.8125rem] text-muted">{r.whatsapp}</div>
+        </td>
+        <td className={`${td} hidden lg:table-cell text-[0.8125rem]`}>{PARTICIPANT_STATUSES[r.currentStatus]}</td>
+        <td className={td}>
+          <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${s.cls}`}>{s.label}</span>
+          {r.status === "payment_submitted" && r.payerReference && <div className="mt-0.5 max-w-[10rem] truncate text-[0.75rem] text-muted">{r.payerReference}</div>}
+        </td>
+        <td className={`${td} whitespace-nowrap text-right`}>
+          {r.amountDue > 0 ? formatPrice(r.amountDue, r.currency) : "Free"}
+          {inChallenge && r.amountPaid !== null && r.amountPaid !== r.amountDue && <div className="text-[0.75rem] text-muted">paid {formatPrice(r.amountPaid, r.currency)}</div>}
+        </td>
+        <td className={`${td} hidden sm:table-cell`}>
+          {inChallenge && total > 0 ? (
+            <div className="w-24">
+              <div className="h-1.5 rounded-full bg-sand">
+                <div className="h-1.5 rounded-full bg-brass" style={{ width: `${Math.round((done / total) * 100)}%` }} />
               </div>
-            ))}
-            <div className="sm:col-span-3">
-              <dt className="text-[0.8125rem] text-muted">Hopes to achieve</dt>
-              <dd className="whitespace-pre-line">{r.goal}</dd>
+              <div className="mt-1 text-[0.75rem] text-muted">
+                {done} / {total} days
+              </div>
             </div>
-          </dl>
-          {(r.payerReference || r.submittedAt) && (
-            <div className="mt-4 rounded-xl border border-brass/40 bg-brass-pale/30 p-3 text-[0.9375rem]">
-              <p className="font-semibold">They say they've paid{r.submittedAt ? ` (${formatDate(r.submittedAt)})` : ""}</p>
-              {r.payerReference && <p>Transfer name or reference: {r.payerReference}</p>}
-              {r.payerNote && <p className="text-muted">“{r.payerNote}”</p>}
-            </div>
+          ) : (
+            <span className="text-muted">—</span>
           )}
-          <div className="mt-4 grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-3">
-            <label className="block text-[0.875rem] font-medium">
-              Status
-              <select className={field} value={status} onChange={(e) => setStatus(e.target.value as CampaignRegistrationStatus)}>
-                {ORDER.map((k) => (
-                  <option key={k} value={k}>
-                    {REG_STATUSES[k].label}
-                  </option>
+        </td>
+        <td className={`${td} hidden whitespace-nowrap text-[0.8125rem] text-muted lg:table-cell`}>{formatDate(r.createdAt)}</td>
+        <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
+          {(r.status === "pending_payment" || r.status === "payment_submitted") && (
+            <Button className="!min-h-9 !px-3 !py-1.5 text-[0.8125rem]" loading={busy} onClick={() => void save("confirmed")}>
+              <CheckCircle2 aria-hidden className="h-4 w-4" /> Confirm
+            </Button>
+          )}
+        </td>
+      </tr>
+      {open && (
+        <tr className="bg-cream/40">
+          <td colSpan={8} className="px-3 pb-4">
+            <div className="rounded-xl border border-line bg-paper p-4">
+              <div className="flex flex-wrap gap-2">
+                <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>
+                  <MessageCircle aria-hidden className="h-4 w-4" /> WhatsApp {r.whatsapp}
+                </a>
+                <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Your registration ${r.reference}`)}`} className={buttonClass("secondary")}>
+                  <Mail aria-hidden className="h-4 w-4" /> {r.email}
+                </a>
+              </div>
+              <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.9375rem] sm:grid-cols-3 lg:grid-cols-6">
+                {[
+                  ["Campaign", c?.title ?? "—"],
+                  ["Does now", PARTICIPANT_STATUSES[r.currentStatus]],
+                  ["Laptop", r.hasLaptop ? "Yes" : "No"],
+                  ["Excel", SKILL_LEVELS[r.excelLevel]],
+                  ["Power BI", SKILL_LEVELS[r.powerbiLevel]],
+                  ["SQL", SKILL_LEVELS[r.sqlLevel]],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-[0.8125rem] text-muted">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
                 ))}
-              </select>
-            </label>
-            <TextField label={`Amount received (${r.currency})`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <TextField label="Private note" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} placeholder="e.g. matched GTB transfer 18 Dec" />
-            <div className="flex flex-wrap gap-2 sm:col-span-3">
-              {r.status !== "confirmed" && r.status !== "cancelled" && (
-                <Button onClick={() => void save("confirmed")} loading={busy}>
-                  <CheckCircle2 aria-hidden className="h-4 w-4" /> Verify payment and confirm
-                </Button>
+                <div className="sm:col-span-2 lg:col-span-4">
+                  <dt className="text-[0.8125rem] text-muted">Hopes to achieve</dt>
+                  <dd className="whitespace-pre-line">{r.goal}</dd>
+                </div>
+                <div className="lg:col-span-2">
+                  <dt className="text-[0.8125rem] text-muted">Heard about us</dt>
+                  <dd>{r.heardFrom || "—"}</dd>
+                </div>
+              </dl>
+              {(r.payerReference || r.submittedAt) && (
+                <div className="mt-4 rounded-xl border border-brass/40 bg-brass-pale/30 p-3 text-[0.9375rem]">
+                  <p className="font-semibold">They say they've paid{r.submittedAt ? ` (${formatDate(r.submittedAt)})` : ""}</p>
+                  {r.payerReference && <p>Transfer name or reference: {r.payerReference}</p>}
+                  {r.payerNote && <p className="text-muted">“{r.payerNote}”</p>}
+                </div>
               )}
-              <Button variant="secondary" onClick={() => void save(status)} loading={busy} disabled={status === r.status && adminNote === (r.adminNote ?? "") && amount === String(r.amountPaid ?? r.amountDue)}>
-                Save
-              </Button>
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <label className="block text-[0.875rem] font-medium">
+                  Status
+                  <select className={field} value={status} onChange={(e) => setStatus(e.target.value as CampaignRegistrationStatus)}>
+                    {ORDER.map((k) => (
+                      <option key={k} value={k}>
+                        {REG_STATUSES[k].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <TextField label={`Amount received (${r.currency})`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                <TextField label="Private note" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} placeholder="e.g. matched GTB transfer 18 Dec" />
+                <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
+                  <Button variant="secondary" onClick={() => void save(status)} loading={busy} disabled={status === r.status && adminNote === (r.adminNote ?? "") && amount === String(r.amountPaid ?? r.amountDue)}>
+                    Save
+                  </Button>
+                  <p className="text-[0.8125rem] text-muted">Confirming emails them a link to the challenge room. "Payment verified" records the money without confirming the place yet.</p>
+                </div>
+              </div>
             </div>
-            <p className="text-[0.8125rem] text-muted sm:col-span-3">
-              Confirming emails the participant their confirmation. Payment verified marks the money received without confirming the place yet.
-            </p>
-          </div>
-        </div>
+          </td>
+        </tr>
       )}
-    </li>
+    </>
   );
 }
 
@@ -133,7 +170,12 @@ export default function AdminCampaignRegistrations() {
   const { data, error, reload } = useAdminData(async () => {
     const b = await getBackend();
     const [campaigns, registrations] = await Promise.all([b.admin.listAllCampaigns(), b.admin.listCampaignRegistrations(campaignId)]);
-    return { campaigns, registrations };
+    // Progress through each campaign's outline, for the campaigns these registrations belong to.
+    const ids = [...new Set(registrations.map((r) => r.campaignId))];
+    const per = await Promise.all(ids.map(async (id) => [id, await b.admin.campaignProgress(id), (await b.admin.listCampaignDays(id)).length] as const));
+    const progress: Record<string, number> = Object.assign({}, ...per.map(([, p]) => p));
+    const dayCount: Record<string, number> = Object.fromEntries(per.map(([id, , n]) => [id, n]));
+    return { campaigns, registrations, progress, dayCount };
   });
   const [msg, setMsg] = useState<Msg>(null);
   const [status, setStatus] = useState<CampaignRegistrationStatus | "">("");
@@ -152,7 +194,7 @@ export default function AdminCampaignRegistrations() {
 
   if (error) return <Alert tone="error">{error}</Alert>;
   if (!data) return <PageLoading />;
-  const { campaigns, registrations } = data;
+  const { campaigns, registrations, progress, dayCount } = data;
   const current = campaigns.find((c) => c.id === campaignId);
   const scoped = registrations.filter((r) => !campaign || r.campaignId === campaign);
   const count = (s: CampaignRegistrationStatus) => scoped.filter((r) => r.status === s).length;
@@ -173,6 +215,11 @@ export default function AdminCampaignRegistrations() {
         ← {current ? current.title : "All campaigns"}
       </Link>
       <AdminHeading title={current ? `Registrations: ${current.title}` : "Challenge registrations"}>
+        {current && (
+          <Link to={`/admin/challenges/${current.id}/outline`} className={buttonClass("secondary")}>
+            Outline
+          </Link>
+        )}
         <Button variant="secondary" onClick={exportCsv} disabled={!list.length}>
           <Download aria-hidden className="h-4 w-4" /> Export CSV ({list.length})
         </Button>
@@ -220,11 +267,37 @@ export default function AdminCampaignRegistrations() {
       </div>
 
       {list.length ? (
-        <ul className="mt-4 space-y-3">
-          {list.map((r) => (
-            <RegistrationCard key={`${r.id}${r.updatedAt}`} r={r} c={campaigns.find((c) => c.id === r.campaignId)} onChanged={reload} note={setMsg} />
-          ))}
-        </ul>
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-paper">
+          <table className="w-full text-left text-[0.9375rem]">
+            <thead className="bg-cream/50 text-[0.75rem] font-semibold uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-3 py-2.5">Participant</th>
+                <th className="hidden px-3 py-2.5 md:table-cell">Contact</th>
+                <th className="hidden px-3 py-2.5 lg:table-cell">Does now</th>
+                <th className="px-3 py-2.5">Status</th>
+                <th className="px-3 py-2.5 text-right">Fee</th>
+                <th className="hidden px-3 py-2.5 sm:table-cell">Progress</th>
+                <th className="hidden px-3 py-2.5 lg:table-cell">Registered</th>
+                <th className="px-3 py-2.5">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((r) => (
+                <RegistrationRow
+                  key={`${r.id}${r.updatedAt}`}
+                  r={r}
+                  c={campaigns.find((c) => c.id === r.campaignId)}
+                  done={progress[r.id] ?? 0}
+                  total={dayCount[r.campaignId] ?? 0}
+                  onChanged={reload}
+                  note={setMsg}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p className="mt-6 text-muted">{registrations.length ? "No registrations match." : "No registrations yet. Share the campaign's page to get the first ones."}</p>
       )}

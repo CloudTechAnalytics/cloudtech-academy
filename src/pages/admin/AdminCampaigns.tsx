@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Archive, Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Star, Trash2, Users } from "lucide-react";
+import { Archive, CalendarRange, Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Star, Trash2, Users } from "lucide-react";
 import { getBackend, type Campaign, type CampaignStats, type CampaignStatus } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { CAMPAIGN_CATEGORIES, CAMPAIGN_STATUSES, REG_STATE_LABEL, dateRange, duplicateOf, priceLabel, registrationState } from "@/lib/campaigns";
@@ -133,6 +133,9 @@ function CampaignRow({ c, st, all, onChanged, note }: { c: Campaign; st?: Campai
         </Link>
         <Link to={`/admin/challenges/${c.id}/registrations`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-[0.875rem] font-semibold hover:bg-sand">
           <Users aria-hidden className="h-4 w-4" /> Registrations{st?.submitted ? ` (${st.submitted} to verify)` : ""}
+        </Link>
+        <Link to={`/admin/challenges/${c.id}/outline`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-[0.875rem] font-semibold hover:bg-sand">
+          <CalendarRange aria-hidden className="h-4 w-4" /> Outline
         </Link>
         <a href={`/challenges/${c.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-[0.875rem] font-semibold hover:bg-sand">
           <ExternalLink aria-hidden className="h-4 w-4" /> {c.status === "published" ? "View page" : "Preview"}

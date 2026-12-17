@@ -1032,6 +1032,35 @@ export type CampaignRegistration = CampaignRegisterInput & {
   updatedAt: string;
 };
 
+/** One day of a challenge's outline, as the admin writes it. */
+export type CampaignDay = {
+  id: string;
+  campaignId: string;
+  dayNumber: number;
+  /** YYYY-MM-DD */
+  date: string | null;
+  title: string;
+  summary: string | null;
+  tasks: string | null;
+  sessionUrl: string | null;
+  recordingUrl: string | null;
+  resources: { label: string; url: string }[];
+  unlocked: boolean;
+};
+export type CampaignDayInput = Omit<CampaignDay, "id"> & { id?: string };
+/** The public day-by-day plan. */
+export type CampaignOutlineDay = Pick<CampaignDay, "dayNumber" | "date" | "title" | "summary">;
+/** A day in the participants' room: locked days carry only their title and summary. */
+export type RoomDay = Pick<CampaignDay, "id" | "dayNumber" | "date" | "title" | "summary" | "tasks" | "sessionUrl" | "recordingUrl" | "resources" | "unlocked"> & { done: boolean };
+export type CampaignRoom = {
+  /** none: not registered; pending: registered, payment not verified yet; open: in. */
+  access: "none" | "pending" | "open";
+  reference: string | null;
+  status: CampaignRegistrationStatus | null;
+  campaign: { id: string; slug: string; title: string; headline: string | null; startsOn: string | null; endsOn: string | null; sessionTime: string | null; whatsappUrl: string | null; coverImage: string | null };
+  days: RoomDay[];
+};
+
 export type CampaignStats = {
   campaignId: string;
   registrations: number;
@@ -1266,6 +1295,10 @@ export interface Backend {
   lookupCampaignRegistration(reference: string, email: string): Promise<CampaignTicket | null>;
   submitCampaignPayment(reference: string, email: string, payerReference: string, note: string): Promise<CampaignTicket>;
   listMyCampaignRegistrations(): Promise<CampaignTicket[]>;
+  getCampaignOutline(slug: string): Promise<CampaignOutlineDay[]>;
+  /** The participants' room. Needs a signed-in learner. */
+  getCampaignRoom(slug: string): Promise<CampaignRoom>;
+  setCampaignDayDone(dayId: string, done: boolean): Promise<void>;
   /** Anonymous counts for a published challenge. Never throws. */
   trackCampaign(campaignId: string, kind: "view" | "impression" | "click"): Promise<void>;
   listEvents(): Promise<AcademyEvent[]>;
@@ -1368,6 +1401,11 @@ export interface Backend {
     campaignStats(): Promise<CampaignStats[]>;
     listCampaignRegistrations(campaignId?: string): Promise<CampaignRegistration[]>;
     updateCampaignRegistration(id: string, status: CampaignRegistrationStatus, amountPaid: number | null, note: string): Promise<void>;
+    listCampaignDays(campaignId: string): Promise<CampaignDay[]>;
+    saveCampaignDay(input: CampaignDayInput): Promise<CampaignDay>;
+    deleteCampaignDay(id: string): Promise<void>;
+    /** Days completed, by registration id. */
+    campaignProgress(campaignId: string): Promise<Record<string, number>>;
     /** Every batch of every programme, open or closed. */
     listAllBatches(): Promise<ProgrammeBatch[]>;
     /** Creates the batch, or updates it when input.id is set. */
