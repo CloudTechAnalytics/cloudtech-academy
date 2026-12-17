@@ -283,7 +283,10 @@ export function ChallengeDetail() {
             </p>
           </Reveal>
           <Reveal delay={120} className="min-w-0">
-            <CampaignArt c={c} className="aspect-[4/5] w-full rounded-2xl border border-cream/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] sm:aspect-[4/3] lg:aspect-[4/5]" />
+            <CampaignArt
+              c={c}
+              className={`w-full rounded-2xl border border-cream/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] ${c.coverImage ? "h-auto" : "aspect-[4/3] lg:aspect-[4/5]"}`}
+            />
           </Reveal>
         </div>
       </section>
