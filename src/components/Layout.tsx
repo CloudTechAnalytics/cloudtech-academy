@@ -5,6 +5,7 @@ import { Footer } from "./Footer";
 import { IS_LIVE } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { Tracking } from "./Tracking";
+import { CampaignBanner } from "./CampaignPromo";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -36,6 +37,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <ScrollManager />
       <DemoBanner />
+      <CampaignBanner />
       <Navbar />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Suspense fallback={<PageLoading />}>

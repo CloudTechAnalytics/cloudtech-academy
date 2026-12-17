@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   Mail,
   Menu,
+  Megaphone,
   MessageCircle,
   MessagesSquare,
   School,
@@ -65,6 +66,12 @@ const GROUPS: { title: string; links: NavItem[] }[] = [
       { to: "/admin/referrals", label: "Referrals", icon: Gift },
       { to: "/admin/feedback", label: "Feedback", icon: HeartHandshake },
       { to: "/admin/enrollments", label: "Enrollments", icon: UserPlus },
+    ],
+  },
+  {
+    title: "Marketing",
+    links: [
+      { to: "/admin/challenges", label: "Challenges & Promotions", icon: Megaphone },
     ],
   },
   {

@@ -30,6 +30,7 @@ import { useCourses, useProgrammes } from "@/lib/data";
 import { ButtonLink } from "@/components/Button";
 import { CourseCard } from "@/components/CourseCard";
 import { Reveal } from "@/components/Reveal";
+import { HomeCampaigns } from "@/components/CampaignPromo";
 import { webSiteJsonLd } from "@/lib/schema";
 import { isPaid } from "@/lib/commerce";
 import { badgeCount } from "@/lib/certificates";
@@ -231,6 +232,8 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+
+      <HomeCampaigns />
 
       {/* ------------------------------------------------------------ numbers */}
       <section aria-label="The Academy in numbers" className="border-b border-line bg-paper">

@@ -13,6 +13,10 @@ import {
   type AttemptResult,
   type Backend,
   type AcademyEvent,
+  type Campaign,
+  type CampaignInput,
+  type CampaignRegistration,
+  type CampaignTicket,
   type AdminCertificate,
   type AdminCourseOrder,
   type AdminEnrollment,
@@ -191,6 +195,118 @@ const toAssignmentSubmission = (r: Row): AssignmentSubmission => ({
   submittedAt: r.submitted_at,
   gradedAt: r.graded_at ?? null,
 });
+
+const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+const toCampaign = (r: Row): Campaign => ({
+  id: r.id,
+  slug: r.slug,
+  title: r.title,
+  headline: r.headline ?? null,
+  shortDescription: r.short_description ?? null,
+  description: r.description ?? null,
+  category: r.category,
+  coverImage: r.cover_image ?? null,
+  videoUrl: r.video_url ?? null,
+  tools: r.tools ?? [],
+  startsOn: r.starts_on ?? null,
+  endsOn: r.ends_on ?? null,
+  registrationOpens: r.registration_opens ?? null,
+  registrationCloses: r.registration_closes ?? null,
+  sessionTime: r.session_time ?? null,
+  deliveryFormat: r.delivery_format,
+  location: r.location ?? null,
+  capacity: r.capacity ?? null,
+  audience: r.audience ?? [],
+  outcomes: r.outcomes ?? [],
+  benefits: r.benefits ?? [],
+  activities: r.activities ?? [],
+  faqs: Array.isArray(r.faqs) ? r.faqs : [],
+  currency: r.currency ?? "NGN",
+  price: num(r.price),
+  earlyPrice: num(r.early_price),
+  earlyDeadline: r.early_deadline ?? null,
+  pricingNote: r.pricing_note ?? null,
+  paymentInstructions: r.payment_instructions ?? null,
+  whatsappUrl: r.whatsapp_url ?? null,
+  showOnDashboard: !!r.show_on_dashboard,
+  showBanner: !!r.show_banner,
+  showOnHomepage: !!r.show_on_homepage,
+  isFeatured: !!r.is_featured,
+  visibility: r.visibility,
+  status: r.status,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+  seatsTaken: Number(r.seats_taken ?? 0),
+  currentPrice: Number(r.current_price ?? (r.early_price ?? r.price ?? 0)),
+  registrationState: r.registration_state ?? "closed",
+});
+const fromCampaign = (c: CampaignInput): Row => ({
+  slug: c.slug,
+  title: c.title,
+  headline: c.headline,
+  short_description: c.shortDescription,
+  description: c.description,
+  category: c.category,
+  cover_image: c.coverImage,
+  video_url: c.videoUrl,
+  tools: c.tools,
+  starts_on: c.startsOn,
+  ends_on: c.endsOn,
+  registration_opens: c.registrationOpens,
+  registration_closes: c.registrationCloses,
+  session_time: c.sessionTime,
+  delivery_format: c.deliveryFormat,
+  location: c.location,
+  capacity: c.capacity,
+  audience: c.audience,
+  outcomes: c.outcomes,
+  benefits: c.benefits,
+  activities: c.activities,
+  faqs: c.faqs,
+  currency: c.currency,
+  price: c.price,
+  early_price: c.earlyPrice,
+  early_deadline: c.earlyDeadline,
+  pricing_note: c.pricingNote,
+  payment_instructions: c.paymentInstructions,
+  whatsapp_url: c.whatsappUrl,
+  show_on_dashboard: c.showOnDashboard,
+  show_banner: c.showBanner,
+  show_on_homepage: c.showOnHomepage,
+  is_featured: c.isFeatured,
+  visibility: c.visibility,
+  status: c.status,
+});
+const toCampaignRegistration = (r: Row): CampaignRegistration => ({
+  id: r.id,
+  reference: r.reference,
+  campaignId: r.campaign_id,
+  userId: r.user_id ?? null,
+  fullName: r.full_name,
+  email: r.email,
+  whatsapp: r.whatsapp,
+  currentStatus: r.current_status,
+  excelLevel: r.excel_level,
+  powerbiLevel: r.powerbi_level,
+  sqlLevel: r.sql_level,
+  hasLaptop: !!r.has_laptop,
+  goal: r.goal,
+  heardFrom: r.heard_from ?? "",
+  amountDue: Number(r.amount_due),
+  currency: r.currency,
+  status: r.status,
+  payerReference: r.payer_reference ?? null,
+  payerNote: r.payer_note ?? null,
+  submittedAt: r.submitted_at ?? null,
+  amountPaid: num(r.amount_paid),
+  verifiedAt: r.verified_at ?? null,
+  adminNote: r.admin_note ?? null,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+/** Postgres sends plain unique-violation text for a reused address; say it plainly. */
+const campaignError = (e: unknown) =>
+  e instanceof Error && /campaigns_slug_key|duplicate key/.test(e.message) ? new BackendError("Another campaign already uses that address. Change the URL slug.") : e;
 
 const toApplication = (r: Row): ProgrammeApplication => ({
   id: r.id,
@@ -1058,6 +1174,37 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         () => undefined,
       );
     },
+    async listCampaigns() {
+      return (check(await sb.rpc("list_public_campaigns")) as Row[]).map(toCampaign);
+    },
+    async getCampaign(slug) {
+      const row = check(await sb.rpc("get_campaign", { p_slug: slug })) as Row | null;
+      return row ? toCampaign(row) : null;
+    },
+    async registerForCampaign(slug, i) {
+      return check(
+        await sb.rpc("register_for_campaign", {
+          p_slug: slug, p_full_name: i.fullName, p_email: i.email, p_whatsapp: i.whatsapp, p_current_status: i.currentStatus,
+          p_excel: i.excelLevel, p_powerbi: i.powerbiLevel, p_sql: i.sqlLevel, p_has_laptop: i.hasLaptop, p_goal: i.goal, p_heard_from: i.heardFrom,
+        }),
+      ) as CampaignTicket;
+    },
+    async lookupCampaignRegistration(reference, email) {
+      return (check(await sb.rpc("lookup_campaign_registration", { p_reference: reference, p_email: email })) as CampaignTicket | null) ?? null;
+    },
+    async submitCampaignPayment(reference, email, payerReference, note) {
+      return check(await sb.rpc("submit_campaign_payment", { p_reference: reference, p_email: email, p_payer_reference: payerReference, p_note: note })) as CampaignTicket;
+    },
+    async listMyCampaignRegistrations() {
+      return (check(await sb.rpc("my_campaign_registrations")) as CampaignTicket[]) ?? [];
+    },
+    async trackCampaign(campaignId, kind) {
+      try {
+        await sb.rpc("track_campaign", { p_campaign: campaignId, p_kind: kind });
+      } catch {
+        /* counting must never get in the way */
+      }
+    },
     async listEvents() {
       return (check(await sb.rpc("list_public_events")) as Row[]).map((r) => toEvent(r));
     },
@@ -1431,6 +1578,58 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async setAttendance(registrationId, status) {
         check(await sb.rpc("admin_set_attendance", { p_registration_id: registrationId, p_status: status }));
+      },
+      async listAllCampaigns() {
+        const rows = check(await sb.from("campaigns").select("*").order("created_at", { ascending: false })) as Row[];
+        const stats = await backend.admin.campaignStats();
+        const now = Date.now();
+        return rows.map((r) => {
+          const st = stats.find((x) => x.campaignId === r.id);
+          const early = r.early_price !== null && (!r.early_deadline || new Date(r.early_deadline).getTime() >= now);
+          return toCampaign({ ...r, seats_taken: st?.seatsTaken ?? 0, current_price: early ? r.early_price : (r.price ?? 0), registration_state: null });
+        });
+      },
+      async saveCampaign(input) {
+        try {
+          const row = fromCampaign(input);
+          const saved = input.id
+            ? (check(await sb.from("campaigns").update(row).eq("id", input.id).select("slug").single()) as Row)
+            : (check(await sb.from("campaigns").insert(row).select("slug").single()) as Row);
+          const full = await backend.getCampaign(saved.slug);
+          if (!full) throw new BackendError("Saved, but couldn't load the campaign again. Refresh the page.");
+          return full;
+        } catch (e) {
+          throw campaignError(e);
+        }
+      },
+      async deleteCampaign(id) {
+        const { count } = await sb.from("campaign_registrations").select("id", { count: "exact", head: true }).eq("campaign_id", id);
+        if (count) throw new BackendError("People have registered for this campaign, so it can't be deleted. Archive it instead.");
+        check(await sb.from("campaigns").delete().eq("id", id));
+      },
+      async campaignStats() {
+        return (check(await sb.rpc("admin_campaign_stats")) as Row[]).map((r) => ({
+          campaignId: r.campaign_id,
+          registrations: r.registrations,
+          pending: r.pending,
+          submitted: r.submitted,
+          verified: r.verified,
+          cancelled: r.cancelled,
+          revenue: Number(r.revenue),
+          views: r.views,
+          impressions: r.impressions,
+          clicks: r.clicks,
+          submissions: r.submissions,
+          seatsTaken: r.seats_taken,
+        }));
+      },
+      async listCampaignRegistrations(campaignId) {
+        let q = sb.from("campaign_registrations").select("*").order("created_at", { ascending: false }).limit(5000);
+        if (campaignId) q = q.eq("campaign_id", campaignId);
+        return (check(await q) as Row[]).map(toCampaignRegistration);
+      },
+      async updateCampaignRegistration(id, status, amountPaid, note) {
+        check(await sb.rpc("admin_update_campaign_registration", { p_id: id, p_status: status, p_amount_paid: amountPaid, p_note: note }));
       },
       async uploadEventImage(file) {
         if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) throw new BackendError("Use a PNG, JPEG or WebP image.");

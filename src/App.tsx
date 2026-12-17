@@ -55,6 +55,12 @@ const Projects = lazy(() => import("@/pages/Projects"));
 const ProjectDetail = lazy(() => import("@/pages/ProjectDetail"));
 const Certificates = lazy(() => import("@/pages/Certificates"));
 const Events = lazy(() => import("@/pages/Events"));
+const ChallengesList = lazy(() => import("@/pages/Challenges"));
+const ChallengeDetail = lazy(() => import("@/pages/Challenges").then((m) => ({ default: m.ChallengeDetail })));
+const ChallengeStatus = lazy(() => import("@/pages/Challenges").then((m) => ({ default: m.ChallengeStatus })));
+const AdminCampaigns = lazy(() => import("@/pages/admin/AdminCampaigns"));
+const AdminCampaignForm = lazy(() => import("@/pages/admin/AdminCampaignForm"));
+const AdminCampaignRegistrations = lazy(() => import("@/pages/admin/AdminCampaignRegistrations"));
 const EventDetail = lazy(() => import("@/pages/EventDetail"));
 const Community = lazy(() => import("@/pages/Community"));
 const CommunityPost = lazy(() => import("@/pages/Community").then((m) => ({ default: m.CommunityPost })));
@@ -155,6 +161,11 @@ export function AppRoutes() {
           <Route path="events/new" element={<AdminEventForm />} />
           <Route path="events/:eventId" element={<AdminEventForm />} />
           <Route path="events/:eventId/registrations" element={<AdminEventRegistrations />} />
+          <Route path="challenges" element={<AdminCampaigns />} />
+          <Route path="challenges/new" element={<AdminCampaignForm />} />
+          <Route path="challenges/registrations" element={<AdminCampaignRegistrations />} />
+          <Route path="challenges/:campaignId" element={<AdminCampaignForm />} />
+          <Route path="challenges/:campaignId/registrations" element={<AdminCampaignRegistrations />} />
           <Route path="community" element={<AdminCommunity />} />
           <Route path="forum" element={<AdminForum />} />
           <Route path="settings" element={<Navigate to="/admin/settings/community" replace />} />
@@ -240,6 +251,9 @@ export function AppRoutes() {
           <Route path="projects/:slug" element={<ProjectDetail />} />
           <Route path="events" element={<Events />} />
           <Route path="events/:slug" element={<EventDetail />} />
+          <Route path="challenges" element={<ChallengesList />} />
+          <Route path="challenges/:slug" element={<ChallengeDetail />} />
+          <Route path="challenges/:slug/status" element={<ChallengeStatus />} />
           <Route path="community" element={<Community />} />
           <Route
             path="community/post/:id"

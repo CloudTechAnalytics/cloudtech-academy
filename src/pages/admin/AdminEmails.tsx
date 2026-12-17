@@ -20,6 +20,9 @@ const TEMPLATE_LABEL: Record<string, string> = {
   application_paid: "Application paid",
   application_notice: "New application (to you)",
   forum_reply: "Discussion reply",
+  campaign_registered: "Challenge registration",
+  campaign_confirmed: "Challenge confirmed",
+  campaign_notice: "Challenge notice (to you)",
 };
 const SAMPLE = {
   name: "Ngozi",
@@ -41,6 +44,9 @@ const SAMPLE = {
   title: "Stuck on the VLOOKUP exercise",
   place: "Excel for Data Analysis",
   excerpt: "Check that your lookup column is the first column in the range. That fixed it for me.",
+  challenge: "January 2027 Data Challenge",
+  dates: "12 Jan 2027 to 25 Jan 2027 · Mon–Fri, 7–9pm WAT",
+  status_link: "https://academy.cloudtechanalytics.com/challenges/january-2027-data-challenge/status?ref=CH-2701-7F3KQ",
 };
 /** The placeholders each template can use, besides {{name}}. */
 const PLACEHOLDERS: Record<string, string[]> = {
@@ -49,6 +55,8 @@ const PLACEHOLDERS: Record<string, string[]> = {
   application: ["reference", "programme", "batch", "fee", "plan", "payment_details", "whatsapp"],
   application_paid: ["programme", "batch", "amount", "email", "link"],
   forum_reply: ["replier", "what", "title", "place", "excerpt", "link"],
+  campaign_registered: ["reference", "challenge", "dates", "fee", "payment_details", "status_link", "whatsapp", "link"],
+  campaign_confirmed: ["reference", "challenge", "dates", "whatsapp", "link"],
 };
 /** Messages the admin can load into the composer with one click, then edit before sending. */
 const READY: { key: string; label: string; subject: string; body: string }[] = [

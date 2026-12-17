@@ -4,6 +4,7 @@
  * locally. Accounts here are not real accounts, and credentials and certificates can only be
  * verified in the same browser; the UI says so wherever it matters. Payment is simulated.
  */
+import { demoCampaigns, type CampaignStore } from "./demo-campaigns";
 import { BUNDLED_ASSESSMENTS, BUNDLED_COURSES, BUNDLED_PROJECTS } from "@/content";
 import type { AssessmentDef, Course } from "@/content/types";
 import { requiredExerciseIds } from "../lesson-format";
@@ -83,7 +84,7 @@ import {
 } from "./types";
 
 type StoredUser = User & { passwordHash: string; salt: string; joinedAt: string; publicSlug?: string; profilePublic?: boolean; headline?: string };
-type Store = {
+type Store = CampaignStore & {
   users: StoredUser[];
   sessionUserId: string | null;
   enrollments: Record<string, Enrollment[]>;
@@ -895,7 +896,9 @@ export function createDemoBackend(): Backend {
     }
     if (s.programmes.some((h) => h.userId === a.userId && h.trackId === a.trackId)) a.status = "enrolled";
   };
+  const campaigns = demoCampaigns({ load, save, current, requireAdmin, uid, accounts: () => backend.listPaymentAccounts() });
   const backend: Backend = {
+    ...campaigns.pub,
     mode: "demo",
 
     async getUser() {
@@ -2115,6 +2118,7 @@ export function createDemoBackend(): Backend {
     },
 
     admin: {
+      ...campaigns.admin,
       async getCommunitySettings() {
         requireAdmin();
         return load().community;

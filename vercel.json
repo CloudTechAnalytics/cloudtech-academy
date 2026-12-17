@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/challenge-page.js": { "includeFiles": ".env.production" }
+  },
   "trailingSlash": false,
   "rewrites": [
     {
@@ -13,6 +16,18 @@
     {
       "source": "/community/:path*",
       "destination": "/app"
+    },
+    {
+      "source": "/challenges",
+      "destination": "/app"
+    },
+    {
+      "source": "/challenges/:slug/status",
+      "destination": "/app"
+    },
+    {
+      "source": "/challenges/:slug",
+      "destination": "/api/challenge-page?slug=:slug"
     },
     {
       "source": "/events/:path*",

@@ -41,6 +41,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { BadgeArtwork } from "@/components/BadgeArtwork";
 import { ShareMenu } from "@/components/ShareMenu";
 import { DashboardConnect, StartingSoonBanner } from "@/components/CommunityWidgets";
+import { DashboardPromos, MyChallengeTickets } from "@/components/CampaignPromo";
 import { useReferralProgramme } from "@/lib/referral";
 import { useEvents, useMyRegistrations } from "@/lib/event-data";
 import { enrolmentState, isPaid, programmeCourseIds } from "@/lib/commerce";
@@ -392,6 +393,8 @@ export function MyHome() {
   return (
     <Page title={`Welcome back, ${firstName}`} intro="Pick up where you left off, and keep an eye on what's next.">
       <ResetNotice />
+      <MyChallengeTickets />
+      <DashboardPromos />
       {programmes.length > 0 && (
         <ul className="mb-6 grid gap-4 lg:grid-cols-2">
           {programmes.map((t) => (

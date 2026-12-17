@@ -911,6 +911,142 @@ export type ApplicationReceipt = {
 
 export type ApplicationStatus = "new" | "contacted" | "paid" | "enrolled" | "declined";
 
+/* ---------- challenges & promotions (campaigns) ---------- */
+
+export type CampaignCategory = "data_analytics" | "business_analysis" | "data_science" | "ai" | "cloud" | "other";
+export type CampaignStatus = "draft" | "published" | "unpublished" | "archived";
+export type CampaignRegistrationState = "not_open" | "open" | "closed" | "full";
+export type CampaignFaq = { q: string; a: string };
+
+/** A challenge or promotion: everything its landing page, promo card and registration form use. */
+export type Campaign = {
+  id: string;
+  slug: string;
+  title: string;
+  headline: string | null;
+  shortDescription: string | null;
+  description: string | null;
+  category: CampaignCategory;
+  coverImage: string | null;
+  videoUrl: string | null;
+  tools: string[];
+  /** Dates as YYYY-MM-DD. */
+  startsOn: string | null;
+  endsOn: string | null;
+  /** ISO instants. */
+  registrationOpens: string | null;
+  registrationCloses: string | null;
+  sessionTime: string | null;
+  deliveryFormat: "online" | "physical" | "hybrid";
+  location: string | null;
+  capacity: number | null;
+  audience: string[];
+  outcomes: string[];
+  benefits: string[];
+  activities: string[];
+  faqs: CampaignFaq[];
+  currency: string;
+  /** null or 0: free. */
+  price: number | null;
+  earlyPrice: number | null;
+  earlyDeadline: string | null;
+  pricingNote: string | null;
+  paymentInstructions: string | null;
+  whatsappUrl: string | null;
+  showOnDashboard: boolean;
+  showBanner: boolean;
+  showOnHomepage: boolean;
+  isFeatured: boolean;
+  visibility: "public" | "students";
+  status: CampaignStatus;
+  createdAt: string;
+  updatedAt: string;
+  /** Live numbers, worked out by the server. */
+  seatsTaken: number;
+  currentPrice: number;
+  registrationState: CampaignRegistrationState;
+};
+
+export type CampaignInput = Omit<Campaign, "id" | "createdAt" | "updatedAt" | "seatsTaken" | "currentPrice" | "registrationState"> & { id?: string };
+
+export type CampaignRegistrationStatus = "pending_payment" | "payment_submitted" | "payment_verified" | "confirmed" | "cancelled";
+export type SkillLevel = "none" | "beginner" | "intermediate" | "advanced";
+export type ParticipantStatus = "student" | "graduate" | "nysc" | "professional" | "other";
+
+export type CampaignRegisterInput = {
+  fullName: string;
+  email: string;
+  whatsapp: string;
+  currentStatus: ParticipantStatus;
+  excelLevel: SkillLevel;
+  powerbiLevel: SkillLevel;
+  sqlLevel: SkillLevel;
+  hasLaptop: boolean;
+  goal: string;
+  heardFrom: string;
+};
+
+/** A registration as its owner sees it (after registering, by reference + email, or on their dashboard). */
+export type CampaignTicket = {
+  reference: string;
+  status: CampaignRegistrationStatus;
+  fullName: string;
+  email: string;
+  amountDue: number;
+  currency: string;
+  amountPaid: number | null;
+  payerReference: string | null;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+  campaign: {
+    id: string;
+    slug: string;
+    title: string;
+    startsOn: string | null;
+    endsOn: string | null;
+    sessionTime: string | null;
+    whatsappUrl: string | null;
+    paymentInstructions: string | null;
+    coverImage: string | null;
+  };
+  accounts: Pick<PaymentAccount, "label" | "bankName" | "accountName" | "accountNumber" | "instructions" | "currency">[];
+};
+
+/** A registration as an admin sees it. */
+export type CampaignRegistration = CampaignRegisterInput & {
+  id: string;
+  reference: string;
+  campaignId: string;
+  userId: string | null;
+  amountDue: number;
+  currency: string;
+  status: CampaignRegistrationStatus;
+  payerReference: string | null;
+  payerNote: string | null;
+  submittedAt: string | null;
+  amountPaid: number | null;
+  verifiedAt: string | null;
+  adminNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CampaignStats = {
+  campaignId: string;
+  registrations: number;
+  pending: number;
+  submitted: number;
+  verified: number;
+  cancelled: number;
+  revenue: number;
+  views: number;
+  impressions: number;
+  clicks: number;
+  submissions: number;
+  seatsTaken: number;
+};
+
 /* ---------- referrals ---------- */
 
 /** The referral programme as an admin set it up. While it's off, learners don't see it. */
@@ -1122,6 +1258,16 @@ export interface Backend {
   /** Counts a press of a Community button. Never blocks the button. */
   trackCommunityClick(source: CommunitySource): Promise<void>;
   /** Every event that isn't a draft, soonest first. */
+  /** Published challenges this visitor may see ("students" ones only when signed in). */
+  listCampaigns(): Promise<Campaign[]>;
+  /** One challenge by address. Admins also get drafts (the preview). */
+  getCampaign(slug: string): Promise<Campaign | null>;
+  registerForCampaign(slug: string, input: CampaignRegisterInput): Promise<CampaignTicket>;
+  lookupCampaignRegistration(reference: string, email: string): Promise<CampaignTicket | null>;
+  submitCampaignPayment(reference: string, email: string, payerReference: string, note: string): Promise<CampaignTicket>;
+  listMyCampaignRegistrations(): Promise<CampaignTicket[]>;
+  /** Anonymous counts for a published challenge. Never throws. */
+  trackCampaign(campaignId: string, kind: "view" | "impression" | "click"): Promise<void>;
   listEvents(): Promise<AcademyEvent[]>;
   getEvent(slug: string): Promise<AcademyEvent | null>;
   /** Registers for an event. Anyone can; a signed-in learner's account is linked automatically. Registering twice returns the same registration. */
@@ -1215,6 +1361,13 @@ export interface Backend {
     setAttendance(registrationId: string, status: AttendanceStatus): Promise<void>;
     /** Uploads a cover or speaker image (PNG, JPEG or WebP, up to 2 MB) and returns its public URL. */
     uploadEventImage(file: File): Promise<string>;
+    listAllCampaigns(): Promise<Campaign[]>;
+    saveCampaign(input: CampaignInput): Promise<Campaign>;
+    /** Only a campaign nobody has registered for can be deleted; archive the others. */
+    deleteCampaign(id: string): Promise<void>;
+    campaignStats(): Promise<CampaignStats[]>;
+    listCampaignRegistrations(campaignId?: string): Promise<CampaignRegistration[]>;
+    updateCampaignRegistration(id: string, status: CampaignRegistrationStatus, amountPaid: number | null, note: string): Promise<void>;
     /** Every batch of every programme, open or closed. */
     listAllBatches(): Promise<ProgrammeBatch[]>;
     /** Creates the batch, or updates it when input.id is set. */
