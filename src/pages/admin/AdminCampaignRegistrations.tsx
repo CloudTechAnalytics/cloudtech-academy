@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import { CheckCircle2, Download, Mail, MessageCircle } from "lucide-react";
+import { CheckCircle2, Download, Mail, MessageCircle, Trash2 } from "lucide-react";
 import { getBackend, type Campaign, type CampaignRegistration, type CampaignRegistrationStatus } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { PARTICIPANT_STATUSES, REG_STATUSES, SKILL_LEVELS, downloadText, registrationsCsv } from "@/lib/campaigns";
@@ -50,6 +50,22 @@ function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRe
     setBusy(false);
   };
 
+  const remove = async () => {
+    const paid = inChallenge && (r.amountPaid ?? r.amountDue) > 0;
+    const warn = `Delete ${r.fullName}'s registration (${r.reference})?${paid ? " They're marked as paid: their place, payment record and progress will all be removed." : ""} This can't be undone.`;
+    if (!window.confirm(warn)) return;
+    setBusy(true);
+    note(null);
+    try {
+      await (await getBackend()).admin.deleteCampaignRegistration(r.id);
+      await onChanged();
+      note({ tone: "success", text: `Deleted ${r.fullName}'s registration.` });
+    } catch (e) {
+      note({ tone: "error", text: e instanceof Error ? e.message : "Couldn't delete." });
+      setBusy(false);
+    }
+  };
+
   return (
     <>
       <tr className={`cursor-pointer border-t border-line hover:bg-cream/40 ${open ? "bg-cream/40" : ""}`} onClick={() => setOpen((o) => !o)}>
@@ -87,12 +103,22 @@ function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRe
           )}
         </td>
         <td className={`${td} hidden whitespace-nowrap text-[0.8125rem] text-muted lg:table-cell`}>{formatDate(r.createdAt)}</td>
-        <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
+        <td className={`${td} whitespace-nowrap text-right`} onClick={(e) => e.stopPropagation()}>
           {(r.status === "pending_payment" || r.status === "payment_submitted") && (
             <Button className="!min-h-9 !px-3 !py-1.5 text-[0.8125rem]" loading={busy} onClick={() => void save("confirmed")}>
               <CheckCircle2 aria-hidden className="h-4 w-4" /> Confirm
             </Button>
           )}
+          <button
+            type="button"
+            onClick={() => void remove()}
+            disabled={busy}
+            title="Delete registration"
+            aria-label={`Delete ${r.fullName}'s registration`}
+            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg align-middle text-muted hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+          >
+            <Trash2 aria-hidden className="h-4 w-4" />
+          </button>
         </td>
       </tr>
       {open && (
@@ -153,6 +179,9 @@ function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRe
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
                   <Button variant="secondary" onClick={() => void save(status)} loading={busy} disabled={status === r.status && adminNote === (r.adminNote ?? "") && amount === String(r.amountPaid ?? r.amountDue)}>
                     Save
+                  </Button>
+                  <Button variant="secondary" className="!text-red-700" onClick={() => void remove()} disabled={busy}>
+                    <Trash2 aria-hidden className="h-4 w-4" /> Delete
                   </Button>
                   <p className="text-[0.8125rem] text-muted">Confirming emails them a link to the challenge room. "Payment verified" records the money without confirming the place yet.</p>
                 </div>

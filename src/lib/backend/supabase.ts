@@ -1657,6 +1657,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       async updateCampaignRegistration(id, status, amountPaid, note) {
         check(await sb.rpc("admin_update_campaign_registration", { p_id: id, p_status: status, p_amount_paid: amountPaid, p_note: note }));
       },
+      async deleteCampaignRegistration(id) {
+        check(await sb.from("campaign_registrations").delete().eq("id", id));
+      },
       async listCampaignDays(campaignId) {
         return (check(await sb.from("campaign_days").select("*").eq("campaign_id", campaignId).order("day_number")) as Row[]).map(toCampaignDay);
       },

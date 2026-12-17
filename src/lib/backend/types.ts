@@ -1401,6 +1401,8 @@ export interface Backend {
     campaignStats(): Promise<CampaignStats[]>;
     listCampaignRegistrations(campaignId?: string): Promise<CampaignRegistration[]>;
     updateCampaignRegistration(id: string, status: CampaignRegistrationStatus, amountPaid: number | null, note: string): Promise<void>;
+    /** Remove a registration for good, with its challenge progress. */
+    deleteCampaignRegistration(id: string): Promise<void>;
     listCampaignDays(campaignId: string): Promise<CampaignDay[]>;
     saveCampaignDay(input: CampaignDayInput): Promise<CampaignDay>;
     deleteCampaignDay(id: string): Promise<void>;

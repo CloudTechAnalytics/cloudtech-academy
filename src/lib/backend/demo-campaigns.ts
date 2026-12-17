@@ -220,7 +220,7 @@ export function demoCampaigns<S extends CampaignStore>({ load, save, current, re
 
   const admin: Pick<
     Backend["admin"],
-    "listAllCampaigns" | "saveCampaign" | "deleteCampaign" | "campaignStats" | "listCampaignRegistrations" | "updateCampaignRegistration" | "listCampaignDays" | "saveCampaignDay" | "deleteCampaignDay" | "campaignProgress"
+    "listAllCampaigns" | "saveCampaign" | "deleteCampaign" | "campaignStats" | "listCampaignRegistrations" | "updateCampaignRegistration" | "deleteCampaignRegistration" | "listCampaignDays" | "saveCampaignDay" | "deleteCampaignDay" | "campaignProgress"
   > = {
     async listCampaignDays(campaignId) {
       requireAdmin();
@@ -335,6 +335,13 @@ export function demoCampaigns<S extends CampaignStore>({ load, save, current, re
         updatedAt: now(),
       });
       void me;
+      save(s);
+    },
+    async deleteCampaignRegistration(id) {
+      requireAdmin();
+      const s = load();
+      s.campaignRegs = lists(s).regs.filter((r) => r.id !== id);
+      s.campaignProgress = lists(s).progress.filter((p) => p.registrationId !== id);
       save(s);
     },
   };
