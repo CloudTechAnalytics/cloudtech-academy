@@ -757,7 +757,8 @@ export function createDemoBackend(): Backend {
   if (typeof window !== "undefined") window.addEventListener("storage", (e) => e.key === KEY && notify());
 
   /** Records money received toward a learner's course or programme order and opens access. The caller saves. */
-  const recordPayment = (s: Store, i: RegisterPaymentInput) => {
+  /** `charge`, when given, is what a new order charges instead of the price (a fee agreed with an applicant). */
+  const recordPayment = (s: Store, i: RegisterPaymentInput, charge?: number | null) => {
     if (!s.users.some((u) => u.id === i.userId)) throw new BackendError("Student not found.");
     if (!(i.amount > 0)) throw new BackendError("Enter the amount received.");
     let order = s.courseOrders.find((o) => o.userId === i.userId && (o.status === "pending" || o.status === "partial") && (i.kind === "programme" ? o.trackId === i.targetId : o.courseId === i.targetId));
@@ -765,8 +766,8 @@ export function createDemoBackend(): Backend {
       const t = i.kind === "programme" ? programmeOf(s, i.targetId) : courses(s).find((c) => c.id === i.targetId);
       if (!t) throw new BackendError(i.kind === "programme" ? "Programme not found." : "Course not found.");
       const price = t.price ?? i.amount;
-      const charge = t.price == null ? i.amount : (coursePrice(t)?.amount ?? t.price);
-      order = { id: uid(), userId: i.userId, courseId: i.kind === "course" ? i.targetId : null, trackId: i.kind === "programme" ? i.targetId : null, currency: t.currency ?? "NGN", listAmount: price, amount: charge, status: "pending", provider: "manual", providerRef: null, note: null, createdAt: now(), paidAt: null };
+      const amount = charge ?? (t.price == null ? i.amount : (coursePrice(t)?.amount ?? t.price));
+      order = { id: uid(), userId: i.userId, courseId: i.kind === "course" ? i.targetId : null, trackId: i.kind === "programme" ? i.targetId : null, currency: t.currency ?? "NGN", listAmount: price, amount, status: "pending", provider: "manual", providerRef: null, note: null, createdAt: now(), paidAt: null };
       s.courseOrders.push(order);
     }
     const n = s.orderPayments.filter((p) => p.orderId === order!.id).length;
@@ -878,6 +879,8 @@ export function createDemoBackend(): Backend {
     if (!a?.userId) return;
     for (const p of a.payments) {
       if (p.applied) continue;
+      const open = s.courseOrders.find((o) => o.userId === a.userId && o.trackId === a.trackId && (o.status === "pending" || o.status === "partial"));
+      if (open && a.agreedAmount && open.amount !== a.agreedAmount) open.amount = a.agreedAmount;
       recordPayment(s, {
         userId: a.userId,
         kind: "programme",
@@ -887,7 +890,7 @@ export function createDemoBackend(): Backend {
         reference: p.reference,
         paidOn: p.paidOn,
         note: `Application ${a.reference}${p.note ? ` · ${p.note}` : ""}`,
-      });
+      }, a.agreedAmount);
       p.applied = true;
     }
     if (s.programmes.some((h) => h.userId === a.userId && h.trackId === a.trackId)) a.status = "enrolled";
@@ -1762,7 +1765,7 @@ export function createDemoBackend(): Backend {
         let ref: string;
         do ref = `APP-${now().slice(2, 4)}${now().slice(5, 7)}-${uid().replace(/-/g, "").slice(0, 5).toUpperCase()}`;
         while (s.applications.some((a) => a.reference === ref));
-        app = { id: uid(), reference: ref, trackId: input.trackId, status: "new", adminNote: null, userId: s.users.find((u) => u.email.toLowerCase() === email)?.id ?? null, createdAt: now(), payments: [], ...fields };
+        app = { id: uid(), reference: ref, trackId: input.trackId, status: "new", adminNote: null, agreedAmount: null, userId: s.users.find((u) => u.email.toLowerCase() === email)?.id ?? null, createdAt: now(), payments: [], ...fields };
         s.applications.push(app);
       }
       save(s);
@@ -2372,7 +2375,7 @@ export function createDemoBackend(): Backend {
       async listApplications() {
         requireAdmin();
         return load()
-          .applications.map(({ payments, ...a }) => ({ ...a, amountPaid: payments.reduce((n, p) => n + p.amount, 0) }))
+          .applications.map(({ payments, ...a }) => ({ ...a, agreedAmount: a.agreedAmount ?? null, amountPaid: payments.reduce((n, p) => n + p.amount, 0) }))
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       },
       async updateApplication(id, status, note) {
@@ -2399,6 +2402,23 @@ export function createDemoBackend(): Backend {
         syncApplication(s, a.id);
         save(s);
         return a.status;
+      },
+      async setApplicationFee(id, amount) {
+        requireAdmin();
+        if (amount !== null && !(amount > 0)) throw new BackendError("The agreed fee must be above zero.");
+        const s = load();
+        const a = s.applications.find((x) => x.id === id);
+        if (!a) throw new BackendError("Application not found.");
+        a.agreedAmount = amount;
+        a.updatedAt = now();
+        const o = a.userId ? s.courseOrders.find((x) => x.userId === a.userId && x.trackId === a.trackId && (x.status === "pending" || x.status === "partial")) : undefined;
+        if (o) {
+          const t = programmeOf(s, a.trackId);
+          o.amount = amount ?? (t ? (coursePrice(t)?.amount ?? o.amount) : o.amount);
+          recomputeOrder(s, o.id);
+          if (a.status === "paid" && s.programmes.some((h) => h.userId === a.userId && h.trackId === a.trackId)) a.status = "enrolled";
+        }
+        save(s);
       },
       async deleteApplication(id) {
         requireAdmin();

@@ -963,6 +963,8 @@ export type ProgrammeApplication = {
   status: ApplicationStatus;
   adminNote: string | null;
   userId: string | null;
+  /** A fee agreed with this applicant (a special offer), or null for the programme's normal price. */
+  agreedAmount: number | null;
   /** Total recorded against this application. */
   amountPaid: number;
   createdAt: string;
@@ -1224,6 +1226,8 @@ export interface Backend {
     updateApplication(id: string, status: ApplicationStatus, note: string): Promise<void>;
     /** Money received. Opens the programme when the applicant has an account; otherwise emails them a link to create one. Returns the new status. */
     recordApplicationPayment(id: string, input: ApplicationPaymentInput): Promise<ApplicationStatus>;
+    /** Sets the fee agreed with an applicant, or null for the programme's normal price. Re-prices their open order. */
+    setApplicationFee(id: string, amount: number | null): Promise<void>;
     deleteApplication(id: string): Promise<void>;
     /** The programme's students and their batches. */
     listRoster(trackId: string): Promise<RosterStudent[]>;

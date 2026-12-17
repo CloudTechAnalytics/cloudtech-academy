@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Copy, Mail, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, FileDown, Mail, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { getBackend, type ApplicationStatus, type BatchInput, type ProgrammeApplication, type ProgrammeBatch } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { useProgrammes } from "@/lib/data";
 import { coursePrice, formatPrice, isPaid } from "@/lib/commerce";
 import { formatDate } from "@/lib/format";
+import { downloadInvoice } from "@/lib/invoice";
 import { SITE } from "@/lib/site";
 import type { Track } from "@/content/tracks";
 import { Button, buttonClass } from "@/components/Button";
@@ -42,7 +43,9 @@ const programmeName = (programmes: Track[], id: string) => {
 
 function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeApplication; programmes: Track[]; onChanged: () => Promise<unknown>; note: (m: Msg) => void }) {
   const track = programmes.find((p) => p.id === a.trackId);
-  const price = track ? coursePrice(track) : null;
+  const listed = track ? coursePrice(track) : null;
+  // What this applicant owes: the fee agreed with them, else the programme's price (with any running promotion).
+  const price = listed ? { ...listed, amount: a.agreedAmount ?? listed.amount } : null;
   const firstPart = price && a.plan === "two_part" ? Math.round(price.amount * (track?.firstPercent ?? 50)) / 100 : null;
   const suggested = price ? (a.amountPaid === 0 ? (firstPart ?? price.amount) : Math.max(0, price.amount - a.amountPaid)) : 0;
 
@@ -56,6 +59,8 @@ function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeAppli
   const [paidOn, setPaidOn] = useState(new Date().toISOString().slice(0, 10));
   const [payNote, setPayNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [fee, setFee] = useState(a.agreedAmount ? String(a.agreedAmount) : "");
+  const [making, setMaking] = useState(false);
 
   const first = a.fullName.split(" ")[0];
   const wa = `https://wa.me/${waNumber(a.whatsapp)}?text=${encodeURIComponent(`Hello ${first}, this is CloudTech Academy about your application for ${programmeName(programmes, a.trackId)} (${a.reference}).`)}`;
@@ -87,6 +92,41 @@ function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeAppli
       ? `${a.fullName} is enrolled: their programme is open in their account.`
       : `Payment recorded. ${a.fullName} has no account yet, so we've emailed them a link to create one with ${a.email}. Their programme opens as soon as they do.`;
   });
+  const saveFee = (value: number | null) => run(async () => {
+    if (value !== null && !(value > 0)) throw new Error("Enter the agreed fee, or leave it empty for the normal price.");
+    await (await getBackend()).admin.setApplicationFee(a.id, value);
+    return value === null
+      ? `${a.fullName} pays the normal price again.`
+      : `${a.fullName}'s fee is now ${formatPrice(value, price?.currency)}. Their invoice and payments use it.`;
+  });
+  const invoice = async () => {
+    if (!track || !price || !listed) return note({ tone: "error", text: "This programme has no price set." });
+    setMaking(true);
+    try {
+      const accounts = (await (await getBackend()).admin.listAllPaymentAccounts()).filter((x) => x.active && x.currency === price.currency);
+      await downloadInvoice({
+        reference: a.reference,
+        issuedOn: new Date(),
+        name: a.fullName,
+        email: a.email,
+        whatsapp: a.whatsapp,
+        programme: programmeName(programmes, a.trackId),
+        batch: a.batchLabel,
+        duration: track.durationLabel ?? null,
+        currency: price.currency,
+        listAmount: listed.listAmount,
+        amountDue: price.amount,
+        discountLabel: a.agreedAmount !== null ? "Special enrolment discount" : (track.discountLabel ?? "Discount"),
+        paid: a.amountPaid,
+        twoPart: firstPart !== null ? { first: firstPart, secondDueDays: track.secondDueDays ?? 30 } : null,
+        accounts,
+      });
+    } catch (e) {
+      note({ tone: "error", text: e instanceof Error ? e.message : "Couldn't make the invoice." });
+    }
+    setMaking(false);
+  };
+  const feeValue = fee.trim() ? Number(fee.replace(/,/g, "")) : null;
   const remove = () => {
     const warning = paidLocked
       ? `Delete ${a.fullName}'s application (${a.reference})?
@@ -202,6 +242,35 @@ This can't be undone.`
                 Save status and note
               </Button>
             </div>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-line p-4">
+            <div className="grid gap-3 sm:grid-cols-[14rem_1fr] sm:items-end">
+              <TextField
+                label={`Agreed fee${price ? ` (${price.currency})` : ""}`}
+                inputMode="decimal"
+                value={fee}
+                onChange={(e) => setFee(e.target.value)}
+                placeholder={listed ? listed.amount.toLocaleString() : ""}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => void saveFee(feeValue)} loading={busy} disabled={feeValue === a.agreedAmount}>
+                  Save fee
+                </Button>
+                {a.agreedAmount !== null && (
+                  <Button variant="ghost" onClick={() => { setFee(""); void saveFee(null); }} disabled={busy}>
+                    Use normal price
+                  </Button>
+                )}
+                <Button onClick={() => void invoice()} loading={making} disabled={!price}>
+                  <FileDown aria-hidden className="h-4 w-4" /> Download invoice
+                </Button>
+              </div>
+            </div>
+            <p className="mt-2 text-[0.8125rem] text-muted">
+              For a price you've agreed with this applicant. Leave it empty for the normal price
+              {listed ? ` (${formatPrice(listed.amount, listed.currency)})` : ""}. The invoice shows the normal price, the discount, what's paid and your bank details.
+            </p>
           </div>
 
           {a.status !== "declined" && (

@@ -209,6 +209,7 @@ const toApplication = (r: Row): ProgrammeApplication => ({
   status: r.status,
   adminNote: r.admin_note ?? null,
   userId: r.user_id ?? null,
+  agreedAmount: r.agreed_amount == null ? null : Number(r.agreed_amount),
   amountPaid: ((r.application_payments ?? []) as Row[]).reduce((n, p) => n + Number(p.amount), 0),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -1354,6 +1355,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         return check(
           await sb.rpc("admin_record_application_payment", { p_app: id, p_amount: p.amount, p_method: p.method, p_reference: p.reference, p_paid_on: p.paidOn || null, p_note: p.note }),
         ) as ApplicationStatus;
+      },
+      async setApplicationFee(id, amount) {
+        check(await sb.rpc("admin_set_application_fee", { p_app: id, p_amount: amount }));
       },
       async deleteApplication(id) {
         check(await sb.from("programme_applications").delete().eq("id", id));
