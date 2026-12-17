@@ -12,9 +12,9 @@
     { "days": "Days 9–12", "name": "SQL", "note": "Query real databases" },
     { "days": "Days 13–14", "name": "Project", "note": "Build and present" }
   ],
-  "price": "₦15,000",
-  "early_price": "₦10,000",
-  "early_note": "Early bird until 31 Dec",
+  "price": "₦10,000",
+  "early_price": "₦7,500",
+  "early_note": "Early bird until 26 Dec",
   "places": "50 places",
   "cta": "Register now",
   "url": "academy.cloudtechanalytics.com/challenges"
