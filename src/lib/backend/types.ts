@@ -1136,6 +1136,22 @@ export type ProgrammeApplication = {
   updatedAt: string;
 };
 
+/** One payment recorded on an application. linked: it has been moved onto the learner's account (they signed up), so it also shows among their payments. */
+export type ApplicationPaymentRow = {
+  id: string;
+  applicationId: string;
+  applicationReference: string;
+  fullName: string;
+  email: string;
+  trackId: string;
+  amount: number;
+  method: string | null;
+  reference: string | null;
+  paidOn: string | null;
+  note: string | null;
+  linked: boolean;
+};
+
 export type ApplicationPaymentInput = { amount: number; method: string; reference: string; paidOn: string; note: string };
 
 export type StudentSummary = {
@@ -1419,6 +1435,7 @@ export interface Backend {
     updateApplication(id: string, status: ApplicationStatus, note: string): Promise<void>;
     /** Money received. Opens the programme when the applicant has an account; otherwise emails them a link to create one. Returns the new status. */
     recordApplicationPayment(id: string, input: ApplicationPaymentInput): Promise<ApplicationStatus>;
+    listApplicationPayments(): Promise<ApplicationPaymentRow[]>;
     /** Sets the fee agreed with an applicant, or null for the programme's normal price. Re-prices their open order. */
     setApplicationFee(id: string, amount: number | null): Promise<void>;
     deleteApplication(id: string): Promise<void>;

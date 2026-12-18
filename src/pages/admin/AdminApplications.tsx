@@ -41,6 +41,63 @@ const programmeName = (programmes: Track[], id: string) => {
   return t ? (t.programmeName ?? t.title) : id;
 };
 
+/** What an applicant owes in total: the fee agreed with them, else the programme's price (with any running promotion). */
+export const applicationFee = (a: ProgrammeApplication, programmes: Track[]) => {
+  const track = programmes.find((p) => p.id === a.trackId);
+  const listed = track ? coursePrice(track) : null;
+  return listed ? { amount: a.agreedAmount ?? listed.amount, currency: listed.currency } : null;
+};
+
+/** Sums per currency, shown as "₦200,000" (or "₦200,000 + $50" when currencies mix). */
+const moneyText = (m: Record<string, number>) => {
+  const parts = Object.entries(m).filter(([, v]) => v > 0);
+  return parts.length ? parts.map(([c, v]) => formatPrice(v, c)).join(" + ") : formatPrice(0, "NGN");
+};
+const addTo = (m: Record<string, number>, currency: string, v: number) => {
+  m[currency] = (m[currency] ?? 0) + v;
+};
+
+/** The headline numbers for the applications in view: how many, how many paid, money in and money still owed. */
+function ApplicationKpis({ apps, programmes }: { apps: ProgrammeApplication[]; programmes: Track[] }) {
+  const live = apps.filter((a) => a.status !== "declined");
+  const paid = live.filter((a) => a.status === "paid" || a.status === "enrolled");
+  const toFollow = live.filter((a) => a.status === "new").length;
+  const received: Record<string, number> = {};
+  const owed: Record<string, number> = {};
+  const pipeline: Record<string, number> = {};
+  let owing = 0;
+  for (const a of apps) {
+    const fee = applicationFee(a, programmes);
+    const currency = fee?.currency ?? "NGN";
+    if (a.amountPaid > 0) addTo(received, currency, a.amountPaid);
+    if (!fee || a.status === "declined") continue;
+    if (a.amountPaid > 0 || a.status === "paid" || a.status === "enrolled") {
+      const left = Math.max(0, fee.amount - a.amountPaid);
+      if (left > 0) owing++;
+      addTo(owed, currency, left);
+    } else addTo(pipeline, currency, fee.amount);
+  }
+  const rate = live.length ? Math.round((paid.length / live.length) * 100) : 0;
+  const tiles: [string, string, string][] = [
+    ["Applications", String(live.length), toFollow ? `${toFollow} new to follow up` : "All followed up"],
+    ["Paid", String(paid.length), `${rate}% of applications`],
+    ["Money received", moneyText(received), "Recorded on applications"],
+    ["Balance owed", moneyText(owed), owing ? `${owing} still paying` : "Nobody owes"],
+    ["Open pipeline", moneyText(pipeline), "If new and contacted applicants pay"],
+  ];
+  return (
+    <dl className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      {tiles.map(([k, v, hint]) => (
+        <div key={k} className="rounded-xl border border-line bg-paper px-4 py-3">
+          <dt className="text-[0.75rem] font-semibold uppercase tracking-wide text-muted">{k}</dt>
+          <dd className="mt-1 font-serif text-[1.5rem] leading-tight">{v}</dd>
+          <dd className="mt-0.5 text-[0.8125rem] text-muted">{hint}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeApplication; programmes: Track[]; onChanged: () => Promise<unknown>; note: (m: Msg) => void }) {
   const track = programmes.find((p) => p.id === a.trackId);
   const listed = track ? coursePrice(track) : null;
@@ -338,6 +395,7 @@ function Applications({ programmes, note }: { programmes: Track[]; note: (m: Msg
 
   return (
     <>
+      <ApplicationKpis apps={data.filter((a) => !programme || a.trackId === programme)} programmes={programmes} />
       <div className="flex flex-wrap gap-2">
         {counts.map(([s, n]) => (
           <button key={s} type="button" onClick={() => setStatus(status === s ? "" : s)} className={`rounded-full border px-3 py-1 text-[0.8125rem] ${status === s ? "border-ink bg-ink text-paper" : "border-line-strong"}`}>

@@ -1529,6 +1529,16 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
           await sb.rpc("admin_record_application_payment", { p_app: id, p_amount: p.amount, p_method: p.method, p_reference: p.reference, p_paid_on: p.paidOn || null, p_note: p.note }),
         ) as ApplicationStatus;
       },
+      async listApplicationPayments() {
+        const rows = check(await sb.from("application_payments").select("*, programme_applications(reference, full_name, email, track_id)").order("paid_on", { ascending: false }).limit(2000)) as Row[];
+        return rows.map((r) => {
+          const a = (r.programme_applications ?? {}) as Row;
+          return {
+            id: r.id, applicationId: r.application_id, applicationReference: a.reference ?? "", fullName: a.full_name ?? "Unknown", email: a.email ?? "", trackId: a.track_id ?? "",
+            amount: Number(r.amount), method: r.method ?? null, reference: r.reference ?? null, paidOn: r.paid_on ?? null, note: r.note ?? null, linked: r.order_payment_id != null,
+          };
+        });
+      },
       async setApplicationFee(id, amount) {
         check(await sb.rpc("admin_set_application_fee", { p_app: id, p_amount: amount }));
       },

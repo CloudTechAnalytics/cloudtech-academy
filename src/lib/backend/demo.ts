@@ -2407,6 +2407,15 @@ export function createDemoBackend(): Backend {
         save(s);
         return a.status;
       },
+      async listApplicationPayments() {
+        requireAdmin();
+        return load().applications.flatMap((a) =>
+          a.payments.map((p, i) => ({
+            id: `${a.id}-${i}`, applicationId: a.id, applicationReference: a.reference, fullName: a.fullName, email: a.email, trackId: a.trackId,
+            amount: p.amount, method: p.method || null, reference: p.reference || null, paidOn: p.paidOn || null, note: p.note || null, linked: !!p.applied,
+          })),
+        );
+      },
       async setApplicationFee(id, amount) {
         requireAdmin();
         if (amount !== null && !(amount > 0)) throw new BackendError("The agreed fee must be above zero.");

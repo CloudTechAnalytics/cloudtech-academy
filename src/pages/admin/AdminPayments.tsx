@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { Link } from "react-router";
 import { MenuPanel } from "@/components/MenuPanel";
 import { Check, FileText, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
 import { getBackend, type AdminPayment, type PaymentAccount, type PaymentSettings, type PaymentStatus } from "@/lib/backend";
@@ -16,6 +17,8 @@ const selectCls = "rounded-lg border border-line-strong bg-paper px-3 py-2 text-
 const field = "mt-1.5 block w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-[0.9375rem]";
 
 const STATUS: Record<PaymentStatus, string> = { pending: "Not paid yet", submitted: "Awaiting confirmation", confirmed: "Confirmed", rejected: "Rejected" };
+type OutsidePayment = { id: string; kind: "Application" | "Challenge"; name: string; email: string; what: string; ref: string; amount: number; currency: string; date: string | null; detail: string; to: string };
+
 const overdue = (p: AdminPayment) => p.status !== "confirmed" && !!p.dueAt && new Date(p.dueAt) < new Date();
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -228,16 +231,53 @@ function AccountsAndSettings({ accounts, settings, reload, note }: { accounts: P
 export default function AdminPayments() {
   const { data, error, reload } = useAdminData(async () => {
     const b = await getBackend();
-    const [payments, accounts, settings, students, courses, sales] = await Promise.all([
+    const [payments, accounts, settings, students, courses, sales, appPayments, campaignRegs, campaigns] = await Promise.all([
       b.admin.listPayments(),
       b.admin.listAllPaymentAccounts(),
       b.getPaymentSettings(),
       b.admin.listStudents(),
       b.listCourses({ includeUnpublished: true }),
       b.listProgrammeSales(),
+      b.admin.listApplicationPayments(),
+      b.admin.listCampaignRegistrations(),
+      b.admin.listAllCampaigns(),
     ]);
     const programmes = TRACKS.filter((t) => (sales[t.id]?.access ?? t.access) === "paid");
-    return { payments, accounts, settings, students, courses, programmes };
+    // Money that isn't on a learner account: application payments from people who haven't signed up yet
+    // (once they do, the payment moves onto their account and shows in the main table), and challenge fees.
+    const outside: OutsidePayment[] = [
+      ...appPayments
+        .filter((p) => !p.linked)
+        .map((p) => ({
+          id: `app-${p.id}`,
+          kind: "Application" as const,
+          name: p.fullName,
+          email: p.email,
+          what: TRACKS.find((t) => t.id === p.trackId)?.programmeName ?? TRACKS.find((t) => t.id === p.trackId)?.title ?? p.trackId,
+          ref: p.applicationReference,
+          amount: p.amount,
+          currency: TRACKS.find((t) => t.id === p.trackId)?.currency ?? "NGN",
+          date: p.paidOn,
+          detail: [p.method, p.reference && p.reference !== p.applicationReference ? p.reference : null, "no account yet"].filter(Boolean).join(" · "),
+          to: "/admin/applications",
+        })),
+      ...campaignRegs
+        .filter((r) => (r.status === "payment_verified" || r.status === "confirmed") && (r.amountPaid ?? r.amountDue) > 0)
+        .map((r) => ({
+          id: `ch-${r.id}`,
+          kind: "Challenge" as const,
+          name: r.fullName,
+          email: r.email,
+          what: campaigns.find((c) => c.id === r.campaignId)?.title ?? "Challenge",
+          ref: r.reference,
+          amount: r.amountPaid ?? r.amountDue,
+          currency: r.currency,
+          date: r.verifiedAt?.slice(0, 10) ?? null,
+          detail: r.payerReference ?? "",
+          to: `/admin/challenges/${r.campaignId}/registrations`,
+        })),
+    ].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+    return { payments, accounts, settings, students, courses, programmes, outside };
   });
   const [filter, setFilter] = useState("attention");
   const [msg, setMsg] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -264,9 +304,23 @@ export default function AdminPayments() {
   if (!data) return <PageLoading />;
 
   const all = data.payments;
-  const confirmedTotal: Record<string, number> = {};
-  for (const p of all) if (p.status === "confirmed") confirmedTotal[p.currency] = (confirmedTotal[p.currency] ?? 0) + p.amount;
+  const add = (m: Record<string, number>, c: string, v: number) => void (m[c] = (m[c] ?? 0) + v);
+  const fromAccounts: Record<string, number> = {};
+  const fromApplications: Record<string, number> = {};
+  const fromChallenges: Record<string, number> = {};
+  const total: Record<string, number> = {};
+  for (const p of all) if (p.status === "confirmed") add(fromAccounts, p.currency, p.amount);
+  for (const p of data.outside) add(p.kind === "Application" ? fromApplications : fromChallenges, p.currency, p.amount);
+  for (const m of [fromAccounts, fromApplications, fromChallenges]) for (const [c, v] of Object.entries(m)) add(total, c, v);
   const money = (m: Record<string, number>) => (Object.keys(m).length ? Object.entries(m).map(([c, v]) => formatPrice(v, c)).join(" + ") : "—");
+  const breakdown = [
+    ["learner accounts", fromAccounts],
+    ["applications", fromApplications],
+    ["challenges", fromChallenges],
+  ]
+    .filter(([, m]) => Object.keys(m as Record<string, number>).length)
+    .map(([k, m]) => `${money(m as Record<string, number>)} ${k}`)
+    .join(" · ");
   const awaiting = all.filter((p) => p.status === "submitted").length;
   const late = all.filter(overdue).length;
   const partPaid = new Set(all.filter((p) => p.orderStatus === "partial").map((p) => p.orderId)).size;
@@ -302,14 +356,15 @@ export default function AdminPayments() {
 
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["Confirmed revenue", money(confirmedTotal)],
-          ["Awaiting confirmation", String(awaiting)],
-          ["Overdue", String(late)],
-          ["Part-paid orders", String(partPaid)],
-        ].map(([label, value]) => (
+          ["Total received", money(total), breakdown],
+          ["Awaiting confirmation", String(awaiting), ""],
+          ["Overdue", String(late), ""],
+          ["Part-paid orders", String(partPaid), ""],
+        ].map(([label, value, hint]) => (
           <div key={label} className="rounded-2xl border border-line bg-paper p-5">
             <dt className="text-[0.875rem] text-muted">{label}</dt>
             <dd className="mt-2 font-serif text-[1.7rem] leading-none">{value}</dd>
+            {hint && <dd className="mt-2 text-[0.8125rem] text-muted">{hint}</dd>}
           </div>
         ))}
       </dl>
@@ -402,6 +457,51 @@ export default function AdminPayments() {
           </tbody>
         </table>
       </div>
+
+      {data.outside.length > 0 && (
+        <section className="mt-10" aria-labelledby="outside-title">
+          <h2 id="outside-title" className="font-serif text-[1.3rem]">
+            Applications and challenges
+          </h2>
+          <p className="mt-1 max-w-2xl text-[0.9375rem] text-muted">
+            Money recorded on applications from people who haven't made an account yet, and confirmed challenge fees. When an applicant signs up, their payment moves into the table above.
+          </p>
+          <div className="table-scroll mt-4 rounded-2xl border border-line bg-paper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>For</th>
+                  <th>Amount</th>
+                  <th>Details</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.outside.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      {p.name}
+                      <span className="block text-[0.75rem] text-muted">{p.email}</span>
+                    </td>
+                    <td>
+                      <Link to={p.to} className="hover:text-brass-dark hover:underline">
+                        {p.what}
+                      </Link>
+                      <span className="block text-[0.75rem] text-muted">
+                        {p.kind} · <span className="font-mono">{p.ref}</span>
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap">{formatPrice(p.amount, p.currency)}</td>
+                    <td className="max-w-[14rem] text-[0.875rem] text-muted">{p.detail || "—"}</td>
+                    <td className="whitespace-nowrap text-[0.875rem]">{p.date ? formatDate(p.date) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {editing && (
         <form
