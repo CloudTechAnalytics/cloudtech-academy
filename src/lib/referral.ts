@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { useAuth } from "./auth";
 import { getBackend, type ReferralSettings } from "./backend";
 import { SITE } from "./site";
+import { DEFAULT_REFERRAL_SETTINGS } from "./referral-rules";
 
 // A visitor who arrives through someone's referral link (?ref=CODE on any page) is remembered on this device for
 // 30 days. If they create an account or apply for a programme in that time, the person who shared the link is credited.
@@ -54,6 +55,17 @@ export async function creditApplication(reference: string, email: string) {
   }
 }
 
+/** Credits a challenge registration to the stored referral, if there is one. Never throws. */
+export async function creditCampaignRegistration(reference: string, email: string) {
+  const code = storedReferral();
+  if (!code) return;
+  try {
+    await (await getBackend()).attachCampaignReferral(reference, email, code);
+  } catch {
+    /* a referral must never get in the way of registering */
+  }
+}
+
 /**
  * Mounted once for the whole app: remembers ?ref= codes, and credits the referrer once the visitor is signed in
  * (the server only accepts it for an account created in the last few days). The code is kept after that, so an
@@ -91,7 +103,7 @@ export function useReferralProgramme() {
     let alive = true;
     settings ??= getBackend()
       .then((b) => b.getReferralSettings())
-      .catch(() => ({ enabled: false, reward: "", terms: null }));
+      .catch(() => ({ ...DEFAULT_REFERRAL_SETTINGS }));
     void settings.then((v) => alive && setS(v));
     return () => {
       alive = false;

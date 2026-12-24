@@ -1079,20 +1079,43 @@ export type CampaignStats = {
 /* ---------- referrals ---------- */
 
 /** The referral programme as an admin set it up. While it's off, learners don't see it. */
+export type AdminBadgeSection = "students" | "applications" | "referrals" | "feedback" | "enrollments" | "challenges" | "payments" | "submissions" | "classroom";
+export type AdminBadgeCounts = Partial<Record<AdminBadgeSection, number>>;
+
+export type ReferralRateType = "percent" | "fixed";
+
 export type ReferralSettings = {
   enabled: boolean;
-  /** What the referrer gets, in words, e.g. "NGN 10,000 for every friend who enrolls in a Professional Programme". */
+  /** Optional extra words about the reward. The commission rates below are what's actually paid. */
   reward: string;
   terms: string | null;
+  /** Commission when a referred friend pays for a Professional programme: a % of what they paid, or a fixed amount per programme. */
+  programmeRateType: ReferralRateType;
+  programmeRate: number;
+  /** Commission when a referred friend pays for a challenge: a % of the fee, or a fixed amount per paid challenge. */
+  challengeRateType: ReferralRateType;
+  challengeRate: number;
+  currency: string;
 };
 
-/** How far a referred person has got. */
-export type ReferralStatus = "signed_up" | "applied" | "enrolled";
+/** How far a referred person has got: paid for a programme, paid for a challenge, applied, registered for a challenge, or just signed up. */
+export type ReferralStatus = "signed_up" | "registered" | "applied" | "challenge" | "enrolled";
+
+/** What a referred friend has paid for, and the commission it earned. */
+export type ReferralEarnings = {
+  programmePaid: number;
+  programmeCount: number;
+  programmeEarned: number;
+  challengePaid: number;
+  challengeCount: number;
+  challengeEarned: number;
+  earned: number;
+};
 
 /** Someone a learner referred, as the learner sees them: first name only. */
-export type MyReferral = { firstName: string; status: ReferralStatus; rewardPaid: boolean; joinedAt: string };
+export type MyReferral = { firstName: string; status: ReferralStatus; earned: number; paidOut: number; rewardPaid: boolean; joinedAt: string };
 
-export type MyReferrals = { code: string; people: MyReferral[] };
+export type MyReferrals = { code: string; people: MyReferral[]; earned: number; paidOut: number };
 
 export type AdminReferral = {
   id: string;
@@ -1102,10 +1125,15 @@ export type AdminReferral = {
   code: string | null;
   fullName: string | null;
   email: string;
-  source: "signup" | "application";
+  source: "signup" | "application" | "challenge";
   status: ReferralStatus;
   /** The programme they applied for or enrolled in, when there is one. */
   programme: string | null;
+  /** The challenge they registered for, when there is one. */
+  challenge: string | null;
+  earnings: ReferralEarnings;
+  /** Commission already paid out to the referrer for this friend. */
+  paidOut: number;
   rewardPaid: boolean;
   rewardNote: string | null;
   createdAt: string;
@@ -1343,6 +1371,8 @@ export interface Backend {
   claimReferral(code: string): Promise<void>;
   /** Credits the person whose code this is for an application just made. Never throws. */
   attachApplicationReferral(reference: string, email: string, code: string): Promise<void>;
+  /** Credits a challenge registration to the referral link it came through. Never throws. */
+  attachCampaignReferral(reference: string, email: string, code: string): Promise<void>;
 
   /* ---------- the programme classroom ---------- */
   /** Live classes, announcements, assignments (with the student's submission) and their attendance, for a programme they hold. */
@@ -1504,6 +1534,10 @@ export interface Backend {
     /** Everyone referred, newest first, with who referred them and how far they've got. */
     listReferrals(): Promise<AdminReferral[]>;
     setReferralReward(id: string, paid: boolean, note: string): Promise<void>;
+    /** For each admin menu item, how many new or waiting things to show beside it. Empty if the database doesn't have the counts yet. */
+    badgeCounts(): Promise<AdminBadgeCounts>;
+    /** The admin has opened a menu item, so what's in it now is no longer new. */
+    markSeen(section: AdminBadgeSection): Promise<void>;
     listEmailTemplates(): Promise<EmailTemplate[]>;
     saveEmailTemplate(t: EmailTemplate): Promise<void>;
     listEmailLog(): Promise<EmailLogEntry[]>;

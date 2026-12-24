@@ -43,6 +43,7 @@ import { ShareMenu } from "@/components/ShareMenu";
 import { DashboardConnect, StartingSoonBanner } from "@/components/CommunityWidgets";
 import { DashboardPromos, MyChallengeTickets } from "@/components/CampaignPromo";
 import { useReferralProgramme } from "@/lib/referral";
+import { rewardLines } from "@/lib/referral-rules";
 import { useEvents, useMyRegistrations } from "@/lib/event-data";
 import { enrolmentState, isPaid, programmeCourseIds } from "@/lib/commerce";
 import { PaymentReminders } from "@/components/PaymentReminders";
@@ -525,7 +526,7 @@ function ReferralCard() {
         <Gift aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brass-dark" />
         <span>
           <strong className="block">Refer a friend</strong>
-          <span className="text-[0.9375rem] text-ink/80">{programme.reward}</span>
+          <span className="text-[0.9375rem] text-ink/80">{rewardLines(programme).length ? `Earn ${rewardLines(programme).join(", and ")}.` : programme.reward}</span>
         </span>
       </p>
       <Link to="/refer" className="shrink-0 font-semibold text-brass-dark hover:text-ink">

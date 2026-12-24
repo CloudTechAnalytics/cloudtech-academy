@@ -33,6 +33,8 @@ import { Mark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { useLearnerHome } from "@/lib/data";
+import type { AdminBadgeCounts } from "@/lib/backend";
+import { ArrivalToasts, NavBadge, useAdminBadges } from "./useAdminBadges";
 
 /**
  * The admin area is an app of its own, like the programme LMS: a side menu grouped by job, a top bar, and the whole
@@ -148,7 +150,7 @@ function CommunityMenu() {
   );
 }
 
-function SideNav({ onNavigate }: { onNavigate?: () => void }) {
+function SideNav({ onNavigate, counts }: { onNavigate?: () => void; counts: AdminBadgeCounts }) {
   const item = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.9375rem] transition-colors ${isActive ? "bg-brass-pale/60 font-semibold text-ink" : "text-ink/75 hover:bg-sand hover:text-ink"}`;
   return (
@@ -162,6 +164,7 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
                 <li key={to}>
                   <NavLink to={to} end={end} className={item} onClick={onNavigate}>
                     <Icon aria-hidden className="h-4 w-4 shrink-0 text-brass-dark" /> {label}
+                    <NavBadge to={to} counts={counts} />
                   </NavLink>
                 </li>
               ))}
@@ -181,6 +184,8 @@ function Shell() {
   // The page's name for the top bar: the most specific menu item that matches the address.
   const current = [...ALL].sort((a, b) => b.to.length - a.to.length).find((l) => (l.end ? location.pathname === l.to : location.pathname.startsWith(l.to)));
   const home = useLearnerHome();
+  const { counts, arrivals, dismiss } = useAdminBadges();
+  const anything = Object.values(counts).some((n) => (n ?? 0) > 0);
 
   return (
     <div className="min-h-screen bg-ivory">
@@ -192,14 +197,15 @@ function Shell() {
             <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-brass-dark">Admin</span>
           </span>
         </Link>
-        <SideNav />
+        <SideNav counts={counts} />
       </aside>
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-10">
-            <button type="button" onClick={() => setMenu(true)} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-sand lg:hidden" aria-label="Open admin menu">
+            <button type="button" onClick={() => setMenu(true)} className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-sand lg:hidden" aria-label={anything ? "Open admin menu (new items)" : "Open admin menu"}>
               <Menu aria-hidden className="h-5 w-5" />
+              {anything && <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brass-dark" />}
             </button>
             <Link to="/" className="lg:hidden" aria-label="Go to the website">
               <Mark className="h-7 w-7" />
@@ -220,6 +226,8 @@ function Shell() {
         </main>
       </div>
 
+      <ArrivalToasts arrivals={arrivals} dismiss={dismiss} />
+
       {menu && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-night/40" onClick={() => setMenu(false)} />
@@ -234,7 +242,7 @@ function Shell() {
                 <span className="sr-only">Close</span>
               </button>
             </div>
-            <SideNav onNavigate={() => setMenu(false)} />
+            <SideNav counts={counts} onNavigate={() => setMenu(false)} />
           </div>
         </div>
       )}

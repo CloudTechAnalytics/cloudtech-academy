@@ -11,6 +11,9 @@ import { DEFAULT_VIDEO_MAX_MB, MAX_VIDEO_MB_CEILING, parseVideoUrl, storageKey, 
 import {
   BackendError,
   type AttemptResult,
+  type AdminBadgeCounts,
+  type ReferralEarnings,
+  type ReferralSettings,
   type Backend,
   type AcademyEvent,
   type Campaign,
@@ -322,6 +325,29 @@ const toCampaignDay = (r: Row): CampaignDay => ({
 /** Postgres sends plain unique-violation text for a reused address; say it plainly. */
 const campaignError = (e: unknown) =>
   e instanceof Error && /campaigns_slug_key|duplicate key/.test(e.message) ? new BackendError("Another campaign already uses that address. Change the URL slug.") : e;
+
+const NO_REFERRALS: ReferralSettings = { enabled: false, reward: "", terms: null, programmeRateType: "percent", programmeRate: 0, challengeRateType: "percent", challengeRate: 0, currency: "NGN" };
+
+const toReferralSettings = (r: Row): ReferralSettings => ({
+  enabled: !!r.enabled,
+  reward: r.reward ?? "",
+  terms: r.terms ?? null,
+  programmeRateType: r.programme_rate_type === "fixed" ? "fixed" : "percent",
+  programmeRate: Number(r.programme_rate ?? 0),
+  challengeRateType: r.challenge_rate_type === "fixed" ? "fixed" : "percent",
+  challengeRate: Number(r.challenge_rate ?? 0),
+  currency: r.currency ?? "NGN",
+});
+
+const toEarnings = (e: Row | null | undefined): ReferralEarnings => ({
+  programmePaid: Number(e?.programmePaid ?? 0),
+  programmeCount: Number(e?.programmeCount ?? 0),
+  programmeEarned: Number(e?.programmeEarned ?? 0),
+  challengePaid: Number(e?.challengePaid ?? 0),
+  challengeCount: Number(e?.challengeCount ?? 0),
+  challengeEarned: Number(e?.challengeEarned ?? 0),
+  earned: Number(e?.earned ?? 0),
+});
 
 const toApplication = (r: Row): ProgrammeApplication => ({
   id: r.id,
@@ -1281,17 +1307,29 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async getReferralSettings() {
       // Tolerates a database without the referral tables yet: the programme simply stays off.
       const { data, error } = await sb.from("referral_settings").select("*").eq("id", 1).maybeSingle();
-      if (error || !data) return { enabled: false, reward: "", terms: null };
-      return { enabled: !!data.enabled, reward: data.reward ?? "", terms: data.terms ?? null };
+      if (error || !data) return { ...NO_REFERRALS };
+      return toReferralSettings(data);
     },
     async getMyReferrals() {
-      return check(await sb.rpc("get_my_referrals")) as MyReferrals;
+      const r = check(await sb.rpc("get_my_referrals")) as Row;
+      const people = ((r.people ?? []) as Row[]).map((p) => ({
+        firstName: p.firstName,
+        status: p.status,
+        earned: Number(p.earned ?? 0),
+        paidOut: Number(p.paidOut ?? 0),
+        rewardPaid: !!p.rewardPaid,
+        joinedAt: p.joinedAt,
+      }));
+      return { code: r.code, people, earned: Number(r.earned ?? 0), paidOut: Number(r.paidOut ?? 0) } as MyReferrals;
     },
     async claimReferral(code) {
       await sb.rpc("claim_referral", { p_code: code });
     },
     async attachApplicationReferral(reference, email, code) {
       await sb.rpc("attach_application_referral", { p_reference: reference, p_email: email, p_code: code });
+    },
+    async attachCampaignReferral(reference, email, code) {
+      await sb.rpc("attach_campaign_referral", { p_reference: reference, p_email: email, p_code: code });
     },
 
     async getClassroom(trackId) {
@@ -2078,7 +2116,21 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         );
       },
       async saveReferralSettings(r) {
-        check(await sb.from("referral_settings").update({ enabled: r.enabled, reward: r.reward.trim(), terms: r.terms?.trim() || null, updated_at: new Date().toISOString() }).eq("id", 1));
+        check(
+          await sb
+            .from("referral_settings")
+            .update({
+              enabled: r.enabled,
+              reward: r.reward.trim(),
+              terms: r.terms?.trim() || null,
+              programme_rate_type: r.programmeRateType,
+              programme_rate: r.programmeRate,
+              challenge_rate_type: r.challengeRateType,
+              challenge_rate: r.challengeRate,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", 1),
+        );
       },
       async listReferrals() {
         return (check(await sb.rpc("admin_list_referrals")) as Row[]).map(
@@ -2093,6 +2145,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
             source: r.source,
             status: r.status,
             programme: r.programme ?? null,
+            challenge: r.challenge ?? null,
+            earnings: toEarnings(r.earnings),
+            paidOut: Number(r.reward_paid_amount ?? 0),
             rewardPaid: !!r.reward_paid,
             rewardNote: r.reward_note ?? null,
             createdAt: r.created_at,
@@ -2101,6 +2156,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async setReferralReward(id, paid, note) {
         check(await sb.rpc("admin_set_referral_reward", { p_id: id, p_paid: paid, p_note: note }));
+      },
+      async badgeCounts() {
+        // Before the counts are in the database this quietly shows no numbers.
+        const { data, error } = await sb.rpc("admin_badge_counts");
+        if (error || !data) return {};
+        return Object.fromEntries(Object.entries(data as Record<string, unknown>).map(([k, v]) => [k, Number(v) || 0])) as AdminBadgeCounts;
+      },
+      async markSeen(section) {
+        await sb.rpc("admin_mark_seen", { p_section: section });
       },
       async saveTrackingSettings(s) {
         const clean = (v: string | null) => v?.trim() || null;

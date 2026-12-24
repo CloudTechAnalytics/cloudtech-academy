@@ -15,6 +15,7 @@ import { coursePrice, enrolmentState as enrolmentOf, isPaid, programmeCourseIds,
 import type { CourseSalesFields } from "@/content/catalog";
 import { programmeCertificateAvailable, requiredCourses, TRACKS } from "@/content/tracks";
 import { PROFILE_SLUG_RE, SLUG_HELP } from "../profile";
+import { DEFAULT_REFERRAL_SETTINGS, earningsFor, hasReward } from "../referral-rules";
 import { PRACTICE_PROJECTS } from "@/content/projects";
 import { PROJECT_ANSWERS } from "@/content/project-answers";
 import { SUMMARY_MAX, SUMMARY_MIN, gradeCheck, gradingKey, isWorkUrl } from "../project-grading";
@@ -126,7 +127,8 @@ type Store = CampaignStore & {
   practice: PracticeSubmission[];
   referralSettings?: ReferralSettings;
   referralCodes?: Record<string, string>; // userId -> code
-  referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application"; rewardPaid: boolean; rewardNote: string | null; createdAt: string }[];
+  referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application" | "challenge"; rewardPaid: boolean; paidOut?: number; rewardNote: string | null; createdAt: string }[];
+  adminSeen?: Record<string, string>;
   forum?: DemoForum;
   feedback?: FeedbackResponse[];
   ratings?: { id: string; userId: string; courseId: string; moduleId: string | null; rating: number; comment: string | null; createdAt: string }[];
@@ -588,11 +590,44 @@ function referralCode(s: Store, u: User) {
   return s.referralCodes[u.id];
 }
 
-function referralStatus(s: Store, r: NonNullable<Store["referrals"]>[number]): ReferralStatus {
+type StoredReferral = NonNullable<Store["referrals"]>[number];
+
+/** A referred friend's challenge registrations: by their email, or their account once they have one. */
+const referralRegs = (s: Store, r: StoredReferral) => {
+  const userId = r.userId ?? s.users.find((x) => x.email.toLowerCase() === r.email)?.id;
+  return (s.campaignRegs ?? []).filter((c) => c.email.toLowerCase() === r.email || (!!userId && c.userId === userId));
+};
+const paidChallenge = (c: { status: string; amountPaid: number | null; amountDue: number }) => (c.status === "payment_verified" || c.status === "confirmed") && (c.amountPaid ?? c.amountDue) > 0;
+
+function referralStatus(s: Store, r: StoredReferral): ReferralStatus {
   const apps = s.applications.filter((a) => a.email === r.email);
   const userId = r.userId ?? s.users.find((x) => x.email.toLowerCase() === r.email)?.id;
   if (apps.some((a) => a.status === "paid" || a.status === "enrolled") || s.programmes.some((p) => p.userId === userId && p.source === "purchase")) return "enrolled";
-  return apps.length ? "applied" : "signed_up";
+  const regs = referralRegs(s, r);
+  if (regs.some(paidChallenge)) return "challenge";
+  if (apps.length) return "applied";
+  return regs.some((c) => c.status !== "cancelled") ? "registered" : "signed_up";
+}
+
+/** What a referred friend has paid for, and the commission it earned (see referral_earnings in the database). */
+function referralEarnings(s: Store, r: StoredReferral) {
+  const userId = r.userId ?? s.users.find((x) => x.email.toLowerCase() === r.email)?.id;
+  const tracks = new Set<string>();
+  let programmePaid = 0;
+  for (const p of s.orderPayments) {
+    const o = s.courseOrders.find((x) => x.id === p.orderId);
+    if (!userId || p.userId !== userId || p.status !== "confirmed" || !o?.trackId) continue;
+    programmePaid += p.amount;
+    tracks.add(o.trackId);
+  }
+  for (const a of s.applications.filter((x) => x.email === r.email))
+    for (const p of a.payments.filter((x) => !x.applied)) {
+      programmePaid += p.amount;
+      tracks.add(a.trackId);
+    }
+  const paid = referralRegs(s, r).filter(paidChallenge);
+  const settings = { ...DEFAULT_REFERRAL_SETTINGS, ...s.referralSettings };
+  return earningsFor(settings, programmePaid, tracks.size, paid.reduce((n, c) => n + (c.amountPaid ?? c.amountDue), 0), paid.length);
 }
 
 export function createDemoBackend(): Backend {
@@ -1694,19 +1729,21 @@ export function createDemoBackend(): Backend {
         .map((b) => ({ ...b, seatsTaken: seatsTaken(s, b.id) }));
     },
     async getReferralSettings() {
-      return load().referralSettings ?? { enabled: false, reward: "", terms: null };
+      return { ...DEFAULT_REFERRAL_SETTINGS, ...load().referralSettings };
     },
     async getMyReferrals() {
       const u = requireUser();
       const s = load();
       const code = referralCode(s, u);
       save(s);
-      return {
-        code,
-        people: (s.referrals ?? [])
-          .filter((r) => r.referrerId === u.id)
-          .map((r) => ({ firstName: r.fullName?.split(" ")[0] || "A friend", status: referralStatus(s, r), rewardPaid: r.rewardPaid, joinedAt: r.createdAt })),
-      };
+      const people = (s.referrals ?? [])
+        .filter((r) => r.referrerId === u.id)
+        .map((r) => {
+          const earned = referralEarnings(s, r).earned;
+          const paidOut = r.paidOut ?? 0;
+          return { firstName: r.fullName?.split(" ")[0] || "A friend", status: referralStatus(s, r), earned, paidOut, rewardPaid: paidOut > 0 && paidOut >= earned, joinedAt: r.createdAt };
+        });
+      return { code, people, earned: people.reduce((n, p) => n + p.earned, 0), paidOut: people.reduce((n, p) => n + p.paidOut, 0) };
     },
     async claimReferral(code) {
       const u = current();
@@ -1726,6 +1763,15 @@ export function createDemoBackend(): Backend {
       if (!app || !referrer || s.users.find((x) => x.id === referrer)?.email.toLowerCase() === app.email) return;
       if ((s.referrals ?? []).some((r) => r.email === app.email)) return;
       s.referrals = [...(s.referrals ?? []), { id: uid(), referrerId: referrer, userId: app.userId, email: app.email, fullName: app.fullName, source: "application", rewardPaid: false, rewardNote: null, createdAt: now() }];
+      save(s);
+    },
+    async attachCampaignReferral(reference, email, code) {
+      const s = load();
+      const reg = (s.campaignRegs ?? []).find((c) => c.reference === reference.trim().toUpperCase() && c.email.toLowerCase() === email.trim().toLowerCase());
+      const referrer = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+      if (!reg || !referrer || s.users.find((x) => x.id === referrer)?.email.toLowerCase() === reg.email.toLowerCase()) return;
+      if ((s.referrals ?? []).some((r) => r.email === reg.email.toLowerCase())) return;
+      s.referrals = [...(s.referrals ?? []), { id: uid(), referrerId: referrer, userId: reg.userId, email: reg.email.toLowerCase(), fullName: reg.fullName, source: "challenge", rewardPaid: false, rewardNote: null, createdAt: now() }];
       save(s);
     },
     async submitProgrammeApplication(input) {
@@ -2823,9 +2869,11 @@ export function createDemoBackend(): Backend {
       },
       async saveReferralSettings(r) {
         requireAdmin();
-        if (r.enabled && !r.reward.trim()) throw new BackendError("Say what the reward is before switching the programme on.");
+        if (r.enabled && !hasReward(r)) throw new BackendError("Set a commission (or describe the reward) before switching the programme on.");
+        if (r.programmeRate < 0 || r.challengeRate < 0) throw new BackendError("Commissions can't be negative.");
+        if ((r.programmeRateType === "percent" && r.programmeRate > 100) || (r.challengeRateType === "percent" && r.challengeRate > 100)) throw new BackendError("A percentage can't be more than 100.");
         const s = load();
-        s.referralSettings = { enabled: r.enabled, reward: r.reward.trim(), terms: r.terms?.trim() || null };
+        s.referralSettings = { ...r, reward: r.reward.trim(), terms: r.terms?.trim() || null };
         save(s);
       },
       async listReferrals() {
@@ -2847,6 +2895,12 @@ export function createDemoBackend(): Backend {
               source: r.source,
               status: referralStatus(s, r),
               programme: track ? (track.programmeName ?? track.title) : null,
+              challenge: (() => {
+                const reg = referralRegs(s, r).find((c) => c.status !== "cancelled");
+                return reg ? ((s.campaigns ?? []).find((c) => c.id === reg.campaignId)?.title ?? null) : null;
+              })(),
+              earnings: referralEarnings(s, r),
+              paidOut: r.paidOut ?? 0,
               rewardPaid: r.rewardPaid,
               rewardNote: r.rewardNote,
               createdAt: r.createdAt,
@@ -2860,7 +2914,30 @@ export function createDemoBackend(): Backend {
         const r = (s.referrals ?? []).find((x) => x.id === id);
         if (!r) throw new BackendError("Referral not found.");
         r.rewardPaid = paid;
+        r.paidOut = paid ? referralEarnings(s, r).earned : 0;
         r.rewardNote = note.trim() || null;
+        save(s);
+      },
+      async badgeCounts() {
+        const me = requireAdmin();
+        const s = load();
+        const since = (k: string) => s.adminSeen?.[`${me.id}:${k}`] ?? new Date(Date.now() - 7 * 86_400_000).toISOString();
+        const after = (k: string, at: string | null | undefined) => !!at && at > since(k);
+        return {
+          students: s.users.filter((u) => u.role === "student" && after("students", u.joinedAt)).length,
+          applications: s.applications.filter((a) => after("applications", a.createdAt)).length,
+          referrals: (s.referrals ?? []).filter((r) => after("referrals", r.createdAt)).length,
+          feedback: (s.feedback ?? []).filter((f) => after("feedback", f.createdAt)).length,
+          enrollments: s.programmes.filter((p) => after("enrollments", p.enrolledAt)).length,
+          challenges: (s.campaignRegs ?? []).filter((c) => after("challenges", c.createdAt) || (c.status === "payment_submitted" && after("challenges", c.submittedAt))).length,
+          payments: s.orderPayments.filter((p) => p.status === "submitted").length,
+          submissions: s.submissions.filter((x) => x.status === "submitted").length,
+        };
+      },
+      async markSeen(section) {
+        const me = requireAdmin();
+        const s = load();
+        s.adminSeen = { ...s.adminSeen, [`${me.id}:${section}`]: now() };
         save(s);
       },
       async saveTrackingSettings(t) {

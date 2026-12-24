@@ -1,31 +1,36 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Gift, MessageCircle, UserPlus, ClipboardCheck, GraduationCap } from "lucide-react";
+import { Check, Copy, Gift, MessageCircle, UserPlus, Wallet, GraduationCap } from "lucide-react";
 import { useSeo } from "@/lib/seo";
 import { PageLoading, RequireAuth } from "@/lib/auth";
-import { getBackend, type MyReferrals, type ReferralSettings, type ReferralStatus } from "@/lib/backend";
+import { getBackend, type MyReferrals, type ReferralSettings } from "@/lib/backend";
 import { referralLink } from "@/lib/referral";
+import { REFERRAL_STATUS as STATUS, rewardLines } from "@/lib/referral-rules";
+import { formatPrice } from "@/lib/commerce";
 import { ButtonLink, buttonClass } from "@/components/Button";
 import { Alert } from "@/components/Form";
 
 /** /refer: a learner's own referral link, ready to share, and how the friends they've referred are getting on. */
 
-const STATUS: Record<ReferralStatus, { label: string; tone: string }> = {
-  signed_up: { label: "Signed up", tone: "bg-sand text-ink" },
-  applied: { label: "Applied", tone: "bg-brass-pale text-brass-dark" },
-  enrolled: { label: "Enrolled", tone: "bg-success-bg text-success" },
-};
-
+// Challenges and Professional programmes earn a commission; the free class and free courses are there to share, and earn nothing.
 const LINKS = [
-  { path: "/live", label: "The free live class", hint: "Best for most friends: free, live and quick to join." },
-  { path: "/programmes", label: "Professional programmes", hint: "For friends ready to commit to a career programme." },
-  { path: "/courses", label: "Free courses", hint: "For friends who want to start learning on their own." },
+  { path: "/challenges", label: "Data challenges", hint: "Short, live and paid: you earn when they pay.", earns: true },
+  { path: "/programmes", label: "Professional programmes", hint: "For friends ready for a career programme: you earn when they pay.", earns: true },
+  { path: "/live", label: "The free live class", hint: "Free, so no reward, but a great first step.", earns: false },
+  { path: "/courses", label: "Free courses", hint: "Free, so no reward: for friends learning on their own.", earns: false },
 ] as const;
+
+const MESSAGES: Record<(typeof LINKS)[number]["path"], string> = {
+  "/challenges": "They run live data challenges where you learn Excel, Power BI and SQL with a cohort. Register here:",
+  "/programmes": "Check out their professional programmes:",
+  "/live": "They run free live classes. Save your seat here:",
+  "/courses": "They have free courses you can start today:",
+};
 
 function Inner() {
   const [settings, setSettings] = useState<ReferralSettings | null>(null);
   const [mine, setMine] = useState<MyReferrals | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [path, setPath] = useState<(typeof LINKS)[number]["path"]>("/live");
+  const [path, setPath] = useState<(typeof LINKS)[number]["path"]>("/challenges");
   const [copied, setCopied] = useState(false);
   useSeo({ title: "Refer a friend | CloudTech Academy", description: "Share CloudTech Academy with a friend.", noindex: true });
 
@@ -64,9 +69,8 @@ function Inner() {
     );
 
   const link = referralLink(mine.code, path);
-  const message = `I'm learning with CloudTech Academy and I think you'd like it. ${
-    path === "/live" ? "They run free live classes. Save your seat here:" : path === "/programmes" ? "Check out their professional programmes:" : "They have free courses you can start today:"
-  } ${link}`;
+  const message = `I'm learning with CloudTech Academy and I think you'd like it. ${MESSAGES[path]} ${link}`;
+  const lines = rewardLines(settings);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -76,11 +80,12 @@ function Inner() {
       /* the link is on screen to copy by hand */
     }
   };
-  const count = (s: ReferralStatus) => mine.people.filter((p) => p.status === s).length;
+  const paying = mine.people.filter((p) => p.status === "challenge" || p.status === "enrolled").length;
+  const due = Math.max(0, mine.earned - mine.paidOut);
   const stats = [
-    { icon: UserPlus, label: "Referred", value: mine.people.length },
-    { icon: ClipboardCheck, label: "Applied", value: count("applied") + count("enrolled") },
-    { icon: GraduationCap, label: "Enrolled", value: count("enrolled") },
+    { icon: UserPlus, label: "Referred", value: String(mine.people.length) },
+    { icon: GraduationCap, label: "Paid", value: String(paying) },
+    { icon: Wallet, label: "Earned", value: formatPrice(mine.earned, settings.currency) },
   ];
 
   return (
@@ -89,23 +94,33 @@ function Inner() {
         <div>
           <p className="kicker">Refer a friend</p>
           <h1 className="mt-3 font-serif text-[2.4rem] leading-tight sm:text-[2.9rem]">Share what you're learning</h1>
-          <p className="mt-4 flex items-start gap-3 rounded-xl border border-brass/50 bg-brass-pale/30 p-4 text-[1.0625rem]">
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-brass/50 bg-brass-pale/30 p-4 text-[1.0625rem]">
             <Gift aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brass-dark" />
-            <span>
-              <strong>Your reward:</strong> {settings.reward}
-            </span>
-          </p>
+            <div>
+              <p className="font-semibold">What you earn</p>
+              {lines.length > 0 && (
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                  {lines.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              )}
+              {settings.reward.trim() && <p className="mt-1">{settings.reward}</p>}
+              <p className="mt-2 text-[0.875rem] text-muted">Commission is paid on challenges and Professional programmes only. Free live classes and free courses don't earn a reward, but they're still great to share.</p>
+            </div>
+          </div>
 
           <section className="mt-8 rounded-2xl border border-line-strong bg-paper p-6">
             <h2 className="font-serif text-[1.4rem]">Your link</h2>
             <fieldset className="mt-4">
               <legend className="text-[0.875rem] font-medium">Send your friend to</legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {LINKS.map((l) => (
                   <label key={l.path} className={`cursor-pointer rounded-xl border p-3 ${path === l.path ? "border-brass bg-brass-pale/30" : "border-line-strong"}`}>
                     <input type="radio" name="dest" className="sr-only" checked={path === l.path} onChange={() => setPath(l.path)} />
                     <span className="block text-[0.9375rem] font-semibold">{l.label}</span>
                     <span className="mt-0.5 block text-[0.8125rem] text-muted">{l.hint}</span>
+                    <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${l.earns ? "bg-success-bg text-success" : "bg-sand text-muted"}`}>{l.earns ? "Earns commission" : "No reward"}</span>
                   </label>
                 ))}
               </div>
@@ -133,11 +148,16 @@ function Inner() {
               {stats.map((s) => (
                 <div key={s.label}>
                   <s.icon aria-hidden className="mx-auto h-5 w-5 text-brass-dark" />
-                  <p className="mt-1 font-serif text-[1.8rem] leading-none">{s.value}</p>
+                  <p className="mt-1 font-serif text-[1.5rem] leading-none">{s.value}</p>
                   <p className="mt-1 text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-muted">{s.label}</p>
                 </div>
               ))}
             </div>
+            {mine.earned > 0 && (
+              <p className="mt-4 border-t border-line pt-3 text-center text-[0.875rem] text-muted">
+                {due > 0 ? `${formatPrice(due, settings.currency)} on its way to you` : "All paid out. Thank you!"}
+              </p>
+            )}
           </section>
           <section className="rounded-2xl border border-line bg-paper p-6">
             <h2 className="font-semibold">Your friends</h2>
@@ -149,7 +169,7 @@ function Inner() {
                       <span className="block font-medium">{p.firstName}</span>
                       <span className="text-[0.8125rem] text-muted">
                         {new Date(p.joinedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                        {p.status === "enrolled" ? (p.rewardPaid ? " · reward paid" : " · reward on its way") : ""}
+                        {p.earned > 0 ? ` · ${formatPrice(p.earned, settings.currency)}${p.rewardPaid ? " paid" : " earned"}` : ""}
                       </span>
                     </span>
                     <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${STATUS[p.status].tone}`}>{STATUS[p.status].label}</span>

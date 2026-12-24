@@ -38,6 +38,7 @@ import {
   priceLabel,
 } from "@/lib/campaigns";
 import { formatPrice } from "@/lib/commerce";
+import { creditCampaignRegistration } from "@/lib/referral";
 import { SITE, whatsappLink } from "@/lib/site";
 import { CampaignArt, CampaignCard, StateChip, useCampaigns } from "@/components/CampaignPromo";
 import { Reveal } from "@/components/Reveal";
@@ -567,6 +568,7 @@ function RegisterForm({ c }: { c: Campaign }) {
         hasLaptop: f.laptop === "yes",
       });
       setTicket(t);
+      void creditCampaignRegistration(t.reference, t.email);
       requestAnimationFrame(() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't register you. Please try again.");
