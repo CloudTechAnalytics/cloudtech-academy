@@ -6,6 +6,8 @@ import { getBackend } from "@/lib/backend";
 import { Button } from "@/components/Button";
 import { Alert, TextField } from "@/components/Form";
 import { AuthShell, useNext } from "./AuthShell";
+import { ReferralCodeField } from "@/components/ReferralCodeField";
+import { initialReferralCode, rememberTypedReferral } from "@/lib/referral";
 
 type Errors = Partial<Record<"fullName" | "email" | "password", string>>;
 
@@ -17,6 +19,7 @@ export default function SignUp() {
   // The "create your account" email for paid applicants links here with their email filled in.
   const [email, setEmail] = useState(() => (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("email") ?? "")));
   const [password, setPassword] = useState("");
+  const [refCode, setRefCode] = useState(initialReferralCode);
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -40,8 +43,12 @@ export default function SignUp() {
     setBusy(true);
     setSigningUp(true);
     try {
-      const { needsConfirmation } = await (await getBackend()).signUp({ fullName: fullName.trim(), email: email.trim(), password });
+      // A code typed here wins over one remembered from an earlier link; it's credited once they're signed in.
+      if (refCode) rememberTypedReferral(refCode);
+      const b = await getBackend();
+      const { needsConfirmation } = await b.signUp({ fullName: fullName.trim(), email: email.trim(), password });
       track("sign_up");
+      if (!needsConfirmation && refCode) void b.claimReferral(refCode).catch(() => undefined);
       if (needsConfirmation) setConfirm(true);
       else navigate(`/welcome?next=${encodeURIComponent(next)}`, { replace: true });
     } catch (err) {
@@ -96,6 +103,7 @@ export default function SignUp() {
         />
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <TextField label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
+        <ReferralCodeField value={refCode} onChange={setRefCode} />
         <div aria-live="polite">{error && <Alert tone="error">{error}</Alert>}</div>
         <Button type="submit" loading={busy} className="w-full">
           Create account

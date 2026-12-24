@@ -24,6 +24,7 @@ import {
   type AttemptResult,
   type ReferralSettings,
   type ReferralStatus,
+  type ReferrerAccount,
   type AttendanceReportRow,
   type ClassAttendance as ClassMark,
   type FeedbackResponse,
@@ -129,6 +130,7 @@ type Store = CampaignStore & {
   referralCodes?: Record<string, string>; // userId -> code
   referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application" | "challenge"; rewardPaid: boolean; paidOut?: number; rewardNote: string | null; createdAt: string }[];
   adminSeen?: Record<string, string>;
+  referrers?: Record<string, ReferrerAccount & { detailsUpdatedAt: string | null; reviewedAt: string | null }>;
   forum?: DemoForum;
   feedback?: FeedbackResponse[];
   ratings?: { id: string; userId: string; courseId: string; moduleId: string | null; rating: number; comment: string | null; createdAt: string }[];
@@ -578,7 +580,13 @@ function writeLessonVideos(v: Record<string, DemoLessonVideo>) {
 const toDemoLessonAdmin = (v: DemoLessonVideo) => ({ ...toDemoAdminVideo(v), lessonId: v.lessonId });
 
 /** The learner's referral code, made the first time it's needed. The caller saves the store. */
-function referralCode(s: Store, u: User) {
+/** The approved referrer who owns a code, if any: only approved referrers' codes earn credit. */
+const approvedReferrer = (s: Store, code: string) => {
+  const id = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+  return id && s.referrers?.[id]?.status === "approved" ? id : undefined;
+};
+
+function referralCode(s: Store, u: Pick<User, "id" | "fullName">) {
   s.referralCodes ??= {};
   if (!s.referralCodes[u.id]) {
     const stem = (u.fullName.split(" ")[0] ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6) || "CT";
@@ -1734,7 +1742,8 @@ export function createDemoBackend(): Backend {
     async getMyReferrals() {
       const u = requireUser();
       const s = load();
-      const code = referralCode(s, u);
+      const account = s.referrers?.[u.id] ?? null;
+      const code = account?.status === "approved" ? referralCode(s, u) : null;
       save(s);
       const people = (s.referrals ?? [])
         .filter((r) => r.referrerId === u.id)
@@ -1743,13 +1752,38 @@ export function createDemoBackend(): Backend {
           const paidOut = r.paidOut ?? 0;
           return { firstName: r.fullName?.split(" ")[0] || "A friend", status: referralStatus(s, r), earned, paidOut, rewardPaid: paidOut > 0 && paidOut >= earned, joinedAt: r.createdAt };
         });
-      return { code, people, earned: people.reduce((n, p) => n + p.earned, 0), paidOut: people.reduce((n, p) => n + p.paidOut, 0) };
+      const mine = account
+        ? { status: account.status, bankName: account.bankName, accountName: account.accountName, accountNumber: account.accountNumber, phone: account.phone, adminNote: account.adminNote, appliedAt: account.appliedAt }
+        : null;
+      return { code, account: mine, people, earned: people.reduce((n, p) => n + p.earned, 0), paidOut: people.reduce((n, p) => n + p.paidOut, 0) };
+    },
+    async applyAsReferrer(i) {
+      const u = requireUser();
+      const number = i.accountNumber.replace(/[^0-9]/g, "");
+      if (i.bankName.trim().length < 2) throw new BackendError("Enter your bank's name.");
+      if (i.accountName.trim().length < 3) throw new BackendError("Enter the name on the account.");
+      if (!/^[0-9]{10}$/.test(number)) throw new BackendError("Enter your 10-digit account number.");
+      if (i.phone.replace(/[^0-9]/g, "").length < 7) throw new BackendError("Enter a phone number we can reach you on.");
+      const s = load();
+      s.referrers ??= {};
+      const was = s.referrers[u.id];
+      const details = { bankName: i.bankName.trim(), accountName: i.accountName.trim().replace(/\s+/g, " "), accountNumber: number, phone: i.phone.trim() };
+      s.referrers[u.id] = was
+        ? { ...was, ...details, detailsUpdatedAt: now(), ...(was.status === "rejected" ? { status: "pending" as const, appliedAt: now(), adminNote: null } : {}) }
+        : { status: "pending", ...details, adminNote: null, appliedAt: now(), detailsUpdatedAt: null, reviewedAt: null };
+      save(s);
+      return s.referrers[u.id].status;
+    },
+    async checkReferralCode(code) {
+      const s = load();
+      const id = approvedReferrer(s, code);
+      return id ? (s.users.find((x) => x.id === id)?.fullName.split(" ")[0] ?? "a CloudTech learner") : null;
     },
     async claimReferral(code) {
       const u = current();
       if (!u) return;
       const s = load();
-      const referrer = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+      const referrer = approvedReferrer(s, code);
       const stored = s.users.find((x) => x.id === u.id);
       if (!referrer || referrer === u.id || !stored || Date.now() - new Date(stored.joinedAt).getTime() > 3 * 86_400_000) return;
       if ((s.referrals ?? []).some((r) => r.email === u.email.toLowerCase())) return;
@@ -1759,7 +1793,7 @@ export function createDemoBackend(): Backend {
     async attachApplicationReferral(reference, email, code) {
       const s = load();
       const app = s.applications.find((a) => a.reference === reference && a.email === email.trim().toLowerCase());
-      const referrer = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+      const referrer = approvedReferrer(s, code);
       if (!app || !referrer || s.users.find((x) => x.id === referrer)?.email.toLowerCase() === app.email) return;
       if ((s.referrals ?? []).some((r) => r.email === app.email)) return;
       s.referrals = [...(s.referrals ?? []), { id: uid(), referrerId: referrer, userId: app.userId, email: app.email, fullName: app.fullName, source: "application", rewardPaid: false, rewardNote: null, createdAt: now() }];
@@ -1768,7 +1802,7 @@ export function createDemoBackend(): Backend {
     async attachCampaignReferral(reference, email, code) {
       const s = load();
       const reg = (s.campaignRegs ?? []).find((c) => c.reference === reference.trim().toUpperCase() && c.email.toLowerCase() === email.trim().toLowerCase());
-      const referrer = Object.entries(s.referralCodes ?? {}).find(([, c]) => c === code.trim().toUpperCase())?.[0];
+      const referrer = approvedReferrer(s, code);
       if (!reg || !referrer || s.users.find((x) => x.id === referrer)?.email.toLowerCase() === reg.email.toLowerCase()) return;
       if ((s.referrals ?? []).some((r) => r.email === reg.email.toLowerCase())) return;
       s.referrals = [...(s.referrals ?? []), { id: uid(), referrerId: referrer, userId: reg.userId, email: reg.email.toLowerCase(), fullName: reg.fullName, source: "challenge", rewardPaid: false, rewardNote: null, createdAt: now() }];
@@ -2918,6 +2952,38 @@ export function createDemoBackend(): Backend {
         r.rewardNote = note.trim() || null;
         save(s);
       },
+      async listReferrers() {
+        requireAdmin();
+        const s = load();
+        return Object.entries(s.referrers ?? {})
+          .map(([userId, a]) => {
+            const u = s.users.find((x) => x.id === userId);
+            const theirs = (s.referrals ?? []).filter((r) => r.referrerId === userId);
+            return {
+              ...a,
+              userId,
+              fullName: u?.fullName ?? "",
+              email: u?.email ?? "",
+              code: s.referralCodes?.[userId] ?? null,
+              referred: theirs.length,
+              paying: theirs.filter((r) => ["challenge", "enrolled"].includes(referralStatus(s, r))).length,
+              earned: theirs.reduce((n, r) => n + referralEarnings(s, r).earned, 0),
+              paidOut: theirs.reduce((n, r) => n + (r.paidOut ?? 0), 0),
+            };
+          })
+          .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending") || b.appliedAt.localeCompare(a.appliedAt));
+      },
+      async reviewReferrer(userId, status, note) {
+        requireAdmin();
+        if (status === "rejected" && note.trim().length < 3) throw new BackendError("Say why, so they know what to fix.");
+        const s = load();
+        const a = s.referrers?.[userId];
+        if (!a) throw new BackendError("Referrer not found.");
+        Object.assign(a, { status, adminNote: note.trim() || null, reviewedAt: now() });
+        const u = s.users.find((x) => x.id === userId);
+        if (status === "approved" && u) referralCode(s, u);
+        save(s);
+      },
       async badgeCounts() {
         const me = requireAdmin();
         const s = load();
@@ -2926,7 +2992,7 @@ export function createDemoBackend(): Backend {
         return {
           students: s.users.filter((u) => u.role === "student" && after("students", u.joinedAt)).length,
           applications: s.applications.filter((a) => after("applications", a.createdAt)).length,
-          referrals: (s.referrals ?? []).filter((r) => after("referrals", r.createdAt)).length,
+          referrals: (s.referrals ?? []).filter((r) => after("referrals", r.createdAt)).length + Object.values(s.referrers ?? {}).filter((r) => r.status === "pending").length,
           feedback: (s.feedback ?? []).filter((f) => after("feedback", f.createdAt)).length,
           enrollments: s.programmes.filter((p) => after("enrollments", p.enrolledAt)).length,
           challenges: (s.campaignRegs ?? []).filter((c) => after("challenges", c.createdAt) || (c.status === "payment_submitted" && after("challenges", c.submittedAt))).length,

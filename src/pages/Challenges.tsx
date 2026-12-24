@@ -38,7 +38,8 @@ import {
   priceLabel,
 } from "@/lib/campaigns";
 import { formatPrice } from "@/lib/commerce";
-import { creditCampaignRegistration } from "@/lib/referral";
+import { creditCampaignRegistration, initialReferralCode } from "@/lib/referral";
+import { ReferralCodeField } from "@/components/ReferralCodeField";
 import { SITE, whatsappLink } from "@/lib/site";
 import { CampaignArt, CampaignCard, StateChip, useCampaigns } from "@/components/CampaignPromo";
 import { Reveal } from "@/components/Reveal";
@@ -180,6 +181,11 @@ export function ChallengeDetail() {
 
   useEffect(() => {
     if (c?.status === "published" && onceThisSession(`cta:view:${c.id}`)) void getBackend().then((b) => b.trackCampaign(c.id, "view"));
+  }, [c]);
+
+  // A referral link ends in #register: once the page has loaded, go straight to the form.
+  useEffect(() => {
+    if (c && window.location.hash === "#register") requestAnimationFrame(() => document.getElementById("register")?.scrollIntoView({ block: "start" }));
   }, [c]);
 
   const description = c?.shortDescription || c?.headline || "A live, project-based challenge from CloudTech Academy.";
@@ -534,6 +540,7 @@ function RegisterForm({ c }: { c: Campaign }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState<CampaignTicket | null>(null);
+  const [refCode, setRefCode] = useState(initialReferralCode);
 
   useEffect(() => {
     if (auth.status === "signed-in") setF((x) => ({ ...x, fullName: x.fullName || auth.user.fullName, email: x.email || auth.user.email }));
@@ -568,7 +575,7 @@ function RegisterForm({ c }: { c: Campaign }) {
         hasLaptop: f.laptop === "yes",
       });
       setTicket(t);
-      void creditCampaignRegistration(t.reference, t.email);
+      void creditCampaignRegistration(t.reference, t.email, refCode);
       requestAnimationFrame(() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't register you. Please try again.");
@@ -624,6 +631,7 @@ function RegisterForm({ c }: { c: Campaign }) {
       </fieldset>
       <TextArea label="What do you hope to achieve from this programme?" rows={3} value={f.goal} onChange={(e) => set("goal", e.target.value)} error={errors.goal} maxLength={1000} />
       <TextField label="How did you hear about CloudTech Academy? (optional)" value={f.heardFrom} onChange={(e) => set("heardFrom", e.target.value)} maxLength={120} placeholder="Instagram, a friend, WhatsApp…" />
+      <ReferralCodeField value={refCode} onChange={setRefCode} />
       <div aria-live="polite">{error && <Alert tone="error">{error}</Alert>}</div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[0.8125rem] text-muted">

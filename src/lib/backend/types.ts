@@ -1115,7 +1115,38 @@ export type ReferralEarnings = {
 /** Someone a learner referred, as the learner sees them: first name only. */
 export type MyReferral = { firstName: string; status: ReferralStatus; earned: number; paidOut: number; rewardPaid: boolean; joinedAt: string };
 
-export type MyReferrals = { code: string; people: MyReferral[]; earned: number; paidOut: number };
+export type ReferrerStatus = "pending" | "approved" | "rejected" | "suspended";
+
+/** Where a referrer's commission is paid, and where their request stands. */
+export type ReferrerAccount = {
+  status: ReferrerStatus;
+  bankName: string | null;
+  accountName: string | null;
+  accountNumber: string | null;
+  phone: string | null;
+  /** Our note to them, e.g. why a request was rejected. */
+  adminNote: string | null;
+  appliedAt: string;
+};
+
+export type ReferrerApplication = { bankName: string; accountName: string; accountNumber: string; phone: string };
+
+/** code is null until an admin approves them as a referrer. */
+export type MyReferrals = { code: string | null; account: ReferrerAccount | null; people: MyReferral[]; earned: number; paidOut: number };
+
+/** A referrer as admins see them: their payout details and what they've earned. */
+export type AdminReferrer = ReferrerAccount & {
+  userId: string;
+  fullName: string;
+  email: string;
+  code: string | null;
+  detailsUpdatedAt: string | null;
+  reviewedAt: string | null;
+  referred: number;
+  paying: number;
+  earned: number;
+  paidOut: number;
+};
 
 export type AdminReferral = {
   id: string;
@@ -1371,6 +1402,10 @@ export interface Backend {
   claimReferral(code: string): Promise<void>;
   /** Credits the person whose code this is for an application just made. Never throws. */
   attachApplicationReferral(reference: string, email: string, code: string): Promise<void>;
+  /** Asks to become a referrer (or updates the bank details). Returns where the request stands. */
+  applyAsReferrer(input: ReferrerApplication): Promise<ReferrerStatus>;
+  /** The first name of the approved referrer who owns this code, or null. For the "Referred by" line on forms. */
+  checkReferralCode(code: string): Promise<string | null>;
   /** Credits a challenge registration to the referral link it came through. Never throws. */
   attachCampaignReferral(reference: string, email: string, code: string): Promise<void>;
 
@@ -1534,6 +1569,8 @@ export interface Backend {
     /** Everyone referred, newest first, with who referred them and how far they've got. */
     listReferrals(): Promise<AdminReferral[]>;
     setReferralReward(id: string, paid: boolean, note: string): Promise<void>;
+    listReferrers(): Promise<AdminReferrer[]>;
+    reviewReferrer(userId: string, status: ReferrerStatus, note: string): Promise<void>;
     /** For each admin menu item, how many new or waiting things to show beside it. Empty if the database doesn't have the counts yet. */
     badgeCounts(): Promise<AdminBadgeCounts>;
     /** The admin has opened a menu item, so what's in it now is no longer new. */

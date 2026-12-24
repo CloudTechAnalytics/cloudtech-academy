@@ -41,12 +41,38 @@ export function storedReferral(): string | null {
   }
 }
 
-/** A page of the site with the learner's code on it, ready to share. */
-export const referralLink = (code: string, path = "/") => `${SITE.url}${path}${path.includes("?") ? "&" : "?"}ref=${encodeURIComponent(code)}`;
+/** Someone typed a referral code into a form themselves: it replaces any code their browser remembered. */
+export function rememberTypedReferral(code: string) {
+  const c = code.trim().toUpperCase();
+  if (!CODE_RE.test(c)) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ code: c, at: Date.now() }));
+  } catch {
+    /* storage blocked */
+  }
+}
 
-/** Credits an application to the stored referral, if there is one. Never throws. */
-export async function creditApplication(reference: string, email: string) {
-  const code = storedReferral();
+/** A page of the site with the learner's code on it, ready to share. A #section stays at the end. */
+export const referralLink = (code: string, path = "/") => {
+  const [base, hash] = path.split("#");
+  return `${SITE.url}${base}${base.includes("?") ? "&" : "?"}ref=${encodeURIComponent(code)}${hash ? `#${hash}` : ""}`;
+};
+
+/** The code a registration form starts with: from the link they arrived through, or remembered from an earlier visit. */
+export function initialReferralCode(): string {
+  if (typeof window === "undefined") return "";
+  const fromLink = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase() ?? "";
+  return CODE_RE.test(fromLink) ? fromLink : (storedReferral() ?? "");
+}
+
+const cleanCode = (code: string | undefined) => {
+  const c = (code ?? "").trim().toUpperCase();
+  return CODE_RE.test(c) ? c : null;
+};
+
+/** Credits an application to the code on the form, or else the stored referral. Never throws. */
+export async function creditApplication(reference: string, email: string, typed?: string) {
+  const code = cleanCode(typed) ?? storedReferral();
   if (!code) return;
   try {
     await (await getBackend()).attachApplicationReferral(reference, email, code);
@@ -55,9 +81,9 @@ export async function creditApplication(reference: string, email: string) {
   }
 }
 
-/** Credits a challenge registration to the stored referral, if there is one. Never throws. */
-export async function creditCampaignRegistration(reference: string, email: string) {
-  const code = storedReferral();
+/** Credits a challenge registration to the code on the form, or else the stored referral. Never throws. */
+export async function creditCampaignRegistration(reference: string, email: string, typed?: string) {
+  const code = cleanCode(typed) ?? storedReferral();
   if (!code) return;
   try {
     await (await getBackend()).attachCampaignReferral(reference, email, code);

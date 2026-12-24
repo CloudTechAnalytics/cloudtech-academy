@@ -12,7 +12,8 @@ import { Button, ButtonLink, buttonClass } from "@/components/Button";
 import { Alert, TextArea, TextField } from "@/components/Form";
 import { ProgrammeUrgency, applyByEnd } from "@/components/ProgrammeUrgency";
 import { leftLabel } from "@/components/Countdown";
-import { creditApplication } from "@/lib/referral";
+import { creditApplication, initialReferralCode } from "@/lib/referral";
+import { ReferralCodeField } from "@/components/ReferralCodeField";
 import { track as trackEvent } from "@/lib/tracking";
 import NotFound from "./NotFound";
 
@@ -204,6 +205,7 @@ function ApplyForm({ track }: { track: Track }) {
   const [experience, setExperience] = useState<Experience | "">("");
   const [plan, setPlan] = useState<"full" | "two_part">("full");
   const [heardFrom, setHeardFrom] = useState("");
+  const [refCode, setRefCode] = useState(initialReferralCode);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -279,7 +281,7 @@ function ApplyForm({ track }: { track: Track }) {
       });
       setReceipt(r);
       trackEvent("enrol", { value: r.amount, currency: r.currency, item: r.programme });
-      void creditApplication(r.reference, r.email);
+      void creditApplication(r.reference, r.email, refCode);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't send your application. Please try again.");
     } finally {
@@ -460,6 +462,9 @@ function ApplyForm({ track }: { track: Track }) {
                           </option>
                         ))}
                       </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <ReferralCodeField value={refCode} onChange={setRefCode} />
                     </div>
                   </div>
                 </fieldset>

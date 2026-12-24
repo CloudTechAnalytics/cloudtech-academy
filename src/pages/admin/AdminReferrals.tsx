@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { getBackend, type AdminReferral, type ReferralRateType, type ReferralSettings, type ReferralStatus } from "@/lib/backend";
+import { Copy } from "lucide-react";
+import { getBackend, type AdminReferral, type AdminReferrer, type ReferralRateType, type ReferralSettings, type ReferralStatus, type ReferrerStatus } from "@/lib/backend";
 import { PageLoading } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -179,11 +180,197 @@ function Row({ r, currency, onSaved }: { r: AdminReferral; currency: string; onS
   );
 }
 
+const REFERRER_STATUS: Record<ReferrerStatus, { label: string; tone: string }> = {
+  pending: { label: "Waiting for review", tone: "bg-brass-pale text-brass-dark" },
+  approved: { label: "Approved", tone: "bg-success-bg text-success" },
+  rejected: { label: "Rejected", tone: "bg-danger/10 text-danger" },
+  suspended: { label: "Suspended", tone: "bg-sand text-ink" },
+};
+
+/** One referrer: who they are, where to pay them, what they've earned, and the review buttons. */
+function ReferrerCard({ r, currency, referrals, onChanged }: { r: AdminReferrer; currency: string; referrals: AdminReferral[]; onChanged: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const owed = Math.max(0, r.earned - r.paidOut);
+  const act = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      await onChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save.");
+    }
+    setBusy(false);
+  };
+  const review = (status: ReferrerStatus) => {
+    let note = "";
+    if (status === "rejected" || status === "suspended") {
+      const answer = window.prompt(status === "rejected" ? `Why can't you approve ${r.fullName}? They'll see this.` : `Why is ${r.fullName}'s link paused? They'll see this.`, "");
+      if (answer === null) return;
+      note = answer;
+    }
+    void act(async () => (await getBackend()).admin.reviewReferrer(r.userId, status, note));
+  };
+  const payAll = () => {
+    const note = window.prompt(`Record ${formatPrice(owed, currency)} paid to ${r.fullName}? Add a note (optional), e.g. the transfer date.`, `Paid ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`);
+    if (note === null) return;
+    void act(async () => {
+      const b = await getBackend();
+      for (const x of referrals.filter((x) => x.referrerId === r.userId && x.earnings.earned > x.paidOut)) await b.admin.setReferralReward(x.id, true, note);
+    });
+  };
+  const copyBank = async () => {
+    try {
+      await navigator.clipboard.writeText(`${r.accountName} · ${r.bankName} · ${r.accountNumber}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* shown on screen */
+    }
+  };
+  return (
+    <li className="rounded-2xl border border-line bg-paper p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-semibold">
+            {r.fullName || "No name"} {r.code && <span className="ml-1 font-mono text-[0.8125rem] font-normal text-muted">{r.code}</span>}
+          </p>
+          <p className="text-[0.8125rem] text-muted">
+            {r.email}
+            {r.phone ? ` · ${r.phone}` : ""}
+          </p>
+          <p className="text-[0.75rem] text-subtle">Asked {formatDate(r.appliedAt)}{r.reviewedAt ? ` · reviewed ${formatDate(r.reviewedAt)}` : ""}</p>
+        </div>
+        <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-semibold ${REFERRER_STATUS[r.status].tone}`}>{REFERRER_STATUS[r.status].label}</span>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-xl bg-cream/40 p-3 text-[0.9375rem]">
+          <p className="text-[0.75rem] font-semibold uppercase tracking-wide text-muted">Pay commission to</p>
+          {r.accountNumber ? (
+            <>
+              <p className="mt-1 font-medium">{r.accountName}</p>
+              <p>
+                {r.bankName} · <span className="font-mono">{r.accountNumber}</span>
+              </p>
+              <button type="button" onClick={() => void copyBank()} className="mt-1 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-brass-dark hover:text-ink">
+                <Copy aria-hidden className="h-3.5 w-3.5" /> {copied ? "Copied" : "Copy details"}
+              </button>
+              {r.detailsUpdatedAt && <p className="mt-1 text-[0.75rem] text-brass-dark">Details changed {formatDate(r.detailsUpdatedAt)}: check before paying.</p>}
+            </>
+          ) : (
+            <p className="mt-1 text-muted">No bank details yet.</p>
+          )}
+        </div>
+        <dl className="grid grid-cols-2 gap-2 text-[0.875rem]">
+          {[
+            ["Referred", String(r.referred)],
+            ["Paid", String(r.paying)],
+            ["Earned", formatPrice(r.earned, currency)],
+            ["Due", formatPrice(owed, currency)],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-muted">{k}</dt>
+              <dd className={`font-serif text-[1.15rem] ${k === "Due" && owed > 0 ? "text-brass-dark" : ""}`}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {r.adminNote && <p className="mt-3 text-[0.8125rem] text-muted">Note to them: {r.adminNote}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {r.status !== "approved" && (
+          <Button className="!min-h-9 !py-1.5 text-[0.875rem]" loading={busy} onClick={() => review("approved")}>
+            Approve
+          </Button>
+        )}
+        {r.status === "pending" && (
+          <Button variant="secondary" className="!min-h-9 !py-1.5 text-[0.875rem]" disabled={busy} onClick={() => review("rejected")}>
+            Reject
+          </Button>
+        )}
+        {r.status === "approved" && (
+          <Button variant="secondary" className="!min-h-9 !py-1.5 text-[0.875rem]" disabled={busy} onClick={() => review("suspended")}>
+            Suspend link
+          </Button>
+        )}
+        {owed > 0 && (
+          <Button variant="secondary" className="!min-h-9 !py-1.5 text-[0.875rem]" disabled={busy || !r.accountNumber} onClick={payAll}>
+            Mark {formatPrice(owed, currency)} paid
+          </Button>
+        )}
+      </div>
+      {error && <p className="mt-2 text-[0.8125rem] text-danger">{error}</p>}
+    </li>
+  );
+}
+
+function Referrers({ currency, referrals, onPaid }: { currency: string; referrals: AdminReferral[]; onPaid: () => Promise<void> }) {
+  const [list, setList] = useState<AdminReferrer[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [show, setShow] = useState<ReferrerStatus | "all" | "due">("all");
+  const load = async () => {
+    try {
+      setList(await (await getBackend()).admin.listReferrers());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't load referrers.");
+    }
+  };
+  useEffect(() => {
+    void load();
+  }, []);
+  if (error) return <Alert tone="error">{error}</Alert>;
+  if (!list) return <PageLoading />;
+  const count = (s: ReferrerStatus) => list.filter((r) => r.status === s).length;
+  const owing = list.filter((r) => r.earned > r.paidOut);
+  const shown = list.filter((r) => (show === "all" ? true : show === "due" ? r.earned > r.paidOut : r.status === show));
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["all", `All (${list.length})`],
+            ["pending", `Waiting for review (${count("pending")})`],
+            ["approved", `Approved (${count("approved")})`],
+            ["due", `To pay (${owing.length})`],
+            ["rejected", `Rejected (${count("rejected")})`],
+            ["suspended", `Suspended (${count("suspended")})`],
+          ] as const
+        ).map(([v, l]) => (
+          <button key={v} type="button" onClick={() => setShow(v)} className={`rounded-full border px-3 py-1 text-[0.8125rem] font-semibold ${show === v ? "border-ink bg-ink text-ivory" : "border-line-strong text-ink"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {shown.length ? (
+        <ul className="mt-4 space-y-3">
+          {shown.map((r) => (
+            <ReferrerCard
+              key={r.userId}
+              r={r}
+              currency={currency}
+              referrals={referrals}
+              onChanged={async () => {
+                await load();
+                await onPaid();
+              }}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-6 text-muted">{list.length ? "No referrers here." : "No one has asked to become a referrer yet. Learners ask from Refer a friend in their menu."}</p>
+      )}
+    </>
+  );
+}
+
 export default function AdminReferrals() {
   const [settings, setSettings] = useState<ReferralSettings | null>(null);
   const [rows, setRows] = useState<AdminReferral[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "due" | "paying" | "interested" | ReferralStatus>("all");
+  const [tab, setTab] = useState<"referrers" | "people">("referrers");
+  const loadRows = async () => setRows(await (await getBackend()).admin.listReferrals());
 
   useEffect(() => {
     void getBackend()
@@ -231,10 +418,34 @@ export default function AdminReferrals() {
         <div className="space-y-4">
           <Settings initial={settings} />
           <p className="text-[0.8125rem] text-muted">
-            Learners share links like <span className="font-mono">{SITE.url}/live?ref=CODE</span>. The person who referred someone first keeps the credit.
+            Learners ask to become referrers from Refer a friend, with their bank details. Once you approve them they get links like{" "}
+            <span className="break-all font-mono">{SITE.url}/challenges/…?ref=CODE</span>, which open a registration form with their code filled in. Friends can also type the code. Whoever referred someone first keeps the credit.
           </p>
         </div>
         <div>
+          <div role="tablist" aria-label="Referrals" className="mb-5 flex gap-1 border-b border-line">
+            {(
+              [
+                ["referrers", "Referrers"],
+                ["people", "Referred people"],
+              ] as const
+            ).map(([k, l]) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={`-mb-px border-b-2 px-3 py-2 text-[0.9375rem] font-medium ${tab === k ? "border-brass-dark text-ink" : "border-transparent text-muted hover:text-ink"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          {tab === "referrers" ? (
+            <Referrers currency={currency} referrals={rows} onPaid={loadRows} />
+          ) : (
+          <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {tiles.map((t) => (
               <div key={t.label} className="rounded-xl border border-line bg-paper p-4">
@@ -284,6 +495,8 @@ export default function AdminReferrals() {
               <p className="py-6 text-center text-muted">{rows.length ? "Nothing matches this filter." : "No referrals yet."}</p>
             )}
           </div>
+          </>
+          )}
         </div>
       </div>
     </>

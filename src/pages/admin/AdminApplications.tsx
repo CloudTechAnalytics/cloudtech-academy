@@ -12,6 +12,7 @@ import { Button, buttonClass } from "@/components/Button";
 import { Alert, TextField } from "@/components/Form";
 import { AdminHeading } from "./AdminLayout";
 import { useAdminData } from "./useAdmin";
+import { useReferredBy } from "./useReferredBy";
 
 /** Admin → Applications: applications from the shareable enrolment form, the batches it offers, and the links to share. */
 
@@ -98,7 +99,7 @@ function ApplicationKpis({ apps, programmes }: { apps: ProgrammeApplication[]; p
   );
 }
 
-function ApplicationCard({ a, programmes, onChanged, note }: { a: ProgrammeApplication; programmes: Track[]; onChanged: () => Promise<unknown>; note: (m: Msg) => void }) {
+function ApplicationCard({ a, programmes, onChanged, note, referredBy }: { a: ProgrammeApplication; programmes: Track[]; onChanged: () => Promise<unknown>; note: (m: Msg) => void; referredBy?: string }) {
   const track = programmes.find((p) => p.id === a.trackId);
   const listed = track ? coursePrice(track) : null;
   // What this applicant owes: the fee agreed with them, else the programme's price (with any running promotion).
@@ -208,6 +209,7 @@ This can't be undone.`
           <span className="block text-[0.8125rem] text-muted">
             {programmeName(programmes, a.trackId)} · {a.reference} · {formatDate(a.createdAt)}
           </span>
+          {referredBy && <span className="block text-[0.8125rem] font-medium text-brass-dark">Referred by {referredBy}</span>}
         </span>
         {a.amountPaid > 0 && price && (
           <span className="text-[0.8125rem] text-muted">
@@ -376,6 +378,7 @@ This can't be undone.`
 
 function Applications({ programmes, note }: { programmes: Track[]; note: (m: Msg) => void }) {
   const { data, error, reload } = useAdminData(async () => (await getBackend()).admin.listApplications());
+  const referredBy = useReferredBy();
   const [programme, setProgramme] = useState("");
   const [status, setStatus] = useState<ApplicationStatus | "">("");
   const [q, setQ] = useState("");
@@ -417,7 +420,7 @@ function Applications({ programmes, note }: { programmes: Track[]; note: (m: Msg
       {list.length ? (
         <ul className="mt-5 space-y-3">
           {list.map((a) => (
-            <ApplicationCard key={`${a.id}${a.updatedAt}`} a={a} programmes={programmes} onChanged={reload} note={note} />
+            <ApplicationCard key={`${a.id}${a.updatedAt}`} a={a} programmes={programmes} onChanged={reload} note={note} referredBy={referredBy[a.email.toLowerCase()]} />
           ))}
         </ul>
       ) : (

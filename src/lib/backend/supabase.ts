@@ -14,6 +14,9 @@ import {
   type AdminBadgeCounts,
   type ReferralEarnings,
   type ReferralSettings,
+  type ReferrerAccount,
+  type ReferrerStatus,
+  type AdminReferrer,
   type Backend,
   type AcademyEvent,
   type Campaign,
@@ -1320,13 +1323,27 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         rewardPaid: !!p.rewardPaid,
         joinedAt: p.joinedAt,
       }));
-      return { code: r.code, people, earned: Number(r.earned ?? 0), paidOut: Number(r.paidOut ?? 0) } as MyReferrals;
+      const a = r.account as Row | null | undefined;
+      // Before the referrer accounts exist in the database, everyone with a code counts as approved.
+      const account: ReferrerAccount | null = a
+        ? { status: a.status, bankName: a.bankName ?? null, accountName: a.accountName ?? null, accountNumber: a.accountNumber ?? null, phone: a.phone ?? null, adminNote: a.adminNote ?? null, appliedAt: a.appliedAt }
+        : r.code && !("account" in r)
+          ? { status: "approved", bankName: null, accountName: null, accountNumber: null, phone: null, adminNote: null, appliedAt: new Date().toISOString() }
+          : null;
+      return { code: r.code ?? null, account, people, earned: Number(r.earned ?? 0), paidOut: Number(r.paidOut ?? 0) } as MyReferrals;
     },
     async claimReferral(code) {
       await sb.rpc("claim_referral", { p_code: code });
     },
     async attachApplicationReferral(reference, email, code) {
       await sb.rpc("attach_application_referral", { p_reference: reference, p_email: email, p_code: code });
+    },
+    async applyAsReferrer(i) {
+      return check(await sb.rpc("apply_as_referrer", { p_bank_name: i.bankName, p_account_name: i.accountName, p_account_number: i.accountNumber, p_phone: i.phone })) as ReferrerStatus;
+    },
+    async checkReferralCode(code) {
+      const { data, error } = await sb.rpc("check_referral_code", { p_code: code });
+      return error ? null : ((data as string | null) ?? null);
     },
     async attachCampaignReferral(reference, email, code) {
       await sb.rpc("attach_campaign_referral", { p_reference: reference, p_email: email, p_code: code });
@@ -2156,6 +2173,32 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async setReferralReward(id, paid, note) {
         check(await sb.rpc("admin_set_referral_reward", { p_id: id, p_paid: paid, p_note: note }));
+      },
+      async listReferrers() {
+        return (check(await sb.rpc("admin_list_referrers")) as Row[]).map(
+          (r): AdminReferrer => ({
+            userId: r.user_id,
+            fullName: r.full_name ?? "",
+            email: r.email ?? "",
+            status: r.status,
+            bankName: r.bank_name ?? null,
+            accountName: r.account_name ?? null,
+            accountNumber: r.account_number ?? null,
+            phone: r.phone ?? null,
+            adminNote: r.admin_note ?? null,
+            appliedAt: r.applied_at,
+            detailsUpdatedAt: r.details_updated_at ?? null,
+            reviewedAt: r.reviewed_at ?? null,
+            code: r.code ?? null,
+            referred: Number(r.referred ?? 0),
+            paying: Number(r.paying ?? 0),
+            earned: Number(r.earned ?? 0),
+            paidOut: Number(r.paid_out ?? 0),
+          }),
+        );
+      },
+      async reviewReferrer(userId, status, note) {
+        check(await sb.rpc("admin_review_referrer", { p_user: userId, p_status: status, p_note: note }));
       },
       async badgeCounts() {
         // Before the counts are in the database this quietly shows no numbers.

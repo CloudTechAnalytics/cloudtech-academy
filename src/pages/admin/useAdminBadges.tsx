@@ -16,7 +16,7 @@ type Kind = "new" | "todo";
 export const BADGE_SECTIONS: Record<string, { section: AdminBadgeSection; kind: Kind; noun: [string, string]; verb?: string }> = {
   "/admin/students": { section: "students", kind: "new", noun: ["new student", "new students"] },
   "/admin/applications": { section: "applications", kind: "new", noun: ["new application", "new applications"] },
-  "/admin/referrals": { section: "referrals", kind: "new", noun: ["new referral", "new referrals"] },
+  "/admin/referrals": { section: "referrals", kind: "new", noun: ["new referral or referrer to review", "new referrals and referrers to review"] },
   "/admin/feedback": { section: "feedback", kind: "new", noun: ["new feedback response", "new feedback responses"] },
   "/admin/enrollments": { section: "enrollments", kind: "new", noun: ["new enrolment", "new enrolments"] },
   "/admin/challenges": { section: "challenges", kind: "new", noun: ["new challenge registration or payment", "new challenge registrations and payments"] },

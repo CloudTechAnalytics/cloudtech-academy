@@ -10,6 +10,7 @@ import { Alert, TextField } from "@/components/Form";
 import { Button, buttonClass } from "@/components/Button";
 import { AdminHeading } from "./AdminLayout";
 import { useAdminData } from "./useAdmin";
+import { useReferredBy } from "./useReferredBy";
 import { waNumber } from "./AdminApplications";
 
 /** Admin → Challenges & Promotions → Registrations: for one campaign, or all of them. */
@@ -21,7 +22,7 @@ const ORDER: CampaignRegistrationStatus[] = ["pending_payment", "payment_submitt
 const td = "px-3 py-2.5 align-top";
 
 /** One registration: a table row, and its details and actions in a row underneath when opened. */
-function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRegistration; c?: Campaign; done: number; total: number; onChanged: () => Promise<unknown>; note: (m: Msg) => void }) {
+function RegistrationRow({ r, c, done, total, onChanged, note, referredBy }: { r: CampaignRegistration; c?: Campaign; done: number; total: number; onChanged: () => Promise<unknown>; note: (m: Msg) => void; referredBy?: string }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(r.status);
   const [amount, setAmount] = useState(String(r.amountPaid ?? r.amountDue));
@@ -74,6 +75,7 @@ function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRe
             {r.fullName}
           </button>
           <div className="font-mono text-[0.75rem] text-muted">{r.reference}</div>
+          {referredBy && <div className="text-[0.75rem] font-medium text-brass-dark">Referred by {referredBy}</div>}
         </td>
         <td className={`${td} hidden md:table-cell`}>
           <div className="max-w-[14rem] truncate">{r.email}</div>
@@ -154,6 +156,7 @@ function RegistrationRow({ r, c, done, total, onChanged, note }: { r: CampaignRe
                 <div className="lg:col-span-2">
                   <dt className="text-[0.8125rem] text-muted">Heard about us</dt>
                   <dd>{r.heardFrom || "—"}</dd>
+                  {referredBy && <dd className="mt-1 font-medium text-brass-dark">Referred by {referredBy}</dd>}
                 </div>
               </dl>
               {(r.payerReference || r.submittedAt) && (
@@ -207,6 +210,7 @@ export default function AdminCampaignRegistrations() {
     return { campaigns, registrations, progress, dayCount };
   });
   const [msg, setMsg] = useState<Msg>(null);
+  const referredBy = useReferredBy();
   const [status, setStatus] = useState<CampaignRegistrationStatus | "">("");
   const [campaign, setCampaign] = useState(campaignId ?? "");
   const [q, setQ] = useState("");
@@ -322,6 +326,7 @@ export default function AdminCampaignRegistrations() {
                   total={dayCount[r.campaignId] ?? 0}
                   onChanged={reload}
                   note={setMsg}
+                  referredBy={referredBy[r.email.toLowerCase()]}
                 />
               ))}
             </tbody>
