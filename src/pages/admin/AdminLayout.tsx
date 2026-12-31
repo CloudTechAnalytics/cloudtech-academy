@@ -73,7 +73,7 @@ const GROUPS: { title: string; links: NavItem[] }[] = [
   {
     title: "Marketing",
     links: [
-      { to: "/admin/challenges", label: "Challenges & Promotions", icon: Megaphone },
+      { to: "/admin/challenges", label: "Challenges & promos", icon: Megaphone },
     ],
   },
   {
@@ -152,10 +152,10 @@ function CommunityMenu() {
 
 function SideNav({ onNavigate, counts }: { onNavigate?: () => void; counts: AdminBadgeCounts }) {
   const item = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.9375rem] transition-colors ${isActive ? "bg-brass-pale/60 font-semibold text-ink" : "text-ink/75 hover:bg-sand hover:text-ink"}`;
+    `flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[0.9375rem] transition-colors ${isActive ? "bg-brass-pale/60 font-semibold text-ink" : "text-ink/75 hover:bg-sand hover:text-ink"}`;
   return (
     <nav aria-label="Admin" className="flex min-h-full flex-col">
-      <div className="space-y-5">
+      <div className="space-y-4">
         {GROUPS.map((g) => (
           <div key={g.title}>
             <p className="mb-1 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-subtle">{g.title}</p>
@@ -189,8 +189,8 @@ function Shell() {
 
   return (
     <div className="min-h-screen bg-ivory">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-line bg-paper px-3 py-4 lg:flex">
-        <Link to="/" className="mb-6 flex items-center gap-2.5 px-2" title="Go to the website">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-line bg-paper px-3 py-4 lg:flex [scrollbar-width:thin]">
+        <Link to="/" className="mb-4 flex items-center gap-2.5 px-2" title="Go to the website">
           <Mark className="h-8 w-8 shrink-0" />
           <span className="leading-tight">
             <span className="block font-serif text-[1.1rem] font-bold">CloudTech</span>
