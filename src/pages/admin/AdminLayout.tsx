@@ -154,7 +154,7 @@ function SideNav({ onNavigate, counts }: { onNavigate?: () => void; counts: Admi
   const item = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[0.9375rem] transition-colors ${isActive ? "bg-brass-pale/60 font-semibold text-ink" : "text-ink/75 hover:bg-sand hover:text-ink"}`;
   return (
-    <nav aria-label="Admin" className="flex min-h-full flex-col">
+    <nav aria-label="Admin" className="flex flex-1 flex-col">
       <div className="space-y-4">
         {GROUPS.map((g) => (
           <div key={g.title}>
