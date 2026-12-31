@@ -83,6 +83,7 @@ import {
   type Enrollment,
   type ProjectSubmission,
   type User,
+  type IntroductionRequest,
 } from "./types";
 
 type StoredUser = User & { passwordHash: string; salt: string; joinedAt: string; publicSlug?: string; profilePublic?: boolean; headline?: string };
@@ -130,6 +131,7 @@ type Store = CampaignStore & {
   referralCodes?: Record<string, string>; // userId -> code
   referrals?: { id: string; referrerId: string; userId: string | null; email: string; fullName: string | null; source: "signup" | "application" | "challenge"; rewardPaid: boolean; paidOut?: number; rewardNote: string | null; createdAt: string }[];
   adminSeen?: Record<string, string>;
+  introductions?: IntroductionRequest[];
   referrers?: Record<string, ReferrerAccount & { detailsUpdatedAt: string | null; reviewedAt: string | null }>;
   forum?: DemoForum;
   feedback?: FeedbackResponse[];
@@ -2996,6 +2998,7 @@ export function createDemoBackend(): Backend {
           feedback: (s.feedback ?? []).filter((f) => after("feedback", f.createdAt)).length,
           enrollments: s.programmes.filter((p) => after("enrollments", p.enrolledAt)).length,
           challenges: (s.campaignRegs ?? []).filter((c) => after("challenges", c.createdAt) || (c.status === "payment_submitted" && after("challenges", c.submittedAt))).length,
+          introductions: (s.introductions ?? []).filter((r) => r.status === "new" && after("introductions", r.updatedAt > r.createdAt ? r.updatedAt : r.createdAt)).length,
           payments: s.orderPayments.filter((p) => p.status === "submitted").length,
           submissions: s.submissions.filter((x) => x.status === "submitted").length,
         };
@@ -3004,6 +3007,24 @@ export function createDemoBackend(): Backend {
         const me = requireAdmin();
         const s = load();
         s.adminSeen = { ...s.adminSeen, [`${me.id}:${section}`]: now() };
+        save(s);
+      },
+      async listIntroductions() {
+        requireAdmin();
+        return [...(load().introductions ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      },
+      async updateIntroduction(id, patch) {
+        requireAdmin();
+        const s = load();
+        const r = (s.introductions ?? []).find((x) => x.id === id);
+        if (!r) throw new BackendError("Request not found.");
+        Object.assign(r, { status: patch.status, adminNote: patch.adminNote.trim() || null });
+        save(s);
+      },
+      async deleteIntroduction(id) {
+        requireAdmin();
+        const s = load();
+        s.introductions = (s.introductions ?? []).filter((x) => x.id !== id);
         save(s);
       },
       async saveTrackingSettings(t) {

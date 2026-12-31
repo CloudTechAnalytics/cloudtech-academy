@@ -12,6 +12,7 @@ import {
   BackendError,
   type AttemptResult,
   type AdminBadgeCounts,
+  type IntroductionRequest,
   type ReferralEarnings,
   type ReferralSettings,
   type ReferrerAccount,
@@ -2208,6 +2209,36 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async markSeen(section) {
         await sb.rpc("admin_mark_seen", { p_section: section });
+      },
+      async listIntroductions() {
+        const { data, error } = await sb.from("introduction_requests").select("*").order("created_at", { ascending: false });
+        // Before the table is in the database, show an empty list rather than an error.
+        if (error) {
+          if (/introduction_requests/.test(error.message) && /(does not exist|schema cache|not find)/i.test(error.message)) return [];
+          throw new BackendError(error.message);
+        }
+        return ((data ?? []) as Row[]).map(
+          (r): IntroductionRequest => ({
+            id: r.id,
+            name: r.name,
+            email: r.email,
+            organisation: r.organisation ?? null,
+            country: r.country,
+            interests: (r.interests ?? []) as string[],
+            message: r.message ?? null,
+            source: r.source ?? null,
+            status: r.status,
+            adminNote: r.admin_note ?? null,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
+          }),
+        );
+      },
+      async updateIntroduction(id, patch) {
+        check(await sb.from("introduction_requests").update({ status: patch.status, admin_note: patch.adminNote.trim() || null }).eq("id", id));
+      },
+      async deleteIntroduction(id) {
+        check(await sb.from("introduction_requests").delete().eq("id", id));
       },
       async saveTrackingSettings(s) {
         const clean = (v: string | null) => v?.trim() || null;

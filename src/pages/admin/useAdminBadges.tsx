@@ -20,6 +20,7 @@ export const BADGE_SECTIONS: Record<string, { section: AdminBadgeSection; kind: 
   "/admin/feedback": { section: "feedback", kind: "new", noun: ["new feedback response", "new feedback responses"] },
   "/admin/enrollments": { section: "enrollments", kind: "new", noun: ["new enrolment", "new enrolments"] },
   "/admin/challenges": { section: "challenges", kind: "new", noun: ["new challenge registration or payment", "new challenge registrations and payments"] },
+  "/admin/introductions": { section: "introductions", kind: "new", noun: ["new Zoom interest request", "new Zoom interest requests"] },
   "/admin/payments": { section: "payments", kind: "todo", noun: ["payment", "payments"], verb: "to confirm" },
   "/admin/submissions": { section: "submissions", kind: "todo", noun: ["project", "projects"], verb: "to review" },
   "/admin/classroom": { section: "classroom", kind: "todo", noun: ["assignment", "assignments"], verb: "to mark" },

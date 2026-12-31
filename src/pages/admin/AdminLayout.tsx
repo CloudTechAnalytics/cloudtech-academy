@@ -17,6 +17,7 @@ import {
   Mail,
   Menu,
   Megaphone,
+  Video,
   MessageCircle,
   MessagesSquare,
   School,
@@ -74,6 +75,7 @@ const GROUPS: { title: string; links: NavItem[] }[] = [
     title: "Marketing",
     links: [
       { to: "/admin/challenges", label: "Challenges & promos", icon: Megaphone },
+      { to: "/admin/introductions", label: "Zoom interest", icon: Video },
     ],
   },
   {

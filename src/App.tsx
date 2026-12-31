@@ -59,6 +59,7 @@ const ChallengesList = lazy(() => import("@/pages/Challenges"));
 const ChallengeDetail = lazy(() => import("@/pages/Challenges").then((m) => ({ default: m.ChallengeDetail })));
 const ChallengeStatus = lazy(() => import("@/pages/Challenges").then((m) => ({ default: m.ChallengeStatus })));
 const AdminCampaigns = lazy(() => import("@/pages/admin/AdminCampaigns"));
+const AdminIntroductions = lazy(() => import("@/pages/admin/AdminIntroductions"));
 const AdminCampaignOutline = lazy(() => import("@/pages/admin/AdminCampaignOutline"));
 const ChallengeRoom = lazy(() => import("@/pages/ChallengeRoom"));
 const AdminCampaignForm = lazy(() => import("@/pages/admin/AdminCampaignForm"));
@@ -164,6 +165,7 @@ export function AppRoutes() {
           <Route path="events/:eventId" element={<AdminEventForm />} />
           <Route path="events/:eventId/registrations" element={<AdminEventRegistrations />} />
           <Route path="challenges" element={<AdminCampaigns />} />
+          <Route path="introductions" element={<AdminIntroductions />} />
           <Route path="challenges/new" element={<AdminCampaignForm />} />
           <Route path="challenges/registrations" element={<AdminCampaignRegistrations />} />
           <Route path="challenges/:campaignId" element={<AdminCampaignForm />} />

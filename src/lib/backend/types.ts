@@ -1079,7 +1079,24 @@ export type CampaignStats = {
 /* ---------- referrals ---------- */
 
 /** The referral programme as an admin set it up. While it's off, learners don't see it. */
-export type AdminBadgeSection = "students" | "applications" | "referrals" | "feedback" | "enrollments" | "challenges" | "payments" | "submissions" | "classroom";
+export type AdminBadgeSection = "students" | "applications" | "referrals" | "feedback" | "enrollments" | "challenges" | "introductions" | "payments" | "submissions" | "classroom";
+
+/** Someone who asked for an introductory Zoom conversation on the CloudTech website's Meet CloudTech page. */
+export type IntroductionStatus = "new" | "contacted" | "scheduled" | "closed";
+export type IntroductionRequest = {
+  id: string;
+  name: string;
+  email: string;
+  organisation: string | null;
+  country: string;
+  interests: string[];
+  message: string | null;
+  source: string | null;
+  status: IntroductionStatus;
+  adminNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
 export type AdminBadgeCounts = Partial<Record<AdminBadgeSection, number>>;
 
 export type ReferralRateType = "percent" | "fixed";
@@ -1575,6 +1592,10 @@ export interface Backend {
     badgeCounts(): Promise<AdminBadgeCounts>;
     /** The admin has opened a menu item, so what's in it now is no longer new. */
     markSeen(section: AdminBadgeSection): Promise<void>;
+    /** Requests for an introductory Zoom conversation, newest first. Empty if the database doesn't have them yet. */
+    listIntroductions(): Promise<IntroductionRequest[]>;
+    updateIntroduction(id: string, patch: { status: IntroductionStatus; adminNote: string }): Promise<void>;
+    deleteIntroduction(id: string): Promise<void>;
     listEmailTemplates(): Promise<EmailTemplate[]>;
     saveEmailTemplate(t: EmailTemplate): Promise<void>;
     listEmailLog(): Promise<EmailLogEntry[]>;
